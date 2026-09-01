@@ -84,6 +84,20 @@ def _opf_opening_tags(opf_text: str, local_name: str) -> list[str]:
     )
 
 
+_IMAGE_EXTENSIONS = (
+    ".avif",
+    ".bmp",
+    ".gif",
+    ".jpeg",
+    ".jpg",
+    ".png",
+    ".svg",
+    ".tif",
+    ".tiff",
+    ".webp",
+)
+
+
 def extract_with_ebooklib(epub_path: str) -> str | None:
     try:
         import ebooklib
