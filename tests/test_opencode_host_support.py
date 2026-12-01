@@ -18,6 +18,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+GENERATION = (ROOT / "GENERATION.md").read_text(encoding="utf-8")
 
 # Candidate bashes, most reliable first. On Windows a bare "bash" cannot be
 # used: CreateProcess resolves bare names against the system directory before
@@ -282,4 +283,4 @@ def test_opencode_is_in_unknown_host_prompt_and_reload_guidance():
         line for line in SKILL.splitlines() if "Which agent are you running" in line
     )
     assert "OpenCode" in prompt_line
-    assert "OpenCode:             start a new session" in SKILL
+    assert "OpenCode:             start a new session" in GENERATION

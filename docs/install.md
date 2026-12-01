@@ -98,7 +98,7 @@ Hermes does not load project-local skills from `.hermes/skills/` or
 Copy this into your Claude Code session:
 
 ```
-Install book-to-skill: https://raw.githubusercontent.com/virgiliojr94/book-to-skill/master/SKILL.md
+Install book-to-skill: https://github.com/virgiliojr94/book-to-skill
 ```
 
 Or manually using standard `git clone` (ensures modular engine files are fetched correctly):

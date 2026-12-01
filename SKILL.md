@@ -462,6 +462,8 @@ Load `GENERATION.md` at whichever of these happens first:
   "proceed immediately to the Update/Fold-in Workflow" branch — Mode 4
   skips Step 2.5, so don't wait for that gate in this case (see Step 5
   above).
+- Mode 3 (Generate from Prior Analysis) is active and you've reached Step 6 —
+  Mode 3 skips Steps 0–3 and Step 2.5, so load it before Step 7.
 
 If the run aborts before either point (bad input, user declines, analyze-only
 mode), `GENERATION.md` is never loaded.
