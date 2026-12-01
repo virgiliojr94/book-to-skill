@@ -135,3 +135,38 @@ def test_chapter_without_worked_example_needs_no_claims(tmp_path):
 
 def test_missing_inputs_exit_two(tmp_path):
     assert gc.main(['nowhere', '--source', 'nope', '--grounding', 'nada']) == 2
+
+
+# --- extraction artifacts: a real phrase must not be rejected because of typography.
+
+def test_curly_apostrophe_in_source_matches_straight_claim(tmp_path):
+    # pdftotext emits U+2019 where the author typed an ASCII apostrophe.
+    source = write_source(tmp_path, ['we should not ship it, don’t ship it to production'])
+    chapters = {'1': {'start': 1, 'end': 1, 'title': 'One'}}
+    claims = [{'id': 'c1', 'chapter': '1', 'claim': 'x', 'terms': ["don't ship it to production"]}]
+    grounding = write_grounding(tmp_path, chapters, claims)
+    skill = write_skill(tmp_path, '# Chapter 1: One')
+    findings = run_ground(skill, source, grounding)
+    assert not any('UNFOUND' in f.message for f in findings), findings
+
+
+def test_hyphenated_line_break_in_source_matches_joined_word(tmp_path):
+    # Line-wrapped words come out as 'coun- ter' in the extracted text.
+    source = write_source(tmp_path, ['use a coun- ter or a gauge here'])
+    chapters = {'1': {'start': 1, 'end': 1, 'title': 'One'}}
+    claims = [{'id': 'c1', 'chapter': '1', 'claim': 'x', 'terms': ['counter or a gauge']}]
+    grounding = write_grounding(tmp_path, chapters, claims)
+    skill = write_skill(tmp_path, '# Chapter 1: One')
+    findings = run_ground(skill, source, grounding)
+    assert not any('UNFOUND' in f.message for f in findings), findings
+
+
+def test_real_hyphen_inside_word_still_matches_exactly(tmp_path):
+    # Control: the fix must not touch a genuine hyphen, or 'well-known' stops matching.
+    source = write_source(tmp_path, ['a well-known pattern in practice'])
+    chapters = {'1': {'start': 1, 'end': 1, 'title': 'One'}}
+    claims = [{'id': 'c1', 'chapter': '1', 'claim': 'x', 'terms': ['well-known pattern']}]
+    grounding = write_grounding(tmp_path, chapters, claims)
+    skill = write_skill(tmp_path, '# Chapter 1: One')
+    findings = run_ground(skill, source, grounding)
+    assert findings == [], findings

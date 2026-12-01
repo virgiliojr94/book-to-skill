@@ -73,8 +73,18 @@ _CHAPTER_FILE = re.compile(r'ch(\d+)')
 _ALL_MD = ('glossary.md', 'patterns.md', 'cheatsheet.md', 'SKILL.md')
 
 
+_HYPHEN_BREAK = re.compile(r'(\w)- (\w)')
+
+
 def _norm(text):
-    """Collapse whitespace runs to single spaces, lowercased, for term search."""
+    """Normalize extraction artifacts and whitespace for term search.
+
+    pdftotext emits a typographic apostrophe (U+2019) for the author's ASCII one,
+    and a line-wrapped word as 'coun- ter'. Both are undone here, so a real phrase
+    is not rejected for typography. A hyphen with no space ('well-known') is kept.
+    """
+    text = text.replace('\u2019', "'").replace('\u2018', "'")
+    text = _HYPHEN_BREAK.sub(r'\1\2', text)
     return _WS.sub(' ', text).strip().lower()
 
 
