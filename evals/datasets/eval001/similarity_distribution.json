@@ -1,0 +1,38 @@
+{
+  "method": "jaccard_3gram_word_normalized",
+  "pairs_dev_dev": 4950,
+  "min": 0.0,
+  "p50": 0.0,
+  "p90": 0.0,
+  "p95": 0.0278,
+  "p99": 0.0714,
+  "max": 0.3333,
+  "mean": 0.0034,
+  "top5_pairs": [
+    {
+      "a": "grounding-dev-023",
+      "b": "rules-dev-020",
+      "jaccard_3gram": 0.3333
+    },
+    {
+      "a": "rules-dev-006",
+      "b": "trigger-dev-016",
+      "jaccard_3gram": 0.2727
+    },
+    {
+      "a": "rules-dev-006",
+      "b": "rules-dev-008",
+      "jaccard_3gram": 0.25
+    },
+    {
+      "a": "rules-dev-002",
+      "b": "rules-dev-021",
+      "jaccard_3gram": 0.2143
+    },
+    {
+      "a": "multi-dev-013",
+      "b": "rules-dev-017",
+      "jaccard_3gram": 0.2105
+    }
+  ]
+}

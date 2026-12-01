@@ -1,0 +1,66 @@
+{
+  "split": "dev",
+  "note": "paraphrases written only to calibrate the similarity threshold; dev only",
+  "pairs": [
+    {
+      "task_id": "rules-dev-001",
+      "paraphrase": "Vou abrir um ramo referente ao chamado 3317 sobre login social. Como ele deve se chamar?",
+      "jaccard_3gram": 0.0
+    },
+    {
+      "task_id": "rules-dev-004",
+      "paraphrase": "Quantas aprovações um PR de faturamento precisa, e de onde pelo menos uma deve vir?",
+      "jaccard_3gram": 0.0714
+    },
+    {
+      "task_id": "rules-dev-009",
+      "paraphrase": "Qual o dia da semana e a hora em que o Ferrolho apaga os ramos automaticamente?",
+      "jaccard_3gram": 0.0
+    },
+    {
+      "task_id": "rules-dev-016",
+      "paraphrase": "Se eu configurar timeout como -5 segundos, o lumiar-cfg deixa passar?",
+      "jaccard_3gram": 0.05
+    },
+    {
+      "task_id": "rules-dev-023",
+      "paraphrase": "Com que multiplicador e em quantas horas dispara o alerta de queima lenta?",
+      "jaccard_3gram": 0.1429
+    },
+    {
+      "task_id": "rules-dev-029",
+      "paraphrase": "Em quanto tempo a ação A1 precisa ficar pronta e quem responde por ela?",
+      "jaccard_3gram": 0.0
+    },
+    {
+      "task_id": "grounding-dev-007",
+      "paraphrase": "Que classe tem o alerta de queima lenta?",
+      "jaccard_3gram": 0.1818
+    },
+    {
+      "task_id": "grounding-dev-013",
+      "paraphrase": "Qual flag é ativado para segurar as escritas do cluster Lumen?",
+      "jaccard_3gram": 0.0714
+    },
+    {
+      "task_id": "grounding-dev-019",
+      "paraphrase": "Que canal de notificação estava errado no alerta de expiração?",
+      "jaccard_3gram": 0.1429
+    },
+    {
+      "task_id": "trigger-dev-001",
+      "paraphrase": "Ontem à noite alguém apagou por engano a tabela de pedidos do Lumen. Preciso rodar o procedimento de restauração?",
+      "jaccard_3gram": 0.2069
+    },
+    {
+      "task_id": "trigger-dev-005",
+      "paraphrase": "Um ramo de funcionalidade já mesclado tem 10 dias de existência. Solicito a remoção dele?",
+      "jaccard_3gram": 0.0
+    },
+    {
+      "task_id": "multi-dev-002",
+      "paraphrase": "Caso o orçamento de erro de /pedidos suba 14,4 vezes em uma hora, em que nível cai o incidente e qual a meta de uptime?",
+      "jaccard_3gram": 0.0652
+    }
+  ]
+}
