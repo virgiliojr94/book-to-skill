@@ -200,16 +200,33 @@ def audit_claims(manifest, pages, ranges):
     return findings
 
 
+def _skill_markdown(skill_dir):
+    """Markdown files the gate reads. A symlink here means the check cannot
+    see the real file, so it is refused rather than followed (exit 2), the same
+    verdict scan_generated_skill.py gives. Following it would read text from
+    outside the skill directory."""
+    files = [skill_dir / name for name in _ALL_MD if (skill_dir / name).exists()]
+    chapter_dir = skill_dir / 'chapters'
+    if chapter_dir.exists():
+        if chapter_dir.is_symlink() or not chapter_dir.is_dir():
+            raise GroundingError('chapters must be a real directory, not a symbolic link')
+        files += sorted(chapter_dir.glob('*.md'))
+    for file in files:
+        if file.is_symlink():
+            raise GroundingError('%s is a symbolic link; refusing to read outside the skill'
+                                 % file.relative_to(skill_dir))
+    return [file for file in files if file.is_file()]
+
+
 def audit_worked_examples(manifest, skill_dir, findings):
     """A 'Worked Example' section must have at least one grounding claim whose
     chapter it belongs to, so the generator has stated what to verify."""
     chapters = manifest.get('chapters') or {}
     expected_ids = {str(int(key)) for key in chapters}
     claimed_ids = {str(int(c.get('chapter', '0'))) for c in (manifest.get('claims') or [])}
-    chapter_dir = skill_dir / 'chapters'
-    if not chapter_dir.is_dir():
-        return
-    for file in sorted(chapter_dir.glob('*.md')):
+    for file in _skill_markdown(skill_dir):
+        if file.parent.name != 'chapters':
+            continue
         text = file.read_text(encoding='utf-8', errors='replace')
         heading = _WORKED_EXAMPLE_HEADING.search(text)
         if not heading:
@@ -228,11 +245,7 @@ def audit_worked_examples(manifest, skill_dir, findings):
 def audit_count_lists(skill_dir, findings):
     """Scan every Markdown file for 'N word (a, b, c)' where the list size and
     the numeral disagree - the count was produced from memory, not the text."""
-    files = [skill_dir / name for name in _ALL_MD if (skill_dir / name).is_file()]
-    chapter_dir = skill_dir / 'chapters'
-    if chapter_dir.is_dir():
-        files += sorted(chapter_dir.glob('*.md'))
-    for file in files:
+    for file in _skill_markdown(skill_dir):
         try:
             text = file.read_text(encoding='utf-8', errors='replace')
         except OSError:

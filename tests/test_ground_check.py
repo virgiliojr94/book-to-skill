@@ -5,6 +5,8 @@ grounding verdicts and exit codes.
 '''
 import json
 import sys
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
@@ -170,3 +172,18 @@ def test_real_hyphen_inside_word_still_matches_exactly(tmp_path):
     skill = write_skill(tmp_path, '# Chapter 1: One')
     findings = run_ground(skill, source, grounding)
     assert findings == [], findings
+
+
+def test_chapter_symlink_pointing_outside_skill_is_rejected(tmp_path):
+    # Same verdict as scan_generated_skill.py: a planted symlink makes the check
+    # incomplete (exit 2), and the external file must never be read.
+    source = write_source(tmp_path, ['alpha text'])
+    chapters = {'1': {'start': 1, 'end': 1, 'title': 'One'}}
+    grounding = write_grounding(tmp_path, chapters, [])
+    outside = tmp_path / 'outside.md'
+    outside.write_text('# Chapter 1: One\n\n## Worked Example\nexternal text\n', encoding='utf-8')
+    skill = write_skill(tmp_path, '# Chapter 1: One')
+    (skill / 'chapters' / 'ch01-link.md').symlink_to(outside)
+    with pytest.raises(gc.GroundingError, match='symbolic link'):
+        run_ground(skill, source, grounding)
+    assert gc.main([str(skill), '--source', str(source), '--grounding', str(grounding)]) == 2
