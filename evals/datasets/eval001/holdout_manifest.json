@@ -17,10 +17,10 @@
       "negative": 2
     }
   },
-  "holdout_set_sha256": "58c53ed94cbcd248938cbcb2a10e5c5726fe55fc55d769e4a10f16c39a284285",
+  "holdout_set_sha256": "e3b2be581a74460edd4418c1f044d57c42fb1a5ec52f075e117b8a52b7109556",
   "file_sha256": {
-    "tasks.holdout.json": "607fa6208a1ebcba2761d5755015af8f556a602229b7d1779fb6c3dc7a708473",
-    "holdout_doc_01.md": "6388b215123295fa1553141dec0d5ab98d10bf2be58fb3ebbd52f30d3a709a1e",
+    "tasks.holdout.json": "0757c2d490b6a6f92a8a4ce0fd76453df867516625548866cc77147bf158ad2d",
+    "holdout_doc_01.md": "92fd6dce79a125003643d82b84b81df977618a0132d2e646206873425c7796f6",
     "holdout_doc_02.md": "8d7e49c136c71a9455bc1b08461fe3617c6ab1717bbd11d8d3f51d8da15d5c5c"
   },
   "similarity_threshold": 0.35,
