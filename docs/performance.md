@@ -1,17 +1,26 @@
 ---
-description: "Measured token cost of book-to-skill: 24x-51x fewer tokens than dumping a book into context, the Discovery Loop Tax, and per-book tables you can reproduce."
+description: "Token cost of book-to-skill: 24x-35x fewer tokens than dumping a book into context (source tokens measured, book-to-skill side assumed), the Discovery Loop Tax, and what is measured vs estimated."
 seo_title: "Performance & Token Cost - book-to-skill Benchmarks"
 ---
 
 # Performance & Cost
 
-All numbers below are **measured**, not estimated, using `tiktoken` (cl100k_base)
-for token counts and `tools/discovery_tax.py` for the discovery model. Reproduce
-any of them with the commands shown.
+Not every number below has the same standing. Each section is labelled:
+
+- **MEASURED**: source and extraction token counts (`tiktoken`, cl100k_base) and
+  extraction timings. Reproducible with the commands shown, given the same book.
+- **ESTIMATE**: the book-to-skill column (~5,000 tokens is an assumption: a ~4K
+  resident core plus a ~1K chapter, not a per-query measurement) and the generation
+  cost (~\$1 per book; output size and price are assumed, not measured).
+- **HYPOTHESIS**: the discovery-loop column, a model driven by chapter sizes
+  (`tools/discovery_tax.py`), not observed agent traces.
+- **NOT VERIFIED**: rows whose input is not published (marked below).
+
+Answer accuracy of generated skills is not measured here.
 
 ## Extraction (real conversions)
 
-Measured with `pdftotext` (PDF) and `ebooklib` (EPUB):
+**MEASURED** with `pdftotext` (PDF) and `ebooklib` (EPUB):
 
 | Book | Format | Pages | Tokens | Chapters auto-detected |
 |------|--------|------:|-------:|-----------------------:|
@@ -22,7 +31,7 @@ Measured with `pdftotext` (PDF) and `ebooklib` (EPUB):
 
 † Pro Git heads chapters with section titles (no `Chapter N`), so it does not
 auto-segment. Moby-Dick's bodies use bare titles, but its Roman-numeral table of
-contents is detected (133) — see *Known limitations* in the README.
+contents is detected (133). No limitations page exists yet; this note is the only record.
 
 **Extraction method matters for technical books.** On a 103-page technical PDF:
 
@@ -36,28 +45,40 @@ tables and code as markdown. Pick text mode for prose, technical mode for code/t
 
 ## The Discovery Loop Tax
 
-Tokens entering context to answer **one** targeted question. book-to-skill loads a
-resident core (~4K) plus one compiled chapter (~1K) ≈ **5,000 tokens**.
+Tokens entering context to answer **one** targeted question. The **context-dump**
+column is MEASURED (`tiktoken` count of the full text). The **book-to-skill** column
+is an ESTIMATE: it assumes a resident core (~4K, `--core-tokens 4000` default in
+`tools/discovery_tax.py`) plus one compiled chapter (~1K) ≈ **5,000 tokens**; it was
+not measured per query. The **discovery-loop** column is a HYPOTHESIS (a model, not
+observed traces).
 
 | Book (chapter size) | Context-dump | Discovery loop | book-to-skill | vs dump / loop |
 |---------------------|-------------:|---------------:|--------------:|:--------------:|
 | Think Python 2 (small) | 119,264 | 12,152 | ~5,000 | 24× / 2.4× |
 | Working Backwards (medium) | 175,253 | 33,444 | ~5,000 | 35× / 6.7× |
-| AI Engineering (large) | 256,287 | 77,866 | ~5,000 | 51× / 15.6× |
+| AI Engineering (large) ‡ | 256,287 | 77,866 | ~5,000 | 51× / 15.6× |
 
 ```bash
 python3 tools/discovery_tax.py --full-text /tmp/book_skill_work/full_text.txt --target-chapter 5
 ```
 
-- The **context-dump** advantage (24–51×) is the strongest claim: that cost recurs on
-  *every conversation turn*.
-- The **discovery-loop** advantage (2.4–15.6×) is a one-time cost and a model using
-  the book's real ToC/chapter sizes; it scales with chapter size.
+‡ **NOT VERIFIED**: the AI Engineering input text is not published and the Extraction
+table has no count for it, so the 256,287 / 51× row cannot be reproduced from this
+repository. The headline range therefore uses only the two rows with published
+extraction counts (24×–35×).
+
+- The **context-dump** advantage (24–35× on the two reproducible rows; the ratio is
+  dump tokens / ~5,000) is the strongest claim: the dump cost recurs on *every
+  conversation turn*. The denominator is the assumption above.
+- The **discovery-loop** advantage (2.4–6.7× on those rows) is a one-time cost and a
+  model using the book's real ToC/chapter sizes; it scales with chapter size.
+  HYPOTHESIS.
 
 ## Generation cost
 
-One-pass full conversion, estimated from measured tokens (Claude Sonnet 4.5,
-\$3 / \$15 per MTok input/output):
+**ESTIMATE.** One-pass full conversion. Input is the measured source token count;
+output size is assumed, not measured; price is the list price assumed here (Claude
+Sonnet 4.5, \$3 / \$15 per MTok input/output), not re-checked:
 
 | Book | Input | Output | ~Cost |
 |------|------:|-------:|------:|
@@ -66,7 +87,7 @@ One-pass full conversion, estimated from measured tokens (Claude Sonnet 4.5,
 | Pro Git | 298K | 23K | \$1.23 |
 | Moby-Dick | 391K | 17K | \$1.42 |
 
-Roughly **\$1 per book** for a full skill — paid once. Re-reading the same PDF into
+Roughly **\$1 per book** for a full skill (estimate) — paid once. Re-reading the same PDF into
 context every session costs far more over time (see the Discovery Loop Tax above).
 
 ## Generated-skill output quality

@@ -45,14 +45,14 @@
 </p>
 
 <p align="center">
-  <strong>回答一个问题时，比把整本书丢进上下文少消耗 24×–51× 的 token</strong>，基于真实书籍测量（<a href="docs/performance.md#the-discovery-loop-tax">测量方法</a>）。
+  <strong>回答一个问题时，比把整本书丢进上下文少消耗 24×–35× 的 token</strong>。“整本丢进上下文”一侧用 tiktoken 在两本真实书籍上计数；book-to-skill 一侧是假设的约 5,000 token，并非实测（<a href="docs/performance.md#the-discovery-loop-tax">计算方法</a>）。
 </p>
 
 **三步上手：**
 
 1. **指定**文件、文件夹或 glob —— `/book-to-skill ./my-book.pdf`
 2. **提炼**成 skill —— 框架、决策规则、反模式，以及按章节拆分的文件。提取的是结构，不是摘要。
-3. **Agent 按需加载** —— 输入 `/my-book replication`，它会读取对应章节，基于真实内容回答，避免幻觉。
+3. **Agent 按需加载** —— 输入 `/my-book replication`，它会读取对应章节，基于它加载的章节文本回答。回答准确性尚未测量。
 
 ---
 
@@ -69,7 +69,7 @@
 
 **book-to-skill 把书变成结构化 skill，Agent 按需加载。**
 
-安装后，输入 `/your-book-slug replication`，Agent 会读取对应章节，基于实际内容回答。没有幻觉，不用翻 PDF。书成为你工作流的一部分。
+安装后，输入 `/your-book-slug replication`，Agent 会读取对应章节，基于章节文本回答，不用翻 PDF。书成为你工作流的一部分。
 
 兼容任何支持开放 [Agent Skills](https://github.com/agentskills/agentskills) 标准的宿主 —— GitHub Copilot CLI、Amp、Claude Code、Hermes Agent 和 OpenCode, OpenClaw 都读取相同的 `SKILL.md` 格式。
 ---
@@ -105,7 +105,7 @@
 
 ## 🧾 Discovery Loop Tax（发现循环税）
 
-读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 比把书丢进上下文**少 24×–51×**，基于真实书籍测量。
+读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 比把书丢进上下文**少 24×–35×**（“整本丢进上下文”一侧基于真实书籍计数；book-to-skill 一侧假设约 5,000 token，并非实测）。
 
 📊 **完整方法论、数据与逐书表格 → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 

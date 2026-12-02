@@ -98,7 +98,7 @@ book-to-skill /path/to/book.pdf --mode text
 
     ---
 
-    The measured Discovery Loop Tax and real per-conversion token cost.
+    The Discovery Loop Tax (source tokens measured, book-to-skill side assumed) and the estimated per-conversion cost.
 
 -   :material-book-open-page-variant:{ .lg .middle } __[Skill Reference](skill-reference.md)__
 

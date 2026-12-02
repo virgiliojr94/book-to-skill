@@ -44,14 +44,14 @@
 </p>
 
 <p align="center">
-  1 つの質問に答えるのに、<strong>本をまるごとコンテキストに入れる場合より 24～51 分の 1 のトークン</strong>で済みます。実際の本で測定しました（<a href="docs/performance.md#the-discovery-loop-tax">測定方法</a>）。
+  1 つの質問に答えるのに、<strong>本をまるごとコンテキストに入れる場合より 24～35 分の 1 のトークン</strong>で済みます。「まるごと入れる」側は実際の本 2 冊を tiktoken で数えた値で、book-to-skill 側は約 5,000 トークンという仮定であり、実測ではありません（<a href="docs/performance.md#the-discovery-loop-tax">計算方法</a>）。
 </p>
 
 **3 ステップのしくみ：**
 
 1. **指定する**：ファイル、フォルダー、glob を指定します — `/book-to-skill ./my-book.pdf`
 2. **凝縮する**：本をスキルに凝縮します。フレームワーク、判断のルール、アンチパターン、章ごとのファイルです。要約ではなく、構造です。
-3. **エージェントが必要なときに読み込む**：`/my-book replication` と聞くと、適切な章を読み、実際の内容から答えます。ハルシネーションはありません。
+3. **エージェントが必要なときに読み込む**：`/my-book replication` と聞くと、適切な章を読み、読み込んだ章の本文から答えます。回答の正確さはまだ測定していません。
 
 ---
 
@@ -68,7 +68,7 @@
 
 **book-to-skill は、本をエージェントが必要なときに読み込む構造化されたスキルに変えることで、これを解決します。**
 
-インストールしたら、`/your-book-slug replication` と入力するだけで、エージェントが適切な章を読み、実際の内容から答えます。ハルシネーションも、PDF をかき回す必要もありません。本がワークフローの一部になります。
+インストールしたら、`/your-book-slug replication` と入力するだけで、エージェントが適切な章を読み、章の本文から答えます。PDF をかき回す必要もありません。本がワークフローの一部になります。
 
 オープンな [Agent Skills](https://github.com/agentskills/agentskills) 標準に対応したどのホストでも動きます。GitHub Copilot CLI、Amp、Claude Code、Codex、Hermes Agent、OpenCode、OpenClaw は、どれも同じ `SKILL.md` の形式を読みます。
 ---
@@ -105,7 +105,7 @@
 
 ## 🧾 探索ループの税
 
-PDF を読むエージェントは、ただ読むだけではなく *ナビゲート* します。目次を取り直し、引き返し、ターンのたびにそのすべてを処理し直すのです。book-to-skill は、その構造化のコストを変換のときに **1 回だけ** 払うので、問い合わせのコストは答えに見合ったものに収まります。本をまるごとコンテキストに入れる場合より **24～51 分の 1 のトークン** で済み、実際の本で測定しました。
+PDF を読むエージェントは、ただ読むだけではなく *ナビゲート* します。目次を取り直し、引き返し、ターンのたびにそのすべてを処理し直すのです。book-to-skill は、その構造化のコストを変換のときに **1 回だけ** 払うので、問い合わせのコストは答えに見合ったものに収まります。本をまるごとコンテキストに入れる場合より **24～35 分の 1 のトークン** で済みます（「まるごと入れる」側は実際の本で数えた値、book-to-skill 側は約 5,000 トークンという仮定で、実測ではありません）。
 
 📊 **すべての方法論、数字、本ごとの表 → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
@@ -222,7 +222,7 @@ book-to-skill/
 │   └── validate_skill.py # checks a generated SKILL.md against host rules (--lens claude|copilot|amp|hermes|openclaw|opencode)
 ├── tests/                # pytest suite (extraction, detection, discovery tax)
 ├── docs/
-│   ├── performance.md    # measured benchmarks, discovery tax, cost
+│   ├── performance.md    # token counts (measured) vs estimates, discovery tax, cost
 │   └── architecture.md   # pipeline + component map
 ├── CHANGELOG.md          # release history (semver)
 ├── CONTRIBUTING.md       # dev setup, PR conventions, release process
