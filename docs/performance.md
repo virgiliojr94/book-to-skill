@@ -64,11 +64,10 @@ python3 tools/discovery_tax.py --full-text /tmp/book_skill_work/full_text.txt --
 
 ‡ **NOT VERIFIED**: the AI Engineering input text is not published and the Extraction
 table has no count for it, so the 256,287 / 51× row cannot be reproduced from this
-repository. The headline range therefore uses only the two rows with published
-extraction counts (24×–35×).
+repository. It is excluded from every comparison in this document.
 
-- The **context-dump** advantage (24–35× on the two rows that have counts in the
-  Extraction table; the ratio is dump tokens / ~5,000) is the strongest claim: the
+- The **context-dump** comparison (ratio = dump tokens / ~5,000, an ESTIMATE; only the
+  two rows with counts in the Extraction table) is the strongest claim: the
   dump cost recurs on *every conversation turn*. The denominator is the assumption
   above, and the dump counts for those two books are not reproducible from this
   repository (the source texts are not published).

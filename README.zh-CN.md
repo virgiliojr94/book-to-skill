@@ -105,7 +105,7 @@
 
 ## 🧾 Discovery Loop Tax（发现循环税）
 
-读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 比把书丢进上下文**少 24×–35×**（“整本丢进上下文”一侧基于真实书籍计数；book-to-skill 一侧假设约 5,000 token，并非实测）。
+读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 每次查询的 token 少于把整本书丢进上下文（“整本丢进上下文”一侧基于两本真实书籍计数；book-to-skill 一侧假设约 5,000 token，并非实测，因此比值是估计，见 docs/performance.md）。
 
 📊 **完整方法论、数据与逐书表格 → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 

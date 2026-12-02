@@ -107,7 +107,7 @@ If you re-open a document often enough to wish you'd memorized it, it's a candid
 
 ## 🧾 The Discovery Loop Tax
 
-A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — **24×–35× fewer tokens** than dumping the book into context (dump side counted with tiktoken on real books; ~5,000 tokens assumed for book-to-skill, not measured).
+A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — fewer tokens per query than dumping the book into context. Dump side counted with tiktoken on two real books; book-to-skill side assumed at ~5,000 tokens, not measured, so the ratio is an estimate (see docs/performance.md).
 
 📊 **Full methodology, numbers, and per-book tables → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
