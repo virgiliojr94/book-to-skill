@@ -1,5 +1,5 @@
 ---
-description: "Token cost of book-to-skill: 24x-35x fewer tokens than dumping a book into context (source tokens measured, book-to-skill side assumed), the Discovery Loop Tax, and what is measured vs estimated."
+description: "Token cost of book-to-skill: the Discovery Loop Tax (source tokens measured, book-to-skill side assumed), the estimated generation cost, and what is measured vs estimated."
 seo_title: "Performance & Token Cost - book-to-skill Benchmarks"
 ---
 
@@ -67,17 +67,21 @@ table has no count for it, so the 256,287 / 51× row cannot be reproduced from t
 repository. The headline range therefore uses only the two rows with published
 extraction counts (24×–35×).
 
-- The **context-dump** advantage (24–35× on the two reproducible rows; the ratio is
-  dump tokens / ~5,000) is the strongest claim: the dump cost recurs on *every
-  conversation turn*. The denominator is the assumption above.
+- The **context-dump** advantage (24–35× on the two rows that have counts in the
+  Extraction table; the ratio is dump tokens / ~5,000) is the strongest claim: the
+  dump cost recurs on *every conversation turn*. The denominator is the assumption
+  above, and the dump counts for those two books are not reproducible from this
+  repository (the source texts are not published).
 - The **discovery-loop** advantage (2.4–6.7× on those rows) is a one-time cost and a
   model using the book's real ToC/chapter sizes; it scales with chapter size.
   HYPOTHESIS.
 
 ## Generation cost
 
-**ESTIMATE.** One-pass full conversion. Input is the measured source token count;
-output size is assumed, not measured; price is the list price assumed here (Claude
+**ESTIMATE.** One-pass full conversion. The Input column does not match the
+Extraction table (each value is ~1.3× the extraction count, e.g. 155K vs 119K for
+Think Python 2) and its origin is not documented here, so it is not labelled measured.
+Output size is assumed, not measured; price is the list price assumed here (Claude
 Sonnet 4.5, \$3 / \$15 per MTok input/output), not re-checked:
 
 | Book | Input | Output | ~Cost |
@@ -103,3 +107,6 @@ A before/after of the adaptive-depth change (`v1.0.0`, #20) on one chapter:
 
 The new spec turns the cheatsheet from a glossary into a decision layer and gives
 study-depth chapters a reproduced worked example.
+
+**NOT VERIFIED** as to method: the table above is a single-chapter before/after; the
+token counts are reported as-is and are not reproducible from this repository.

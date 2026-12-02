@@ -44,7 +44,7 @@
 </p>
 
 <p align="center">
-  <strong>24×–35× fewer tokens than dumping the book into context</strong> to answer one question. The dump side is counted with tiktoken on two real books; the book-to-skill side is an assumed ~5,000 tokens, not measured (see <a href="docs/performance.md#the-discovery-loop-tax">how it's computed</a>).
+  <strong>Compile books and documentation into structured, on-demand agent skills.</strong>
 </p>
 
 > 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,234 tests passing, 26 skipped, on master `9f2753c`; community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**

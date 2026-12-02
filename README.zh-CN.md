@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <strong>回答一个问题时，比把整本书丢进上下文少消耗 24×–35× 的 token</strong>。“整本丢进上下文”一侧用 tiktoken 在两本真实书籍上计数；book-to-skill 一侧是假设的约 5,000 token，并非实测（<a href="docs/performance.md#the-discovery-loop-tax">计算方法</a>）。
+  <strong>将书籍和文档编译为结构化、按需加载的 Agent skill。</strong>
 </p>
 
 **三步上手：**

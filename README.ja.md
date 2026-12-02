@@ -44,7 +44,7 @@
 </p>
 
 <p align="center">
-  1 つの質問に答えるのに、<strong>本をまるごとコンテキストに入れる場合より 24～35 分の 1 のトークン</strong>で済みます。「まるごと入れる」側は実際の本 2 冊を tiktoken で数えた値で、book-to-skill 側は約 5,000 トークンという仮定であり、実測ではありません（<a href="docs/performance.md#the-discovery-loop-tax">計算方法</a>）。
+  <strong>書籍とドキュメントを、構造化されたオンデマンドのエージェントスキルにコンパイルします。</strong>
 </p>
 
 **3 ステップのしくみ：**
