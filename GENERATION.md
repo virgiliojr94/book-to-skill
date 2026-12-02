@@ -35,7 +35,9 @@ The per-chapter budget scales with `BOOK_TYPE` and `DEPTH`. Technical chapters n
 - **Expand the "How" of each framework** into explicit steps or criteria, not a one-liner.
 - **Add a short "Why it works / failure mode" note** to the top 1–2 frameworks.
 
-If a chapter genuinely has no worked example and resists expansion, let it land below the study floor rather than padding — and note that the chapter is thin in its Core Idea. A `reference`-depth chapter, by contrast, deliberately omits worked examples and keeps only the decision-ready essentials.
+**Grounding rule (hard).** Worked examples and framework names come from the chapter text you read, never from memory or outside its span in `full_text.txt`; a famous case the book does not tell is an import. Counts must match both the book's wording and the list you enumerate.
+
+If a chapter has no worked example in its text, say so in its Core Idea, omit the `## Worked Example` section, and land below the study floor rather than pad. A `reference`-depth chapter, by contrast, deliberately omits worked examples and keeps only the decision-ready essentials.
 
 For EACH chapter/major section identified in Step 3:
 
@@ -95,6 +97,8 @@ Create `$SKILLS_HOME/<skill_name>/chapters/ch<NN>-<slug>.md` using the structure
 - **Ch N**: <why this chapter relates>
 - **<Concept>**: <external concept or standard it connects with>
 ```
+
+After the last chapter file, write `grounding.json` beside `full_text.txt`: `chapters` maps each two-digit number to its 1-based inclusive `start`/`end` line span and `title`; `claims` holds at least one entry per specific-asserting chapter, with `terms` listing every proper noun, framework name and count-carrying phrase it asserts.
 
 ---
 
@@ -215,6 +219,17 @@ SKILL_CONVERTER_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 ```
 
 If the scanner exits non-zero, stop and ask a human to review its file/line findings. Do not silently rewrite the generated files, and do not load or publish the skill until the findings are resolved or explicitly accepted.
+
+---
+
+## Step 9.5b — Ground the skill in the source text
+
+```bash
+SKILL_CONVERTER_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+"$PYTHON_BIN" "$SKILL_CONVERTER_ROOT/tools/ground_check.py" "$SKILLS_HOME/<skill_name>" --source "$WORKDIR/full_text.txt" --grounding "$WORKDIR/grounding.json"
+```
+
+Run it before reporting success: each claim must sit inside its chapter's span in `full_text.txt`, and each Worked Example needs recorded terms. Exit 2 means bad inputs (fix paths or spans); exit 1 means ungrounded: fix the chapter **against the source text**, then re-run. Never edit `grounding.json` to hide a finding; do not publish until it passes.
 
 ---
 

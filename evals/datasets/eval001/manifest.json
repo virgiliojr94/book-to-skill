@@ -1,0 +1,47 @@
+{
+  "schema_version": "pd-dataset-manifest/v1",
+  "dataset_id": "eval001",
+  "dataset_version": "1.0.0",
+  "issue": "#374",
+  "split": "dev",
+  "counts": {
+    "total": 100,
+    "by_family": {
+      "grounding": 26,
+      "multi_section": 16,
+      "rules": 42,
+      "trigger": 16
+    },
+    "by_polarity": {
+      "positive": 92,
+      "negative": 8
+    },
+    "trigger_polarity": {
+      "positive": 8,
+      "negative": 8
+    }
+  },
+  "dev_set_sha256": "71327cc5b7873280a77dc01c1e0cf6904acf0a1a274a65d5495176952ec68234",
+  "file_sha256": {
+    "corpus/syn-adr-01.md": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+    "corpus/syn-git-01.md": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+    "corpus/syn-py-01.md": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+    "corpus/syn-runbook-01.md": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+    "corpus/syn-sre-01.md": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+    "corpus/syn-sre-02.md": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+    "tasks.dev.json": "2a2071ed2eb721744b894ad30a2a540e6ef53add70d3bfd0cd9b11270f468ce4",
+    "calibration_ids.json": "5b2959807bbf22f0fdfd3b6c245039fbebef1e708c33d42046d46d759d756b8e",
+    "calibration_pairs.json": "39a0b352574911ea549ff0e58f5f6a0ad3fba499e48c2c98214710a3cdd83a3f",
+    "similarity_distribution.json": "78116d347bb0e849fa7c012f70c18fec17779e49f88a310aafc0b8e614770a6e",
+    "threshold_calibration.json": "c68d741ddc16b3eab9955d028dd69ea18eb159f12297b94c267d190d7a028c7a",
+    "holdout_manifest.json": "e11651224cb341aa63c231ec92eae580b4b0d52a1b2abf0080eb675fd8baa213"
+  },
+  "similarity_threshold": 0.35,
+  "similarity_method": "jaccard_3gram_word_normalized",
+  "calibration_base": "threshold_calibration.json (dev only)",
+  "holdout": {
+    "manifest": "holdout_manifest.json",
+    "location": "private-local"
+  },
+  "status": "draft"
+}
