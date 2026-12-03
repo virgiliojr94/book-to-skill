@@ -47,7 +47,7 @@
   <strong>Compile books and documentation into structured, on-demand agent skills.</strong>
 </p>
 
-> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,234 tests passing, 26 skipped, on master `9f2753c`; community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
+> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,247 tests passing, 26 skipped, on master `f5b0c05`; community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
 
 **How it works, in 3 steps:**
 
@@ -250,7 +250,7 @@ book-to-skill/
 │   ├── scan_generated_skill.py # Prompt-injection & safety scanner for generated skills
 │   ├── validate_skill.py     # Checks generated SKILL.md across 6 host lenses
 │   └── ground_check.py       # Fidelity gate: claims land in their chapters + counts match lists (Step 9.5b)
-├── tests/                    # 1,234 pytest tests, passing at 9f2753c (parsers, security, offline mock MCP E2E)
+├── tests/                    # 1,247 pytest tests, passing at f5b0c05 (parsers, security, offline mock MCP E2E)
 ├── docs/
 │   ├── performance.md        # Token counts (measured) vs estimates, discovery tax, cost
 │   └── architecture.md       # Pipeline + component map
@@ -286,7 +286,7 @@ When in doubt, follow the license or terms of the source document. This project 
 `book-to-skill` is free, MIT-licensed, and maintained independently on personal time. Keeping it reliable across 7 agent hosts takes steady engineering:
 
 - **Reviewing and verifying community PRs** one by one against real regressions
-- **Maintaining 1,234 automated tests** (passing at `9f2753c`, 26 skipped) across Python 3.9–3.13, Linux/Windows, and parser fallbacks
+- **Maintaining 1,247 automated tests** (passing at `f5b0c05`, 26 skipped) across Python 3.9–3.13, Linux/Windows, and parser fallbacks
 - **Security hardening & new capabilities** (prompt-injection sanitization, DOCX/EPUB guards, and v2.0 MCP Search & Read)
 - **Multilingual chapter support & documentation**
 
