@@ -1,5 +1,5 @@
 ---
-description: "Turn any book, PDF or EPUB into a structured agent skill for Claude Code, GitHub Copilot CLI, Amp, Codex, Hermes Agent, OpenCode, and OpenClaw. Named frameworks and decision rules, loaded on demand."
+description: "Turn books and documents into structured, on-demand Agent Skills — ready to study, reference, and apply knowledge across AI agents. Works with GitHub Copilot CLI, Amp, Claude Code, Codex, Hermes Agent, OpenCode and OpenClaw."
 seo_title: "book-to-skill - Turn Any Book Into an AI Agent Skill"
 hide:
   - navigation
@@ -13,7 +13,7 @@ hide:
   "name": "book-to-skill",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Linux, macOS, Windows",
-"description": "Converts books and documents (PDF, EPUB, DOCX, HTML, Markdown, RTF, MOBI/AZW) into structured, on-demand agent skills for Claude Code, GitHub Copilot CLI, Amp, Codex, Hermes Agent, OpenCode, and OpenClaw.",  "url": "https://booktoskill.is-a.dev/",
+"description": "Converts books and documents (PDF, EPUB, DOCX, HTML, Markdown, RTF, MOBI/AZW) into structured, on-demand Agent Skills for any host that reads the open Agent Skills format (GitHub Copilot CLI, Amp, Claude Code, Codex, Hermes Agent, OpenCode, OpenClaw).",  "url": "https://booktoskill.is-a.dev/",
   "codeRepository": "https://github.com/virgiliojr94/book-to-skill",
   "license": "https://opensource.org/licenses/MIT",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
