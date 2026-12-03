@@ -45,14 +45,14 @@
 </p>
 
 <p align="center">
-  <strong>В 24×–51× меньше токенов</strong>, чем «залить книгу в контекст», чтобы ответить на один вопрос — на реальных книгах (<a href="docs/performance.md#the-discovery-loop-tax">как меряли</a>).
+  <strong>Компилируйте книги и документацию в структурированные agent skills, загружаемые по требованию.</strong>
 </p>
 
 **Как это работает, в 3 шага:**
 
 1. **Укажите** файл, папку или glob — `/book-to-skill ./my-book.pdf`
 2. **Дистилляция** в skill — frameworks, decision rules, anti-patterns, per-chapter files. Структура, не «краткий пересказ».
-3. **Агент грузит on demand** — `/my-book replication` читает нужную главу и отвечает по реальному содержимому, без галлюцинаций.
+3. **Агент грузит on demand** — `/my-book replication` читает нужную главу и отвечает по реальному содержимому.
 
 ---
 
@@ -69,7 +69,7 @@
 
 **book-to-skill превращает книгу в structured skill, который агент подгружает по запросу.**
 
-После установки: `/your-book-slug replication` — агент читает нужную главу и отвечает из текста. Без галлюцинаций и копания в PDF.
+После установки: `/your-book-slug replication` — агент читает нужную главу и отвечает из текста. Без копания в PDF.
 
 Работает с хостами open [Agent Skills](https://github.com/agentskills/agentskills) — GitHub Copilot CLI, Amp, Claude Code, Hermes Agent и OpenCode, OpenClaw (общий формат `SKILL.md`).
 ---
@@ -105,7 +105,7 @@
 
 ## 🧾 Цена цикла поиска
 
-PDF-агент не просто читает — *навигирует*: ToC, backtrack, re-process каждый ход. book-to-skill платит structuring cost **один раз** при конверсии — **24×–51×** меньше токенов.
+PDF-агент не просто читает — *навигирует*: ToC, backtrack, re-process каждый ход. book-to-skill платит structuring cost **один раз** при конверсии. На двух книгах, входные данные которых опубликованы здесь, это **24×–35×** меньше токенов, чем «залить книгу в контекст»: сторона дампа измерена через `tiktoken`, сторона book-to-skill — допущение ~5000 токенов, а не измерение ([как выведено](docs/performance.md#the-discovery-loop-tax)).
 
 📊 **Методика → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
