@@ -235,6 +235,13 @@ Run it before reporting success: each claim must sit inside its chapter's span i
 
 ## Step 10 — Cleanup and report
 
+**First, write the optional provenance manifest** (Mode 1 only; skip when there is no `metadata.json`, e.g. Mode 2). It records each source's `sha256` from the extraction `metadata.json` so the skill can later be traced to its source bytes and generator version. It must run **before** the workdir is removed below. It is metadata only: the skill stays valid without it.
+
+```bash
+SKILL_CONVERTER_ROOT="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
+"$PYTHON_BIN" "$SKILL_CONVERTER_ROOT/tools/write_skill_provenance.py" "$WORKDIR_METADATA_JSON" "$SKILLS_HOME/<skill_name>"
+```
+
 If the host is Claude Code and `SKILLS_HOME` is `~/.agents/skills` (the default personal install), expose the skill to Claude Code with a symlink — Claude Code only scans `~/.claude/skills`:
 
 ```bash
