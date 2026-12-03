@@ -47,6 +47,29 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def skill_tree_sha256(root: Path) -> str:
+    """Return a deterministic sha256 over every file under *root*.
+
+    Identity covers each file's relative POSIX path and its bytes, sorted by path,
+    so renaming, adding, removing or editing any file changes the digest. Pass the
+    result as ``config_hashes["skill_tree"]`` to tie a run's ``run_id`` to the
+    evaluated skill. Symlinks and directories are rejected, not followed.
+    """
+    root = Path(root)
+    if not root.is_dir():
+        raise ValueError(f"skill tree is not a directory: {root}")
+    digest = hashlib.sha256()
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"symlink not allowed in skill tree: {path}")
+        if path.is_dir():
+            continue
+        relative = path.relative_to(root).as_posix()
+        digest.update(relative.encode("utf-8") + b"\0")
+        digest.update(sha256_file(path).encode("ascii") + b"\n")
+    return digest.hexdigest()
+
+
 def _fail(message: str) -> None:
     raise ValueError(f"invalid run manifest config: {message}")
 

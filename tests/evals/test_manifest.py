@@ -35,6 +35,65 @@ def config(source_name="source.txt"):
     }
 
 
+def _skill_tree(root: Path, body: str = "# Skill\n") -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "SKILL.md").write_text(body, encoding="utf-8")
+    (root / "references").mkdir(exist_ok=True)
+    (root / "references" / "a.md").write_text("ref", encoding="utf-8")
+    return root
+
+
+def test_skill_tree_hash_is_stable_for_unchanged_content(tmp_path):
+    tree = _skill_tree(tmp_path / "skill")
+    assert manifest.skill_tree_sha256(tree) == manifest.skill_tree_sha256(tree)
+
+
+def test_skill_tree_edit_changes_run_id_and_unchanged_tree_keeps_it(tmp_path):
+    (tmp_path / "source.txt").write_text("café", encoding="utf-8")
+    tree = _skill_tree(tmp_path / "skill")
+    cfg = config()
+    cfg["config_hashes"] = {"runner": "config-sha256", "skill_tree": manifest.skill_tree_sha256(tree)}
+    before = manifest.build_manifest(cfg, tmp_path)["run_id"]
+    assert manifest.build_manifest(cfg, tmp_path)["run_id"] == before
+
+    (tree / "SKILL.md").write_text("# Skill edited\n", encoding="utf-8")
+    cfg["config_hashes"]["skill_tree"] = manifest.skill_tree_sha256(tree)
+    assert manifest.build_manifest(cfg, tmp_path)["run_id"] != before
+
+
+def test_skill_tree_rename_or_added_file_changes_digest(tmp_path):
+    tree = _skill_tree(tmp_path / "skill")
+    base = manifest.skill_tree_sha256(tree)
+    (tree / "references" / "b.md").write_text("new", encoding="utf-8")
+    assert manifest.skill_tree_sha256(tree) != base
+    (tree / "references" / "b.md").unlink()
+    (tree / "references" / "a.md").rename(tree / "references" / "z.md")
+    assert manifest.skill_tree_sha256(tree) != base
+
+
+def test_skill_tree_rejects_missing_dir_and_symlink(tmp_path):
+    with pytest.raises(ValueError):
+        manifest.skill_tree_sha256(tmp_path / "absent")
+    tree = _skill_tree(tmp_path / "skill")
+    try:
+        (tree / "link.md").symlink_to(tree / "SKILL.md")
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unsupported on this platform")
+    with pytest.raises(ValueError):
+        manifest.skill_tree_sha256(tree)
+    (tree / "link.md").unlink()
+    (tree / "dirlink").symlink_to(tree / "references", target_is_directory=True)
+    with pytest.raises(ValueError):
+        manifest.skill_tree_sha256(tree)
+
+
+def test_manifest_without_skill_tree_key_is_still_valid(tmp_path):
+    (tmp_path / "source.txt").write_text("café", encoding="utf-8")
+    result = manifest.build_manifest(config(), tmp_path)
+    assert result["schema_version"] == "pd-run-manifest/v1"
+    assert "skill_tree" not in result["config_hashes"]
+
+
 def test_identical_inputs_have_identical_manifest_and_run_id(tmp_path):
     (tmp_path / "source.txt").write_text("café", encoding="utf-8")
     first = manifest.build_manifest(config(), tmp_path)
