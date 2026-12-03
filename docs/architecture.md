@@ -144,6 +144,7 @@ executes MCP tool calls and passes JSON/text payloads into these helpers:
 | `tools/discovery_tax.py` | measures token cost vs context-dump / discovery loop |
 | `tools/validate_skill.py` | checks a generated SKILL.md against host rules (`--lens claude\|copilot\|amp\|hermes\|openclaw\|opencode`) |
 | `tools/scan_generated_skill.py` | advisory prompt-injection scan of a generated skill (see Security) |
+| `tools/write_skill_provenance.py` | writes the optional `provenance.json` (source sha256s from `metadata.json`, generator version, date) into a Mode 1 skill; metadata only, no prose |
 | `SKILL.md` | the generator spec (Steps 0–10 + fold-in workflow) |
 
 ## Security
