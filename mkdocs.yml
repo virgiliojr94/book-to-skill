@@ -1,7 +1,6 @@
 site_name: book-to-skill
 site_description: >-
-  Turn any book, PDF or EPUB into a structured agent skill for Claude Code,
-  GitHub Copilot CLI and Amp — frameworks and decision rules, loaded on demand.
+  Turn books and documents into structured, on-demand Agent Skills — ready to study, reference, and apply knowledge across AI agents.
 site_url: https://booktoskill.is-a.dev/
 repo_url: https://github.com/virgiliojr94/book-to-skill
 repo_name: virgiliojr94/book-to-skill

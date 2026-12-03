@@ -13,7 +13,7 @@ ROOT = Path(__file__).parents[1]
     [
         ("README.md", "Turn any technical book"),
         ("README.md", "Works with any host"),
-        ("docs/index.md", 'description: "Turn any book'),
+        ("docs/index.md", 'description: "Turn books'),
         ("docs/index.md", '"description": "Converts books'),
         ("docs/index.md", "One `SKILL.md` runs"),
         ("docs/index.md", "**As an agent skill**"),
