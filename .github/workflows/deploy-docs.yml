@@ -50,7 +50,7 @@ jobs:
           # the Guide page would otherwise inherit the generic site description.
           {
             printf -- '---\n'
-            printf -- 'description: "Convert a book, PDF, EPUB or DOCX into an agent skill for Claude Code, GitHub Copilot CLI and Amp. Install, run, and cut token cost 24x-51x."\n'
+            printf -- 'description: "Convert a book, PDF, EPUB or DOCX into an agent skill for Claude Code, GitHub Copilot CLI and Amp. Install and run it."\n'
             printf -- 'seo_title: "book-to-skill Guide - Convert Any Book Into an Agent Skill"\n'
             printf -- '---\n\n'
             # `width="100%"` is what GitHub wants, but it is not a valid HTML

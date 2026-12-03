@@ -45,14 +45,14 @@
 </p>
 
 <p align="center">
-  <strong>В 24×–51× меньше токенов</strong>, чем «залить книгу в контекст», чтобы ответить на один вопрос — на реальных книгах (<a href="docs/performance.md#the-discovery-loop-tax">как меряли</a>).
+  <strong>Компилируйте книги и документацию в структурированные skills для агентов, которые подгружаются по запросу.</strong>
 </p>
 
 **Как это работает, в 3 шага:**
 
 1. **Укажите** файл, папку или glob — `/book-to-skill ./my-book.pdf`
 2. **Дистилляция** в skill — frameworks, decision rules, anti-patterns, per-chapter files. Структура, не «краткий пересказ».
-3. **Агент грузит on demand** — `/my-book replication` читает нужную главу и отвечает по реальному содержимому, без галлюцинаций.
+3. **Агент грузит on demand** — `/my-book replication` читает нужную главу и отвечает по тексту главы, которую загрузил. Точность ответов пока не измерена.
 
 ---
 
@@ -69,7 +69,7 @@
 
 **book-to-skill превращает книгу в structured skill, который агент подгружает по запросу.**
 
-После установки: `/your-book-slug replication` — агент читает нужную главу и отвечает из текста. Без галлюцинаций и копания в PDF.
+После установки: `/your-book-slug replication` — агент читает нужную главу и отвечает из текста главы. Без копания в PDF.
 
 Работает с хостами open [Agent Skills](https://github.com/agentskills/agentskills) — GitHub Copilot CLI, Amp, Claude Code, Hermes Agent и OpenCode, OpenClaw (общий формат `SKILL.md`).
 ---
@@ -78,13 +78,13 @@
 
 `/book-to-skill your-book.pdf` (или путь к папке, шаблон файлов либо их список) по умолчанию создаёт одну копию skill в общей пользовательской директории `~/.agents/skills/<slug>/`. Её напрямую находят Copilot CLI, Amp, Codex, OpenCode и OpenClaw с каталогом состояния по умолчанию. OpenCode также читает собственную директорию `~/.config/opencode/skills/<slug>/`; если задан нестандартный `OPENCLAW_STATE_DIR`, для OpenClaw следует использовать `skills/` в активном каталоге состояния. При запуске в Claude Code конвертер пытается создать символьную ссылку `~/.claude/skills/<slug>/` и проверяет её чтением: если проверка не прошла, об этом сообщается в отчёте. Hermes Agent не сканирует общую директорию; его личные skills размещаются по категориям в `${HERMES_HOME:-$HOME/.hermes}/skills/<category>/<slug>/`. Управляемые директории OpenClaw и OpenCode, а также директории проекта можно выбрать явно:
 
-| File | Purpose | Size |
-|------|---------|------|
-| `SKILL.md` | Core mental models + chapter index | ~4,000 tokens |
-| `chapters/ch01-*.md` … | Одна глава on-demand | ~1,000 tokens each |
-| `glossary.md` | Ключевые термины + refs | ~1,500 tokens |
-| `patterns.md` | Techniques, algorithms, patterns | ~2,000 tokens |
-| `cheatsheet.md` | Decision tables / quick rules | ~1,000 tokens |
+| File | Purpose |
+|------|---------|
+| `SKILL.md` | Core mental models + chapter index |
+| `chapters/ch01-*.md` … | Одна глава on-demand |
+| `glossary.md` | Ключевые термины + refs |
+| `patterns.md` | Techniques, algorithms, patterns |
+| `cheatsheet.md` | Decision tables / quick rules |
 
 **Chapter files on-demand** — не жрут skill budget, пока не спросите тему.
 
@@ -105,7 +105,7 @@
 
 ## 🧾 Цена цикла поиска
 
-PDF-агент не просто читает — *навигирует*: ToC, backtrack, re-process каждый ход. book-to-skill платит structuring cost **один раз** при конверсии — **24×–51×** меньше токенов.
+PDF-агент не просто читает — *навигирует*: ToC, backtrack, re-process каждый ход. book-to-skill платит structuring cost **один раз** при конверсии — меньше токенов на запрос, чем при загрузке всей книги в контекст (сторона «dump» посчитана на двух реальных книгах; для book-to-skill принято ~5 000 токенов, не измерено, поэтому соотношение — оценка; см. docs/performance.md).
 
 📊 **Методика → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 

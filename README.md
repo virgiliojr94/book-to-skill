@@ -44,16 +44,16 @@
 </p>
 
 <p align="center">
-  <strong>24×–51× fewer tokens than dumping the book into context</strong> to answer one question, measured on real books (<a href="docs/performance.md#the-discovery-loop-tax">how it's measured</a>).
+  <strong>Compile books and documentation into structured, on-demand agent skills.</strong>
 </p>
 
-> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,100+ tests, community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
+> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,234 tests passing, 26 skipped, on master `9f2753c`; community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
 
 **How it works, in 3 steps:**
 
 1. **Point or Search** — give it a local file/folder (`/book-to-skill ./my-book.pdf`) **or** search remotely via MCP (`/book-to-skill search "Pro Git"`).
 2. **It distills** the book into a skill — frameworks, decision rules, anti-patterns, and per-chapter files. Structure, not a summary.
-3. **Your agent loads it on demand** — ask `/my-book replication` and it reads the right chapter and answers from the real content, no hallucination.
+3. **Your agent loads it on demand** — ask `/my-book replication` and it reads the right chapter and answers from the chapter text it loads. Answer accuracy is not measured yet.
 
 ---
 
@@ -70,7 +70,7 @@ The usual workarounds don't help:
 
 **book-to-skill solves this by turning the book into a structured skill your agent loads on demand.**
 
-Once installed, you just type `/your-book-slug replication` and the agent reads the right chapter and answers from the actual content. No hallucination. No digging through PDFs. The book becomes part of your workflow.
+Once installed, you just type `/your-book-slug replication` and the agent reads the right chapter and answers from the chapter text. No digging through PDFs. The book becomes part of your workflow.
 
 Works with any host that supports the open [Agent Skills](https://github.com/agentskills/agentskills) standard — GitHub Copilot CLI, Amp, Claude Code, Codex, Hermes Agent, OpenCode, and OpenClaw all read the same `SKILL.md` format.
 ---
@@ -79,13 +79,13 @@ Works with any host that supports the open [Agent Skills](https://github.com/age
 
 Running `/book-to-skill your-book.pdf` (or a folder, glob, or list of files) creates a full skill in the user-level cross-agent skills directory `~/.agents/skills/<slug>/` — one copy that Copilot CLI, Amp, Codex, OpenCode, and OpenClaw discover natively (OpenCode also reads its own managed root `~/.config/opencode/skills/<slug>/`; OpenClaw also discovers it when using its default state directory, with a non-default `OPENCLAW_STATE_DIR` use the active state's `skills/` root instead). When run under Claude Code, the converter also attempts a verified symlink at `~/.claude/skills/<slug>/` — Claude Code sees the skill when the link read-back confirms it; otherwise the run report says so. Hermes Agent partitions its personal skills by category and does not scan the cross-agent root, so a Hermes install lands in `/skills/<category>/<slug>/` instead. OpenClaw-managed, OpenCode-managed, and project-local destinations remain available when explicitly requested:
 
-| File | Purpose | Size |
-|------|---------|------|
-| `SKILL.md` | Core mental models + chapter index | ~4,000 tokens |
-| `chapters/ch01-*.md` … | One file per chapter, loaded on-demand | ~1,000 tokens each |
-| `glossary.md` | Every key term, alphabetically sorted with chapter refs | ~1,500 tokens |
-| `patterns.md` | All techniques, algorithms, and design patterns | ~2,000 tokens |
-| `cheatsheet.md` | Decision tables and quick-reference rules | ~1,000 tokens |
+| File | Purpose |
+|------|---------|
+| `SKILL.md` | Core mental models + chapter index |
+| `chapters/ch01-*.md` … | One file per chapter, loaded on-demand |
+| `glossary.md` | Every key term, alphabetically sorted with chapter refs |
+| `patterns.md` | All techniques, algorithms, and design patterns |
+| `cheatsheet.md` | Decision tables and quick-reference rules |
 
 **Chapter files are loaded on-demand** — they don't count against the skill budget until you ask about that topic.
 
@@ -107,7 +107,7 @@ If you re-open a document often enough to wish you'd memorized it, it's a candid
 
 ## 🧾 The Discovery Loop Tax
 
-A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — **24×–51× fewer tokens** than dumping the book into context, measured on real books.
+A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — fewer tokens per query than dumping the book into context. Dump side counted with tiktoken on two real books; book-to-skill side assumed at ~5,000 tokens, not measured, so the ratio is an estimate (see docs/performance.md).
 
 📊 **Full methodology, numbers, and per-book tables → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
@@ -250,9 +250,9 @@ book-to-skill/
 │   ├── scan_generated_skill.py # Prompt-injection & safety scanner for generated skills
 │   ├── validate_skill.py     # Checks generated SKILL.md across 6 host lenses
 │   └── ground_check.py       # Fidelity gate: claims land in their chapters + counts match lists (Step 9.5b)
-├── tests/                    # 1,100+ pytest tests (parsers, security, offline mock MCP E2E)
+├── tests/                    # 1,234 pytest tests, passing at 9f2753c (parsers, security, offline mock MCP E2E)
 ├── docs/
-│   ├── performance.md        # Measured benchmarks, discovery tax, cost
+│   ├── performance.md        # Token counts (measured) vs estimates, discovery tax, cost
 │   └── architecture.md       # Pipeline + component map
 ├── CHANGELOG.md              # Release history (semver)
 ├── CONTRIBUTING.md           # Dev setup, PR conventions, release process
@@ -286,7 +286,7 @@ When in doubt, follow the license or terms of the source document. This project 
 `book-to-skill` is free, MIT-licensed, and maintained independently on personal time. Keeping it reliable across 7 agent hosts takes steady engineering:
 
 - **Reviewing and verifying community PRs** one by one against real regressions
-- **Maintaining 1,100+ automated tests** across Python 3.9–3.13, Linux/Windows, and parser fallbacks
+- **Maintaining 1,234 automated tests** (passing at `9f2753c`, 26 skipped) across Python 3.9–3.13, Linux/Windows, and parser fallbacks
 - **Security hardening & new capabilities** (prompt-injection sanitization, DOCX/EPUB guards, and v2.0 MCP Search & Read)
 - **Multilingual chapter support & documentation**
 

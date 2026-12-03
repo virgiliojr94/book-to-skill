@@ -1,5 +1,6 @@
 ---
-description: "Turn any book, PDF or EPUB into a structured agent skill for Claude Code, GitHub Copilot CLI, Amp, Codex, Hermes Agent, OpenCode, and OpenClaw. Named frameworks and decision rules, loaded on demand."seo_title: "book-to-skill - Turn Any Book Into an AI Agent Skill"
+description: "Turn any book, PDF or EPUB into a structured agent skill for Claude Code, GitHub Copilot CLI, Amp, Codex, Hermes Agent, OpenCode, and OpenClaw. Named frameworks and decision rules, loaded on demand."
+seo_title: "book-to-skill - Turn Any Book Into an AI Agent Skill"
 hide:
   - navigation
   - toc
@@ -98,7 +99,7 @@ book-to-skill /path/to/book.pdf --mode text
 
     ---
 
-    The measured Discovery Loop Tax and real per-conversion token cost.
+    The Discovery Loop Tax (source tokens measured, book-to-skill side assumed) and the estimated per-conversion cost.
 
 -   :material-book-open-page-variant:{ .lg .middle } __[Skill Reference](skill-reference.md)__
 

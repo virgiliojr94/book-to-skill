@@ -44,14 +44,14 @@
 </p>
 
 <p align="center">
-  1 つの質問に答えるのに、<strong>本をまるごとコンテキストに入れる場合より 24～51 分の 1 のトークン</strong>で済みます。実際の本で測定しました（<a href="docs/performance.md#the-discovery-loop-tax">測定方法</a>）。
+  <strong>書籍とドキュメントを、構造化されたオンデマンドのエージェントスキルにコンパイルします。</strong>
 </p>
 
 **3 ステップのしくみ：**
 
 1. **指定する**：ファイル、フォルダー、glob を指定します — `/book-to-skill ./my-book.pdf`
 2. **凝縮する**：本をスキルに凝縮します。フレームワーク、判断のルール、アンチパターン、章ごとのファイルです。要約ではなく、構造です。
-3. **エージェントが必要なときに読み込む**：`/my-book replication` と聞くと、適切な章を読み、実際の内容から答えます。ハルシネーションはありません。
+3. **エージェントが必要なときに読み込む**：`/my-book replication` と聞くと、適切な章を読み、読み込んだ章の本文から答えます。回答の正確さはまだ測定していません。
 
 ---
 
@@ -68,7 +68,7 @@
 
 **book-to-skill は、本をエージェントが必要なときに読み込む構造化されたスキルに変えることで、これを解決します。**
 
-インストールしたら、`/your-book-slug replication` と入力するだけで、エージェントが適切な章を読み、実際の内容から答えます。ハルシネーションも、PDF をかき回す必要もありません。本がワークフローの一部になります。
+インストールしたら、`/your-book-slug replication` と入力するだけで、エージェントが適切な章を読み、章の本文から答えます。PDF をかき回す必要もありません。本がワークフローの一部になります。
 
 オープンな [Agent Skills](https://github.com/agentskills/agentskills) 標準に対応したどのホストでも動きます。GitHub Copilot CLI、Amp、Claude Code、Codex、Hermes Agent、OpenCode、OpenClaw は、どれも同じ `SKILL.md` の形式を読みます。
 ---
@@ -77,13 +77,13 @@
 
 `/book-to-skill your-book.pdf`（またはフォルダー、glob、ファイルの一覧）を実行すると、ユーザー単位のエージェント共通のスキルディレクトリ `~/.agents/skills/<slug>/` に完全なスキルが作られます。これは、Copilot CLI、Amp、Codex、OpenCode、OpenClaw がそのまま見つけられる 1 つのコピーです（OpenCode は独自の管理ルート `~/.config/opencode/skills/<slug>/` も読みます。OpenClaw はデフォルトの状態ディレクトリを使っている場合にもこれを見つけます。デフォルトでない `OPENCLAW_STATE_DIR` を使っている場合は、代わりに有効な状態の `skills/` ルートを使ってください）。Claude Code の下で実行した場合、コンバーターは `~/.claude/skills/<slug>/` に検証付きのシンボリックリンクも作ろうとします。リンクを読み戻して確認できれば Claude Code からスキルが見え、できなければ実行のレポートにそう表示されます。Hermes Agent は個人のスキルをカテゴリーごとに分けていて、エージェント共通のルートを探さないので、Hermes へのインストールは代わりに `/skills/<category>/<slug>/` に置かれます。OpenClaw の管理先、OpenCode の管理先、プロジェクトのローカルの配置先は、明示的に指定すれば引き続き使えます。
 
-| ファイル | 目的 | サイズ |
-|------|---------|------|
-| `SKILL.md` | 中心となるメンタルモデル + 章の索引 | 約 4,000 トークン |
-| `chapters/ch01-*.md` … | 章ごとに 1 ファイル、必要なときに読み込み | それぞれ約 1,000 トークン |
-| `glossary.md` | すべての重要な用語を、章の参照付きでアルファベット順に並べたもの | 約 1,500 トークン |
-| `patterns.md` | すべてのテクニック、アルゴリズム、デザインパターン | 約 2,000 トークン |
-| `cheatsheet.md` | 判断の表と、すぐに参照できるルール | 約 1,000 トークン |
+| ファイル | 目的 |
+|------|---------|
+| `SKILL.md` | 中心となるメンタルモデル + 章の索引 |
+| `chapters/ch01-*.md` … | 章ごとに 1 ファイル、必要なときに読み込み |
+| `glossary.md` | すべての重要な用語を、章の参照付きでアルファベット順に並べたもの |
+| `patterns.md` | すべてのテクニック、アルゴリズム、デザインパターン |
+| `cheatsheet.md` | 判断の表と、すぐに参照できるルール |
 
 **章のファイルは必要なときに読み込まれます**。そのトピックについて質問するまで、スキルの予算には数えられません。
 
@@ -105,7 +105,7 @@
 
 ## 🧾 探索ループの税
 
-PDF を読むエージェントは、ただ読むだけではなく *ナビゲート* します。目次を取り直し、引き返し、ターンのたびにそのすべてを処理し直すのです。book-to-skill は、その構造化のコストを変換のときに **1 回だけ** 払うので、問い合わせのコストは答えに見合ったものに収まります。本をまるごとコンテキストに入れる場合より **24～51 分の 1 のトークン** で済み、実際の本で測定しました。
+PDF を読むエージェントは、ただ読むだけではなく *ナビゲート* します。目次を取り直し、引き返し、ターンのたびにそのすべてを処理し直すのです。book-to-skill は、その構造化のコストを変換のときに **1 回だけ** 払うので、問い合わせのコストは答えに見合ったものに収まります。本をまるごとコンテキストに入れる場合より問い合わせあたりのトークンが少なくて済みます（「まるごと入れる」側は実際の本 2 冊で数えた値、book-to-skill 側は約 5,000 トークンという仮定で、実測ではないため比率は推定です。詳細は docs/performance.md）。
 
 📊 **すべての方法論、数字、本ごとの表 → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
@@ -222,7 +222,7 @@ book-to-skill/
 │   └── validate_skill.py # checks a generated SKILL.md against host rules (--lens claude|copilot|amp|hermes|openclaw|opencode)
 ├── tests/                # pytest suite (extraction, detection, discovery tax)
 ├── docs/
-│   ├── performance.md    # measured benchmarks, discovery tax, cost
+│   ├── performance.md    # token counts (measured) vs estimates, discovery tax, cost
 │   └── architecture.md   # pipeline + component map
 ├── CHANGELOG.md          # release history (semver)
 ├── CONTRIBUTING.md       # dev setup, PR conventions, release process
