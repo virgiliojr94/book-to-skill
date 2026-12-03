@@ -6,6 +6,8 @@ Primary source: [He et al., *Is Progressive Disclosure All You Need for Long-Con
 
 This plan converts the paper's useful findings into a sequence of falsifiable, low-waste experiments for `book-to-skill`. It is intentionally written so another coding agent can resume from the repository, locate the next task, implement it, prove it, record evidence, and continue without reconstructing the entire discussion.
 
+The public methodology and reproduction steps for the EVAL-001 dataset (issue #374) are in [`docs/eval001-methodology.md`](../eval001-methodology.md).
+
 The goal is not to copy the paper's implementation. The goal is to answer the questions the paper leaves open for the **current** `book-to-skill` architecture.
 
 ---
