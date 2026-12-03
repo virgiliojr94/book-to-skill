@@ -56,15 +56,10 @@ observed traces).
 |---------------------|-------------:|---------------:|--------------:|:--------------:|
 | Think Python 2 (small) | 119,264 | 12,152 | ~5,000 | 24× / 2.4× |
 | Working Backwards (medium) | 175,253 | 33,444 | ~5,000 | 35× / 6.7× |
-| AI Engineering (large) ‡ | 256,287 | 77,866 | ~5,000 | 51× / 15.6× |
 
 ```bash
 python3 tools/discovery_tax.py --full-text /tmp/book_skill_work/full_text.txt --target-chapter 5
 ```
-
-‡ **NOT VERIFIED**: the AI Engineering input text is not published and the Extraction
-table has no count for it, so the 256,287 / 51× row cannot be reproduced from this
-repository. It is excluded from every comparison in this document.
 
 - The **context-dump** comparison (ratio = dump tokens / ~5,000, an ESTIMATE; only the
   two rows with counts in the Extraction table) is the strongest claim: the
