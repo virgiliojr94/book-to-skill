@@ -135,6 +135,15 @@ def test_missing_or_invalid_fingerprint_is_rejected():
         build_provenance({"extraction_mode": "text"}, version="1", generated_on="2026-01-02")
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file modes only")
+def test_manifest_is_not_world_readable(tmp_path):
+    metadata_path = _extract(tmp_path, *_synthetic_sources(tmp_path))
+    skill_dir = tmp_path / "skill"
+    skill_dir.mkdir()
+    target = write_provenance(metadata_path, skill_dir, version="1.0.0", generated_on="2026-01-02")
+    assert target.stat().st_mode & 0o077 == 0
+
+
 def test_existing_symlink_is_replaced_not_followed(tmp_path):
     metadata_path = _extract(tmp_path, *_synthetic_sources(tmp_path))
     skill_dir = tmp_path / "skill"

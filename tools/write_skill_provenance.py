@@ -13,6 +13,7 @@ skill without provenance.json is still a valid skill.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
@@ -112,13 +113,12 @@ def write_provenance(
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
-        os.chmod(tmp_name, 0o644)
+        # mkstemp creates the file 0600 and os.replace keeps that mode: the
+        # manifest is not made world-readable.
         os.replace(tmp_name, target)
     except BaseException:
-        try:
+        with contextlib.suppress(OSError):
             os.unlink(tmp_name)
-        except OSError:
-            pass
         raise
     return target
 
