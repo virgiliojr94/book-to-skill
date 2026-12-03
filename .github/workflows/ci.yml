@@ -94,6 +94,11 @@ jobs:
           test -f "$BOOK_SKILL_WORKDIR/full_text.txt"
           test -f "$BOOK_SKILL_WORKDIR/metadata.json"
           grep -q "Backpressure" "$BOOK_SKILL_WORKDIR/full_text.txt"
+      - name: Eval runner dry-run (offline, zero model calls)
+        # tests/evals/test_run.py calls run.main() in-process with tools/evals
+        # on sys.path, so a broken direct launch of run.py was not caught.
+        # --dry-run plans the checked-in fixture config without any adapter call.
+        run: python3 tools/evals/run.py evals/fixtures/pd04_run_config.json --dry-run
 
   security:
     name: security (bandit + zizmor)
