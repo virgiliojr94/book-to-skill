@@ -10,6 +10,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > (`git-cliff --tag vX.Y.Z -o CHANGELOG.md`). Write a good PR title instead — it
 > becomes the changelog entry. See `cliff.toml` and CONTRIBUTING.md.
 
+## [2.1.0] - 2026-12-03
+
+### Added
+- Add PD-04 offline runner with dry-run, budget gate and fixture adapter (#372)
+- Split Steps 7-11 into a lazily-loaded GENERATION.md
+- Add EVAL-001 dev dataset, calibration and holdout manifest (#374)
+- Ground generated skills in the source text (Step 9.5b)
+- Write optional provenance.json for Mode 1 skills (#390)
+- Add skill_tree identity hash for run manifests (#384) (#394)
+
+### Documentation
+- Publish EVAL-001 public methodology (#385) (#389)
+- Remove unsupported claims, label measured vs estimated (#387) (#388)
+- Correct test baseline and remove unverified 51x row (#395) (#396)
+
+### Fixed
+- Keep inline text continuous in BeautifulSoup extraction (#359)
+- Build chapter_ranges for numeric/structural detection (#358)
+- Report embedded images that text extraction drops (#356)
+- Check later pages before rejecting scans (#354)
+- Decode pdfinfo output as UTF-8 (#344)
+- Ignore commented XML package entries (#342)
+- Separate issue-first runner job name from status context (#360)
+- Prevent receipt re-minting when an approved issue is edited (#360)
+- Restore merge content dropped by a stash mishap in the prior commit
+- Restore images_dropped disclosure dropped when Steps 7-11 moved to GENERATION.md
+- Resync GENERATION.md with master and fix split regressions
+- Remove duplicate _IMAGE_EXTENSIONS introduced by rebase
+- Refresh EVAL-001 holdout and dataset manifest hashes (#374)
+- Normalize typographic artifacts in claim matching
+- Refuse symlinked skill files in ground_check
+- Keep Step 9.5b wording within SKILL.md line budget
+
+### Miscellaneous
+- Add issue-first policy evaluator and workflow in observe mode (#360)
+- Enable issue-first enforcement mode on master (#360)
+- Reconcile #378 with master and keep grounding in GENERATION.md
+
 ## [2.0.1] - 2026-11-19
 
 ### Added
