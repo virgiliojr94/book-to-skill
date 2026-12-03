@@ -78,13 +78,13 @@
 
 `/book-to-skill your-book.pdf` (или путь к папке, шаблон файлов либо их список) по умолчанию создаёт одну копию skill в общей пользовательской директории `~/.agents/skills/<slug>/`. Её напрямую находят Copilot CLI, Amp, Codex, OpenCode и OpenClaw с каталогом состояния по умолчанию. OpenCode также читает собственную директорию `~/.config/opencode/skills/<slug>/`; если задан нестандартный `OPENCLAW_STATE_DIR`, для OpenClaw следует использовать `skills/` в активном каталоге состояния. При запуске в Claude Code конвертер пытается создать символьную ссылку `~/.claude/skills/<slug>/` и проверяет её чтением: если проверка не прошла, об этом сообщается в отчёте. Hermes Agent не сканирует общую директорию; его личные skills размещаются по категориям в `${HERMES_HOME:-$HOME/.hermes}/skills/<category>/<slug>/`. Управляемые директории OpenClaw и OpenCode, а также директории проекта можно выбрать явно:
 
-| File | Purpose | Size |
-|------|---------|------|
-| `SKILL.md` | Core mental models + chapter index | ~4,000 tokens |
-| `chapters/ch01-*.md` … | Одна глава on-demand | ~1,000 tokens each |
-| `glossary.md` | Ключевые термины + refs | ~1,500 tokens |
-| `patterns.md` | Techniques, algorithms, patterns | ~2,000 tokens |
-| `cheatsheet.md` | Decision tables / quick rules | ~1,000 tokens |
+| File | Purpose |
+|------|---------|
+| `SKILL.md` | Core mental models + chapter index |
+| `chapters/ch01-*.md` … | Одна глава on-demand |
+| `glossary.md` | Ключевые термины + refs |
+| `patterns.md` | Techniques, algorithms, patterns |
+| `cheatsheet.md` | Decision tables / quick rules |
 
 **Chapter files on-demand** — не жрут skill budget, пока не спросите тему.
 

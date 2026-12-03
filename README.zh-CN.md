@@ -78,13 +78,13 @@
 
 运行 `/book-to-skill your-book.pdf`（或文件夹、glob、文件列表）后，默认会在用户级跨 Agent 目录 `~/.agents/skills/<slug>/` 生成一份完整 skill，供 Copilot CLI、Amp、Codex、OpenCode 和使用默认状态目录的 OpenClaw 直接发现。OpenCode 也会读取其托管目录 `~/.config/opencode/skills/<slug>/`；若设置了非默认 `OPENCLAW_STATE_DIR`，OpenClaw 则需使用当前状态目录下的 `skills/`。在 Claude Code 中运行时，转换器还会尝试在 `~/.claude/skills/<slug>/` 创建符号链接；只有回读验证通过，才会报告 Claude Code 已发现该 skill，否则运行报告会说明链接未建立。Hermes Agent 不扫描跨 Agent 目录，其个人 skill 按类别安装在 `${HERMES_HOME:-$HOME/.hermes}/skills/<category>/<slug>/`。也可以按需显式选择 OpenClaw 或 OpenCode 托管目录，以及项目本地目录：
 
-| 文件 | 用途 | 大小 |
-|------|------|------|
-| `SKILL.md` | 核心心智模型 + 章节索引 | ~4,000 tokens |
-| `chapters/ch01-*.md` … | 每章一个文件，按需加载 | ~1,000 tokens/章 |
-| `glossary.md` | 关键术语，按字母排序并附章节引用 | ~1,500 tokens |
-| `patterns.md` | 所有技巧、算法与设计模式 | ~2,000 tokens |
-| `cheatsheet.md` | 决策表与快速参考规则 | ~1,000 tokens |
+| 文件 | 用途 |
+|------|------|
+| `SKILL.md` | 核心心智模型 + 章节索引 |
+| `chapters/ch01-*.md` … | 每章一个文件，按需加载 |
+| `glossary.md` | 关键术语，按字母排序并附章节引用 |
+| `patterns.md` | 所有技巧、算法与设计模式 |
+| `cheatsheet.md` | 决策表与快速参考规则 |
 
 **章节文件按需加载** —— 在你问到相关主题之前，不会占用 skill 预算。
 

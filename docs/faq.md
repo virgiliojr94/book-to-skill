@@ -47,9 +47,9 @@ They're complementary, not competing: RAG indexes a shelf, book-to-skill masters
 
 **"Popular books are already in Claude's training data. Why bother?"**
 
-For widely-known books (Clean Code, DDIA, Pragmatic Programmer), Claude has general knowledge — but it's compressed, averaged across the entire internet's discussion of the book, and may hallucinate specific quotes or chapter locations.
+For widely-known books (Clean Code, DDIA, Pragmatic Programmer), Claude has general knowledge — but it's compressed, averaged across the entire internet's discussion of the book, and it can get specific quotes or chapter locations wrong. We have not measured how often that happens.
 
-book-to-skill works from your actual copy. Every framework name, every anti-pattern list, every chapter number is grounded in the text you provided. No training data drift, no hallucinated chapter titles.
+book-to-skill works from your actual copy: the skill is generated from the text you provide, and a grounding check (`tools/ground_check.py`, Step 9.5b) compares generated claims against their source chapters. That check is a consistency gate, not a measured accuracy figure; answer accuracy of generated skills is not measured in this repository.
 
 It also shines for books Claude doesn't know at all: niche technical references, internal company documentation, recent publications, translated works.
 
