@@ -81,6 +81,10 @@ def test_skill_tree_rejects_missing_dir_and_symlink(tmp_path):
         pytest.skip("symlinks unsupported on this platform")
     with pytest.raises(ValueError):
         manifest.skill_tree_sha256(tree)
+    (tree / "link.md").unlink()
+    (tree / "dirlink").symlink_to(tree / "references", target_is_directory=True)
+    with pytest.raises(ValueError):
+        manifest.skill_tree_sha256(tree)
 
 
 def test_manifest_without_skill_tree_key_is_still_valid(tmp_path):

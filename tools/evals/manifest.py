@@ -59,9 +59,11 @@ def skill_tree_sha256(root: Path) -> str:
     if not root.is_dir():
         raise ValueError(f"skill tree is not a directory: {root}")
     digest = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if not p.is_dir()):
+    for path in sorted(root.rglob("*")):
         if path.is_symlink():
             raise ValueError(f"symlink not allowed in skill tree: {path}")
+        if path.is_dir():
+            continue
         relative = path.relative_to(root).as_posix()
         digest.update(relative.encode("utf-8") + b"\0")
         digest.update(sha256_file(path).encode("ascii") + b"\n")
