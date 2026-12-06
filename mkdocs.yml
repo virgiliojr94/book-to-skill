@@ -55,6 +55,9 @@ nav:
   - Performance: performance.md
   - Skill Reference: skill-reference.md
 
+hooks:
+  - tools/docs_redirects.py
+
 plugins:
   # `search` is on by default, but naming any plugin replaces the default list.
   - search
