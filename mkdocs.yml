@@ -6,6 +6,10 @@ repo_url: https://github.com/virgiliojr94/book-to-skill
 repo_name: virgiliojr94/book-to-skill
 edit_uri: ""
 
+# Fixtures under docs/articles/fixtures are reproduction inputs, not site pages.
+exclude_docs: |
+  articles/fixtures/
+
 # index.md is a committed landing page. Guide (README.md) and Skill Reference
 # (SKILL.md) are assembled from the repo root at build time, so prose docs stay
 # single-source. See .github/workflows/deploy-docs.yml.
@@ -53,6 +57,10 @@ nav:
   - FAQ: faq.md
   - Architecture: architecture.md
   - Performance: performance.md
+  - Articles:
+      - Fidelity Gate: articles/01-fidelity-gate.md
+      - Token Cost: articles/02-token-cost.md
+      - Claims Ledger: articles/03-claims-ledger.md
   - Skill Reference: skill-reference.md
 
 plugins:

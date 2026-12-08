@@ -1,0 +1,14 @@
+A-positive: exit 0
+    Grounding check passed: claims land in their chapters and counts match their lists.
+B-negative: exit 1
+      ERROR grounding.json UNFOUND c1: chapter 2 text contains none of the claimed terms (circuit breaker) - Retries use a circuit breaker
+    Grounding check found 1 finding(s): fix them against the source text, not by editing the findings away.
+    No files were modified by this check.
+C-negation: exit 0
+    Grounding check passed: claims land in their chapters and counts match their lists.
+D-same-page: exit 0
+    Grounding check passed: claims land in their chapters and counts match their lists.
+E-other-page: exit 1
+      ERROR grounding.json WRONG_CHAPTER c1: expected chapter 3 but terms occur only in chapter(s) 1, 2: Limits require exponential backoff
+    Grounding check found 1 finding(s): fix them against the source text, not by editing the findings away.
+    No files were modified by this check.
