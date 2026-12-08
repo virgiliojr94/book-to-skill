@@ -4,6 +4,8 @@
 
 <h1 align="center">book-to-skill</h1>
 
+<p align="center"><strong>超越书籍。从人类知识到可度量的 Agent Skills。</strong></p>
+
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -12,8 +14,8 @@
 </p>
 
 > **翻译说明。** 以[英文 README](README.md) 为准。本翻译可能落后于 `master`。  
-> 与英文版同步于 commit [`907be50`](https://github.com/virgiliojr94/book-to-skill/commit/907be508ee17428fea0179f9996bde80e5282a0f)（2026-08-31）。  
-> 查看差异：`git log 907be50..master -- README.md`
+> 与英文版同步于 commit [`125ee21`](https://github.com/virgiliojr94/book-to-skill/commit/125ee21)（2026-12-08）。  
+> 查看差异：`git log 125ee21..master -- README.md`
 
 <p align="center">
 <strong>将任意技术书籍、文档文件夹或资料集合，转换为统一的 Agent Skill——可在 GitHub Copilot CLI、Amp、Claude Code、Hermes Agent 或 OpenCode, OpenClaw 中随时学习、查阅并在工作中使用。</strong></p>
@@ -50,7 +52,7 @@
 
 **三步上手：**
 
-1. **指定**文件、文件夹或 glob —— `/book-to-skill ./my-book.pdf`
+1. **指定**磁盘上的文件或文件夹，无 MCP 的文件模式 —— `/book-to-skill ./my-book.pdf`
 2. **提炼**成 skill —— 框架、决策规则、反模式，以及按章节拆分的文件。提取的是结构，不是摘要。
 3. **Agent 按需加载** —— 输入 `/my-book replication`，它会读取对应章节，基于它加载的章节文本回答。回答准确性尚未测量。
 
