@@ -10,7 +10,7 @@ I built book-to-skill, a converter that turns a book or document folder into an 
 
 Three things are checkable without trusting me:
 
-- The extractor is offline and deterministic in its extraction step. The Extraction Demo in the repository reproduces its output on a synthetic document.
+- The extraction step runs offline. The Extraction Demo in the repository reproduces its output on a synthetic document. Determinism across machines is a design intent, not something this demo measures.
 - A lexical fidelity gate checks that each recorded claim's terms appear in its chapter's pages. A five-case fixture with raw output is in the repository. The article states what it catches and what it misses. For example, it does not read negation.
 - The token-cost ratios (24× and 35×) are estimates from an assumed denominator. They are not measured savings.
 
