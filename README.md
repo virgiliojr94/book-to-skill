@@ -4,6 +4,8 @@
 
 <h1 align="center">book-to-skill</h1>
 
+<p align="center"><strong>Beyond Books. From human knowledge to measurable Agent Skills.</strong></p>
+
 <p align="center">
   <a href="README.md"><strong>English</strong></a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -51,7 +53,7 @@
 
 **How it works, in 3 steps:**
 
-1. **Point or Search** — give it a local file/folder (`/book-to-skill ./my-book.pdf`) **or** search remotely via MCP (`/book-to-skill search "Pro Git"`).
+1. **Point or Search** — give it a file or folder on disk, file mode with no MCP (`/book-to-skill ./my-book.pdf`) **or** search remotely via MCP (`/book-to-skill search "Pro Git"`).
 2. **It distills** the book into a skill — frameworks, decision rules, anti-patterns, and per-chapter files. Structure, not a summary.
 3. **Your agent loads it on demand** — ask `/my-book replication` and it reads the right chapter and answers from the chapter text it loads. Answer accuracy is not measured yet.
 
