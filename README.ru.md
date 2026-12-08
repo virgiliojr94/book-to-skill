@@ -4,6 +4,8 @@
 
 <h1 align="center">book-to-skill</h1>
 
+<p align="center"><strong>Вперёд за пределы книг. От человеческого знания к измеримым Agent Skills.</strong></p>
+
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md"><strong>Русский</strong></a> ·
@@ -13,8 +15,8 @@
 
 
 > **Актуальность перевода.** Источник истины — [английский README](README.md). Этот перевод может отставать от `master`.  
-> Синхронизирован с EN на коммите [`903d102`](https://github.com/virgiliojr94/book-to-skill/commit/903d102fe8f67ea0fe3db7bea85eec7d8b505967) (2026-08-14).  
-> Чтобы увидеть drift: `git log 903d102..master -- README.md`
+> Синхронизирован с EN на коммите [`125ee21`](https://github.com/virgiliojr94/book-to-skill/commit/125ee21) (2026-12-08).  
+> Чтобы увидеть drift: `git log 125ee21..master -- README.md`
 
 <p align="center">
 <strong>Превратите любую техническую книгу, папку документов или набор источников в единый agent skill — чтобы изучать, ссылаться и использовать в GitHub Copilot CLI, Amp, Claude Code, Hermes Agent или OpenCode, OpenClaw.</strong></p>
@@ -50,7 +52,7 @@
 
 **Как это работает, в 3 шага:**
 
-1. **Укажите** файл, папку или glob — `/book-to-skill ./my-book.pdf`
+1. **Укажите** файл или папку на диске, режим файла без MCP — `/book-to-skill ./my-book.pdf`
 2. **Дистилляция** в skill — frameworks, decision rules, anti-patterns, per-chapter files. Структура, не «краткий пересказ».
 3. **Агент грузит on demand** — `/my-book replication` читает нужную главу и отвечает по тексту главы, которую загрузил. Точность ответов пока не измерена.
 

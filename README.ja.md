@@ -4,6 +4,12 @@
 
 <h1 align="center">book-to-skill</h1>
 
+> **翻訳について。** 正は[英語版 README](README.md) です。この翻訳は `master` より遅れることがあります。  
+> 英語版と同期済み: commit [`125ee21`](https://github.com/virgiliojr94/book-to-skill/commit/125ee21)（2026-12-08）。  
+> 差分の確認: `git log 125ee21..master -- README.md`
+
+<p align="center"><strong>本を超えて。人の知識から、測定可能なエージェントスキルへ。</strong></p>
+
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -49,7 +55,7 @@
 
 **3 ステップのしくみ：**
 
-1. **指定する**：ファイル、フォルダー、glob を指定します — `/book-to-skill ./my-book.pdf`
+1. **指定する**：ディスク上のファイルまたはフォルダーを指定します。MCP を使わないファイルモード — `/book-to-skill ./my-book.pdf`
 2. **凝縮する**：本をスキルに凝縮します。フレームワーク、判断のルール、アンチパターン、章ごとのファイルです。要約ではなく、構造です。
 3. **エージェントが必要なときに読み込む**：`/my-book replication` と聞くと、適切な章を読み、読み込んだ章の本文から答えます。回答の正確さはまだ測定していません。
 
