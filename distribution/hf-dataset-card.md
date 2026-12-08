@@ -54,6 +54,9 @@ Result on the public tree: `12 passed, 3 skipped` (the 3 skipped need the privat
 
 Inputs for later pre-registered experiments. Not for ranking models or claiming a skill improves answers.
 
-## Open decision before publication
+## License and attribution
 
-- License: the per-task field says `project-mit-synthetic`. The card uses `mit` as the nearest valid identifier. Maintainer to confirm.
+- Dataset license: MIT (`license: mit` above).
+- Records keep their original per-record license field, `project-mit-synthetic`. That value is not edited in the published records.
+- Attribution: book-to-skill project, https://github.com/virgiliojr94/book-to-skill.
+- The corpus is original synthetic text. No book, standard or third-party documentation is included.

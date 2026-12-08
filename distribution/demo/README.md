@@ -1,6 +1,6 @@
-# DIST-002 — demo end-to-end (synthetic, offline)
+# Extraction Demo (DIST-002, synthetic, offline)
 
-Demonstrates the first half of the conversion flow with a synthetic document. Original text, no book, no model call.
+This is an **Extraction Demo**, not an end-to-end demo. It shows the first half of the conversion flow (input to extracted text and chapter detection) with a synthetic document. Original text, no book, no model call. Skill generation and skill use are not shown here (steps 4 and 5).
 
 ## What runs here
 
@@ -9,7 +9,7 @@ Demonstrates the first half of the conversion flow with a synthetic document. Or
 | 1. Input: `input/backpressure.md` (synthetic, 3 chapters) | Runs | `sha256` a1c5ba6c5760a231 |
 | 2. Extraction: `python3 -m book_to_skill <input> --install-missing no` with `BOOK_SKILL_WORKDIR` set | Runs offline | `expected-extraction-full_text.txt` (sha256 95d65333c74b697b), `expected-metadata.json` |
 | 3. Chapter detection | Runs | `chapters_detected: 3`, titles in `expected-metadata.json` |
-| 4. Skill generation (`SKILL.md`, per-chapter summaries, Step 7+) | **Blocked** | Done by the host agent following `SKILL.md`. Needs a live model call. Live budget is zero and PD-04 is suspended. Not simulated. |
+| 4. Skill generation (`SKILL.md`, per-chapter summaries, Step 7+) | **Blocked** (generation step; not run) | Done by the host agent following `SKILL.md`. Needs a live model call. Live budget is zero and PD-04 is suspended. Not simulated. |
 | 5. Use of the skill (agent loads a chapter and answers) | **Blocked** | Depends on step 4. |
 
 ## Reproduce steps 1–3
