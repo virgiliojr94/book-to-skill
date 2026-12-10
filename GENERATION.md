@@ -453,7 +453,15 @@ For each new or revised chapter:
 - **Merge patterns.md**:
   - Read existing `$SKILLS_HOME/<skill_name>/patterns.md`.
   - Extract any new techniques, algorithms, or patterns from the new content.
+  - **Reconcile before appending.** Compare each incoming technique with each existing pattern by meaning, purpose and applicability, not by shared topic. Classify each pair:
+    - **Equivalent** — same procedure, same purpose, same applicability. Keep one entry, cite both sources (e.g. `*(Ch 2, Ch 13)*`), and keep every condition or exception either source states.
+    - **Compatible extension** — adds a step, condition or case without contradicting the existing entry. Extend the existing entry: keep its original conditions and add the new ones, each labeled with its source.
+    - **Independent** — same topic but a different procedure or purpose. Keep as a separate entry, even when the titles are similar.
+    - **Unresolved** — the sources conflict, or the class is unclear. Keep both versions and mark the difference inside the entry (e.g. `> Sources differ: ...`) instead of silently choosing one.
+  - Never drop an existing attribution, condition or exception during reconciliation. Edit reconciled entries in place; append only new and Independent patterns.
   - Append the new patterns, ensuring consistent formatting, and keeping the total length concise (under 2,500 tokens).
+  <!-- Not measured: no evaluation in this repository has shown that these reconciliation rules improve generated skills over the chapter-level merge. They are instructions, not a claimed improvement. -->
+
 - **Merge cheatsheet.md**:
   - Read existing `$SKILLS_HOME/<skill_name>/cheatsheet.md`.
   - Extract new comparison rules, decision tables, or parameter guides.
