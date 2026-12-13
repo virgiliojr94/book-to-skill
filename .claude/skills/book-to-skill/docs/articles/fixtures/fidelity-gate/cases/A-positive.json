@@ -1,0 +1,29 @@
+{
+ "chapters": {
+  "1": {
+   "start": 1,
+   "end": 2,
+   "title": "Timeouts"
+  },
+  "2": {
+   "start": 3,
+   "end": 4,
+   "title": "Retries"
+  },
+  "3": {
+   "start": 5,
+   "end": 6,
+   "title": "Limits"
+  }
+ },
+ "claims": [
+  {
+   "id": "c1",
+   "chapter": "2",
+   "claim": "Retries use exponential backoff",
+   "terms": [
+    "exponential backoff"
+   ]
+  }
+ ]
+}

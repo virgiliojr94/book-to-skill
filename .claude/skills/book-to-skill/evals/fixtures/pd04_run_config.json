@@ -1,0 +1,35 @@
+{
+  "sources": [
+    {
+      "id": "replay-trajectories",
+      "path": "replay_trajectories.json"
+    }
+  ],
+  "condition": "fixture-replay",
+  "question_set_hash": "pd-replay-fixture-v1",
+  "models": {
+    "answer": "unsupported"
+  },
+  "harness_id": "fixture-replay",
+  "prompt_hashes": {
+    "answer": "none"
+  },
+  "config_hashes": {
+    "runner": "pd04-offline-v1"
+  },
+  "seed": "unsupported",
+  "repetition": 1,
+  "budgets": {
+    "max_calls": 10,
+    "max_input_tokens": 100,
+    "max_output_tokens": 50
+  },
+  "artifacts": ".eval-work",
+  "results": ".eval-work/result.json",
+  "reason": "PD-04 offline fixture/replay runner check (#371)",
+  "decision": "none",
+  "adapter": {
+    "type": "fixture-replay",
+    "fixture": "replay_trajectories.json"
+  }
+}

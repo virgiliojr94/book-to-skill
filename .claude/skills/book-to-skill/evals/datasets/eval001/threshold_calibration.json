@@ -1,0 +1,36 @@
+{
+  "schema_version": "eval001-threshold-calibration/v1",
+  "issue": "#374",
+  "split_used": "dev only",
+  "holdout_read_for_this_decision": false,
+  "method": "jaccard_3gram_word_normalized",
+  "method_definition": "NFKD, drop combining marks, casefold, non-alphanumeric to space, collapse spaces; word 3-grams; |A and B| / |A or B|",
+  "data": {
+    "pairs_dev_dev": 4950,
+    "min": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p95": 0.0278,
+    "p99": 0.0714,
+    "max": 0.3333,
+    "mean": 0.0034,
+    "top_pair": {"a": "grounding-dev-023", "b": "rules-dev-020", "jaccard_3gram": 0.3333}
+  },
+  "paraphrase_check": {
+    "n": 12,
+    "note": "dev questions paired with hand-written paraphrases (calibration_pairs.json)",
+    "values": [0.0, 0.0714, 0.0, 0.05, 0.1429, 0.0, 0.1818, 0.0714, 0.1429, 0.2069, 0.0, 0.0652],
+    "min": 0.0,
+    "max": 0.2069,
+    "detected_at_threshold_0_35": 0
+  },
+  "chosen_threshold": 0.35,
+  "rule": "pair is flagged if jaccard_3gram >= similarity_threshold; gate passes if no holdout-dev pair is flagged",
+  "justification": [
+    "0.35 is strictly above the maximum distinct dev-dev pair (0.3333), so the gate flags zero dev-dev pairs: no false positive on the distinct population measured in dev.",
+    "0.4 (the handoff proposal) also flags zero dev-dev pairs; it had no evidence behind it and is not used.",
+    "The paraphrase check shows this metric does NOT detect semantic paraphrase: the 12 paraphrases score 0.0 to 0.207 and overlap the distinct-pair distribution. The gate therefore guards only against lexical template reuse (near-copied wording). It is not a paraphrase detector.",
+    "Independence of the holdout relies mainly on exclusive source documents, disjoint (source, chapter) pairs and disjoint normalized gold strings, which are exact checks; the similarity gate is secondary."
+  ],
+  "open_for_maintainer": "If paraphrase leakage must be caught, the threshold alone cannot do it; a semantic check or human review (D3 option C) is needed."
+}

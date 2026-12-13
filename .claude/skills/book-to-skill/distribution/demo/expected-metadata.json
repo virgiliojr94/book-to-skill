@@ -1,0 +1,17 @@
+{
+  "format": "md",
+  "extraction_method": "plain-text",
+  "extraction_mode": "text",
+  "pages": 0,
+  "chars": 567,
+  "words": 60,
+  "estimated_tokens": 80,
+  "total_sources": 1,
+  "chapters_detected": 3,
+  "chapter_titles": [
+    "Chapter 1 Bounded queues",
+    "Chapter 2 Retries",
+    "Chapter 3 Timeouts"
+  ],
+  "sha256": "a1c5ba6c5760a231326dd73150f0f4a0ba49eda7964eb46f52bad9ccb7e190d8"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "pd-dataset-manifest/v1",
+  "dataset_id": "eval001",
+  "dataset_version": "1.0.0",
+  "split": "holdout",
+  "holdout_location": "private-local",
+  "counts": {
+    "total": 20,
+    "by_family": {
+      "grounding": 5,
+      "multi_section": 3,
+      "rules": 8,
+      "trigger": 4
+    },
+    "trigger_polarity": {
+      "positive": 2,
+      "negative": 2
+    }
+  },
+  "holdout_set_sha256": "e3b2be581a74460edd4418c1f044d57c42fb1a5ec52f075e117b8a52b7109556",
+  "file_sha256": {
+    "tasks.holdout.json": "0757c2d490b6a6f92a8a4ce0fd76453df867516625548866cc77147bf158ad2d",
+    "holdout_doc_01.md": "92fd6dce79a125003643d82b84b81df977618a0132d2e646206873425c7796f6",
+    "holdout_doc_02.md": "8d7e49c136c71a9455bc1b08461fe3617c6ab1717bbd11d8d3f51d8da15d5c5c"
+  },
+  "similarity_threshold": 0.35,
+  "similarity_method": "jaccard_3gram_word_normalized",
+  "issue": "#374"
+}

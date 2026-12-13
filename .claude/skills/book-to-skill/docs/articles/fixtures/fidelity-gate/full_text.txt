@@ -1,0 +1,6 @@
+Chapter 1 Timeouts
+Clients must set a timeout on every request.
+Chapter 2 Retries
+Retries must use exponential backoff.
+Chapter 3 Limits
+Servers must cap concurrent connections.

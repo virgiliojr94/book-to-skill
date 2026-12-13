@@ -1,0 +1,31 @@
+{
+  "schema_version": "eval001-calibration-ids/v1",
+  "seed": 374,
+  "split": "dev",
+  "excluded_families": [
+    "trigger"
+  ],
+  "composition": {
+    "rules": 8,
+    "grounding": 5,
+    "multi_section": 3
+  },
+  "task_ids": [
+    "grounding-dev-009",
+    "grounding-dev-014",
+    "grounding-dev-016",
+    "grounding-dev-024",
+    "grounding-dev-025",
+    "multi-dev-005",
+    "multi-dev-012",
+    "multi-dev-013",
+    "rules-dev-009",
+    "rules-dev-010",
+    "rules-dev-016",
+    "rules-dev-022",
+    "rules-dev-033",
+    "rules-dev-035",
+    "rules-dev-040",
+    "rules-dev-041"
+  ]
+}

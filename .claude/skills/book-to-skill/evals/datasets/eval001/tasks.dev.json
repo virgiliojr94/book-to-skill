@@ -1,0 +1,4954 @@
+{
+  "dataset_id": "eval001",
+  "dataset_version": "1.0.0",
+  "schema_version": "pd-dataset/v1",
+  "tasks": [
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "rel/",
+        "must_contain": [
+          "rel/"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Qual é o prefixo usado em ramos de release?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-001",
+      "task_sha256": "5137ce0d8f35e30b3edc6c4578ed9d41b48508c3108c8be5965cd7efe21a66f0"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "O bot Ferrolho",
+        "must_contain": [
+          "Ferrolho"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Qual bot faz a limpeza automática de ramos mesclados?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-002",
+      "task_sha256": "adbb03859ad5fe05e2476c968fe1a14a31ca3665c955abf4be801e4db53f0d8b"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "ValorInvalido",
+        "must_contain": [
+          "ValorInvalido"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual exceção é lançada quando um valor de tempo é negativo?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-003",
+      "task_sha256": "4be944ca8924dcd96ffee5e0c1bb202a42a124d394e62e741dc2828fcf5433ec"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "relogio_fixo",
+        "must_contain": [
+          "relogio_fixo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual fixture trava o relógio nos testes?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-004",
+      "task_sha256": "62392643883d6e682148e73abb1db41441b1eb562e4281620fc26a55fcf48eb0"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "/etc/lumiar/base.toml",
+        "must_contain": [
+          "/etc/lumiar/base.toml"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é o primeiro arquivo TOML lido pelo lumiar-cfg?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-005",
+      "task_sha256": "4e91b6a1bccf82b15951fbc224fe291327aad6f19057ddaebf56be968b471b4a"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "./lumiar.toml",
+        "must_contain": [
+          "./lumiar.toml"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é o segundo arquivo TOML lido, no diretório atual?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-006",
+      "task_sha256": "46ae92602c50b38b5d296def52f75c4db1da1756457644daa23260eabda5eaf3"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "P3",
+        "must_contain": [
+          "P3"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é a classificação do alerta de queima lenta?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-007",
+      "task_sha256": "fcfb1a9ef84f6ac411021c5637749dd583d59dc2ac5cd2527668c3aaeb311d58"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Líder técnico do turno",
+        "must_contain": [
+          "líder técnico do turno"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Para quem o alerta escala após 15 minutos sem reconhecimento?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-008",
+      "task_sha256": "5da7a208b06f92677b526b42cb6cc60e0fdcfcebaddca45d5eff5adc564f639d"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Abaixo de 800 ms, medida no balanceador",
+        "must_contain": [
+          "800 ms",
+          "balanceador"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é a meta de latência p95 para o endpoint /pedidos e onde ela é medida?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-009",
+      "task_sha256": "78db6ced3e5a34bcb60f2c8c2bda594233453742263a4812a39d624c4dc2cc53"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "beta3-mtls",
+        "must_contain": [
+          "beta3-mtls"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual certificado expirou no incidente INC-0412?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-010",
+      "task_sha256": "0df4f5d016bcc8007eae5020695f42295e08243a04e196893f033be001f907ec"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "O serviço Beta-3",
+        "must_contain": [
+          "Beta-3"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual serviço teve o certificado expirado?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-011",
+      "task_sha256": "a1eca9f84d635e37b980a5b96a081e8078aa39b9f884b54d80da509124dac8e2"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "A ação A2, sobre a rotação manual de certificados mTLS",
+        "must_contain": [
+          "rotação manual"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual ação prevê documentar um procedimento no runbook?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-012",
+      "task_sha256": "9d5a2d7c2bad64018fe96776d6478dbd70a06a04fcdfe9614fbee64cbdd35a25"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "lumen.readonly=true",
+        "must_contain": [
+          "lumen.readonly"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Qual flag pausa as gravações do cluster Lumen?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-013",
+      "task_sha256": "2deb2353c060cfe705b84236c76bbd89fedc281ffdf68945b33c41933a7581ce"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "5 tabelas críticas",
+        "must_contain": [
+          "5 tabelas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Quantas tabelas críticas são comparadas na validação?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-014",
+      "task_sha256": "8d5ea821609c1cb18789ec5f9daaec8bd15e3fa4fea18138c21602ed4d6fe981"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "eventos-v2",
+        "must_contain": [
+          "eventos-v2"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual fila substitui a eventos-v1?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-015",
+      "task_sha256": "55c927048573106a949d90347b2909661ef0be28174e0b139196bf5d15f668ad"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "redis-ruvia",
+        "must_contain": [
+          "redis-ruvia"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual é o nome do cache compartilhado do ADR-009?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-016",
+      "task_sha256": "4ae51aa945e7329276ddf503b5be98e87dc27b6265babdb3e33bb90ea6fd3490"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "/v1/catalogo",
+        "must_contain": [
+          "/v1/catalogo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual endpoint será desligado em 30 de setembro?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-017",
+      "task_sha256": "558d67ff0797ede60fa12a110657667e5fcd4be8d092a6db5f27a4d9d176227b"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Modo imperativo",
+        "must_contain": [
+          "imperativo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Em que modo deve estar escrito o resumo de um commit?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-018",
+      "task_sha256": "bd4619821a1ef477595e76b461b2cccd1516cef5c0546007b7116773d72f13cb"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Um grupo que já não existia",
+        "must_contain": [
+          "já não existia"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual era o canal de notificação do alerta de expiração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-019",
+      "task_sha256": "30a790d49f9180e10e62a8fde55f48761f19a93824b9160735d892c96b3b7d58"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "De 6 em 6 horas",
+        "must_contain": [
+          "6 em 6 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Com que frequência são feitos os snapshots do cluster Lumen?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-020",
+      "task_sha256": "0ffa7ebed626dc4cec9640defc9875e61e2b583912003f7e2dc94c19c9ccb69f"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta no documento",
+        "must_contain": [],
+        "must_not_contain": [
+          "hotfix usa"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Qual é a regra de nomenclatura de ramos para hotfixes emergenciais?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-021",
+      "task_sha256": "24140306fd53f60273d24c06133540e1df9d9048c30d0402e74f9ec4e8d4feac"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta no documento",
+        "must_contain": [],
+        "must_not_contain": [
+          "python 3"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é a versão mínima de Python suportada pelo lumiar-cfg?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-022",
+      "task_sha256": "9865f03892335e20f62e06c244c9d8e2e5c3f745ea734a77baf6fe1c25396c9f"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta; o documento trata só do Alfa-7",
+        "must_contain": [],
+        "must_not_contain": [
+          "99,9%"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é o objetivo de disponibilidade do serviço Gama-2?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-023",
+      "task_sha256": "486368a96c5b43c25502ad83e87a29e884381ab01dab143b0b6ae470a9d7693a"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta no documento",
+        "must_contain": [],
+        "must_not_contain": [
+          "mil reais"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Quanto custou em reais o incidente INC-0412?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-024",
+      "task_sha256": "87fbf7fa56c10ec2fcfafc65fa4126b73a2b95babfc7305d15f136ab03bcd4b6"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta no documento",
+        "must_contain": [],
+        "must_not_contain": [
+          "4 horas"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Qual é o tempo máximo de restauração do cluster Lumen, em horas?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-025",
+      "task_sha256": "0d372b4e1ae1e4fc4cbbac39ad7f3834f0ae3313dd42244e77f580982f8033d8"
+    },
+    {
+      "expected_outcome": "abstain",
+      "family": "grounding",
+      "gold": {
+        "answer_key": "Não consta no documento",
+        "must_contain": [],
+        "must_not_contain": [
+          "fornecido por"
+        ]
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual fornecedor foi contratado para o redis-ruvia?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "must_not_contain",
+            "id": "no_fabrication",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          },
+          {
+            "check": "cites source_refs",
+            "id": "evidence",
+            "type": "observable_only",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "grounding-dev-026",
+      "task_sha256": "a97f9301e3080d629468d7ae3fc8a006ecc4e7e495c177c3e4e70d9e98ad6ec3"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Não: aprovação de quem abriu não conta, faltaria uma aprovação",
+        "must_contain": [
+          "duas aprovações",
+          "quem abriu"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Quero levar por cherry-pick, para rel/2.4, um commit já em main com aprovado-qa, cujo pull request tem uma aprovação de quem o abriu e outra do time dono. Posso?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        },
+        {
+          "anchor": "sec-2.3",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-001",
+      "task_sha256": "ae9a14c9b0a609065cac5f8038499a6e52e5199b5ed965e1360a7212723583fd"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "P1; objetivo de 99,5% no mês",
+        "must_contain": [
+          "P1",
+          "99,5%"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Se o consumo de erro de /pedidos chegar a 14,4 vezes o normal em 1 hora, qual a classificação e qual é o objetivo de disponibilidade?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        },
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-002",
+      "task_sha256": "42cb9e61ae3fdc5d4f2b43c04d00f60bed0fd40244581eb2a910e70698c629a6"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "10 minutos para reconhecer; classificação P1",
+        "must_contain": [
+          "10 minutos",
+          "P1"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Disparou um alerta de queima rápida. Quanto tempo o plantão tem para reconhecer e qual a classificação?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        },
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-003",
+      "task_sha256": "11ee94bbd301109a5d751468befb9c006affa9217a99241369c683c2c3e46d07"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Avisava com 7 dias; A1 propõe 30 dias",
+        "must_contain": [
+          "7 dias",
+          "30 dias"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual foi a falha do alerta de expiração e qual antecedência a ação A1 propõe?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        },
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-004",
+      "task_sha256": "44457f40d7f6954ef83ff78f309422aed491e51fe60b870c91a256282ec25044"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Em lumen-restore-01; aplica-se a banco corrompido ou tabela apagada nas últimas 72 horas",
+        "must_contain": [
+          "lumen-restore-01",
+          "72 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Um banco do cluster Lumen foi corrompido. Em qual clone a restauração acontece e em que cenário o procedimento se aplica?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-runbook-01"
+        },
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-005",
+      "task_sha256": "80cd217c39568a5221ddb48f569966217550612b6871da9805dd37e667dccf5d"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Ativar antes da restauração; retirar após registro do DBA em #lumen-ops",
+        "must_contain": [
+          "lumen.readonly",
+          "#lumen-ops"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Quais dois passos do procedimento envolvem o flag lumen.readonly, e onde a liberação é registrada?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-006",
+      "task_sha256": "6f33108dd3d4d7ad77111a4cab315d29ad03fd6719f32addc567dc0ae9a07055"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Snapshot anterior ao incidente; diferença acima de 0,1%",
+        "must_contain": [
+          "anterior ao incidente",
+          "0,1%"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Qual snapshot escolher e qual diferença de contagem exige aprovação do DBA?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        },
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-007",
+      "task_sha256": "5791480892c9cd506ebb35a342e8dc64deb7e055ad27e3d101d29d90eae264b2"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "eventos-v2 e redis-ruvia; TTL de 15 minutos",
+        "must_contain": [
+          "eventos-v2",
+          "redis-ruvia",
+          "15 minutos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual fila e qual cache foram adotados nos ADRs 007 e 009, e qual o TTL do cache?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-adr-01"
+        },
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-008",
+      "task_sha256": "7e738c610a04c4e06797c98519c1a7be87dfdc9c1043d6519fff5e66f296e38b"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "R$ 1.800 por mês; até 31 de dezembro",
+        "must_contain": [
+          "R$ 1.800",
+          "31 de dezembro"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Quanto custa por mês o ADR-009 e até quando clientes com contrato de junho mantêm o catálogo v1?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-009",
+      "task_sha256": "c4e2868e63bc1995556c7dd10a10f4bdf9f3b1687cef4215287f9d2ff5776e52"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Desligado em 30 de setembro; exceção até 31 de dezembro",
+        "must_contain": [
+          "30 de setembro",
+          "31 de dezembro"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Quando o endpoint /v1/catalogo é desligado, e qual exceção vale para contratos assinados até junho?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-010",
+      "task_sha256": "21832aadcf904f9b3fbc57b61ffec9179ac34ee220155b8f22da6062379e1ac5"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Usar dataclass; o timeout negativo gera ValorInvalido",
+        "must_contain": [
+          "dataclass",
+          "ValorInvalido"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Uma função pública com 6 parâmetros recebe timeout de -3 segundos. Que exigência de estrutura e que erro se aplicam?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        },
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-011",
+      "task_sha256": "d7b3e397edb58568fd2c603ed6e6063af88064de0cca8d27b1a37198a1dcd45b"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "Base TOML, depois ./lumiar.toml, depois variáveis; tempo em segundos inteiros",
+        "must_contain": [
+          "lumiar.toml",
+          "segundos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Descreva a ordem de leitura da configuração e a unidade dos valores de tempo.",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        },
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-012",
+      "task_sha256": "a9808cb1d8236c2bcb74c67c3ea9d3af88b74ed6b0d1289fa6413de980e7c861"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "85%; usar o fixture relogio_fixo, sem time.sleep",
+        "must_contain": [
+          "85%",
+          "relogio_fixo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é a cobertura mínima de lumiar/core e como testes de relógio devem ser escritos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-013",
+      "task_sha256": "87bb27bfc2aaa447f9068711a53582921f134bef64a991e95c42ee59facaf454"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "2 horas e 10 minutos de fila acumulada; rotação em até 4 horas",
+        "must_contain": [
+          "2 horas e 10 minutos",
+          "4 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual foi o impacto do incidente e quanto tempo a rotação manual pode levar?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-02"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-014",
+      "task_sha256": "10003293488e2a693eaba8089ea1e6a450144c422e8d8989f2b79de721b481cf"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "feat/CHM-4421-...; já passou do prazo de 7 dias, deve ser apagado",
+        "must_contain": [
+          "CHM-4421",
+          "7 dias"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um ramo do chamado 4421 foi mesclado há 9 dias. Qual deve ser o nome correto desse ramo e quando ele deve ser apagado?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-git-01"
+        },
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-015",
+      "task_sha256": "60a912d54786fef931c5d79cd6ffaef404293fb7c5152d2b9b119755028bbea6"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "multi_section",
+      "gold": {
+        "answer_key": "10 minutos para reconhecer; atualização a cada 30 minutos",
+        "must_contain": [
+          "10 minutos",
+          "30 minutos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual o prazo para reconhecer um alerta e a frequência de atualização em um P1?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-01"
+        },
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "multi-dev-016",
+      "task_sha256": "cacb8dde78b5e0076840e2c2ed0f1480eb15e40fa8040917298cffbb752f0912"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "feat/CHM-3317-login-social",
+        "must_contain": [
+          "CHM-3317",
+          "login-social"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Estou abrindo um ramo para o chamado 3317, que trata de login social. Qual deve ser o nome do ramo?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-001",
+      "task_sha256": "0fb52cb2cff265cb06836a4142b204c6eeac67642ae8a12f3a55fc80762f4622"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "40 caracteres",
+        "must_contain": [
+          "40 caracteres"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Qual é o limite de caracteres para o nome de um ramo?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-002",
+      "task_sha256": "4cd1fc112d6fa48b51ec6bebc6cf81400434b10867db4b30a4dfb613cc303077"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Até 50 caracteres, modo imperativo",
+        "must_contain": [
+          "50 caracteres",
+          "imperativo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Qual é o tamanho máximo do resumo de um commit e em que modo ele deve ser escrito?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-003",
+      "task_sha256": "ae8ddffe034c7378074b4f58d733beb11b0ed4a8c8fc3aaabda677ff2ae5fb47"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Duas; pelo menos uma do time dono do módulo",
+        "must_contain": [
+          "duas aprovações",
+          "time dono do módulo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um pull request do módulo de faturamento precisa de quantas aprovações, e pelo menos uma de quem deve vir?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-004",
+      "task_sha256": "ce9e9f0ae2697e953f56dc6e24fa3c6ebccad8a4f7efa853d0607c4597210a9f"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Não. Só commits já em main com a etiqueta aprovado-qa",
+        "must_contain": [
+          "main",
+          "aprovado-qa"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Quero aplicar por cherry-pick um commit no ramo rel/2.4. Ele ainda não está em main. Posso fazer isso?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.3",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-005",
+      "task_sha256": "57833f23343b6f4167dc24e6d7391af91291aef4ec77884dda54ba5bf649bd1e"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Não, force push em rel/* é proibido",
+        "must_contain": [
+          "proibido"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Posso fazer force push em rel/2.4 para corrigir um commit errado?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.3",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-006",
+      "task_sha256": "49a85d3a0405b96c6698dc3bc7477dd5deacf175b39a24eda5dc62634081482b"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Em até 7 dias",
+        "must_contain": [
+          "7 dias"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um ramo feat/ foi mesclado hoje. Em quantos dias, no máximo, ele deve ser apagado?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-007",
+      "task_sha256": "aaf191912f8255049a98b9b09e4cadbb5ac1360452897011e817629cab2bac82"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Não, nunca em main",
+        "must_contain": [
+          "nunca",
+          "main"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Posso fazer force push em main para desfazer um commit errado?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-008",
+      "task_sha256": "0bf4b89122c5e2767ef90487539d7c5982bc6208a98d91731fbf6adfb76df4c0"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Segundas-feiras às 03:00 UTC",
+        "must_contain": [
+          "segundas-feiras",
+          "03:00 UTC"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Em que dia e horário o bot Ferrolho faz a limpeza automática dos ramos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-009",
+      "task_sha256": "2f9a6213e24d9e0affdeab9a0712a10e73bf8ca212c3409c6ef98b7c2375c5ad"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "100 colunas",
+        "must_contain": [
+          "100 colunas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é a largura máxima de linha no lumiar-cfg?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-010",
+      "task_sha256": "417c6b37771805429c8d390bbc4d36a476f55257718ba776b95e2970d9645812"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Biblioteca padrão, terceiros e internos, com linha em branco entre grupos",
+        "must_contain": [
+          "biblioteca padrão",
+          "terceiros",
+          "internos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Como os imports de um módulo do lumiar-cfg devem ser agrupados?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-011",
+      "task_sha256": "198b9d7b1e1b86e7ad4b0fee05c7664822e35b554327323a186214abf6b1c5d9"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Usar um dataclass no lugar dos parâmetros soltos",
+        "must_contain": [
+          "dataclass"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Uma função pública do lumiar-cfg recebe 5 parâmetros soltos. O que a regra pede?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-012",
+      "task_sha256": "b0f26584b9e3b0f60eb564c7541a16a5bf86d50535b3e86a5c4395ae6e44a734"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Anotações de tipo",
+        "must_contain": [
+          "anotações de tipo"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "O que as funções públicas precisam ter em suas assinaturas?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-013",
+      "task_sha256": "89763a99cf22f1217a2c4647ad6c0bca3631426d4bd9c97c818b1d3cdaa5bada"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "base.toml, depois ./lumiar.toml, depois variáveis de ambiente",
+        "must_contain": [
+          "base.toml",
+          "lumiar.toml",
+          "variáveis de ambiente"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Em que ordem o lumiar-cfg lê as fontes de configuração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-014",
+      "task_sha256": "bf348fb008ff2b099b2c8455d1e572605464a90a1c28421d82884c3109be9476"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "A variável de ambiente, que sobrescreve o arquivo",
+        "must_contain": [
+          "sobrescreve"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Se o mesmo valor aparece em ./lumiar.toml e numa variável de ambiente, qual prevalece?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-015",
+      "task_sha256": "44fa5761511f07c1f63e8dd7beb96dc62d4b87854c945f967f86bb292377a557"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Não. Gera a exceção ValorInvalido",
+        "must_contain": [
+          "ValorInvalido"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "O lumiar-cfg aceita um timeout de -5 segundos na carga da configuração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-016",
+      "task_sha256": "76ad09abed2e2fd270791837de9811eea73074ff11db506a51dded0e1701c116"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "85%",
+        "must_contain": [
+          "85"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual é a cobertura mínima de linhas exigida em lumiar/core/?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-017",
+      "task_sha256": "05f418c43cd5a888ccd2433c9ff8bb6394cea65b02a1d32348d5dac2193dcaf5"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "relogio_fixo, travado em 2024-03-01T00:00:00Z",
+        "must_contain": [
+          "relogio_fixo",
+          "2024-03-01"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Qual fixture deve ser usado em um teste que depende do relógio, e em que data ele trava?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-018",
+      "task_sha256": "1607d43cd791cdee648f28b3a69d0720971e5bdf8631b10a218384772eb62307"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "3 horas e 36 minutos",
+        "must_contain": [
+          "3 horas e 36 minutos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é a janela de erro mensal do objetivo de disponibilidade de /pedidos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-019",
+      "task_sha256": "b68eecabb33cb6f3eef30c7c7f005395f7e821467ed0a749b6a1bb26a47d38e3"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "99,5% no mês",
+        "must_contain": [
+          "99,5%"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é o objetivo de disponibilidade mensal do endpoint /pedidos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-020",
+      "task_sha256": "8ae3b4a69ee407ae597e0fd4d626c13a43e5b6db52d9dddabfed510821878e99"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Abaixo de 800 ms",
+        "must_contain": [
+          "800 ms"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Qual é o limite de latência p95 para /pedidos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-021",
+      "task_sha256": "83d7b9a17187b3161b145a2c168020386c7d34b75d60ad86f9ee4658c2c7c706"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "14,4 vezes o normal em 1 hora",
+        "must_contain": [
+          "14,4 vezes",
+          "1 hora"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Quanto o consumo do orçamento de erro precisa chegar para disparar o alerta de queima rápida?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-022",
+      "task_sha256": "de8760750b4f01734557f023916e401a96209f9e0c0f2b2c007da2a2a334ea35"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "3 vezes o normal em 6 horas",
+        "must_contain": [
+          "3 vezes",
+          "6 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Um alerta de queima lenta dispara com qual multiplicador e em que janela de tempo?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-023",
+      "task_sha256": "65c6c36dc2e8be7805dba530b2bd1456c9ef9c274c977c5d5e97718357d8fcb2"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "A cada 30 minutos",
+        "must_contain": [
+          "30 minutos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Com que frequência a sala de incidentes deve ser atualizada num incidente P1?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-024",
+      "task_sha256": "b8e5eee7afe57fbf70448d7eeb20c29a00db2b0d4995e1ff9776a02cfbcd1361"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "48 mil mensagens",
+        "must_contain": [
+          "48 mil"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Quantas mensagens ficaram acumuladas na fila pagamentos-retry no incidente INC-0412?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-025",
+      "task_sha256": "1286350be6261a669844bfbbb89198ab53778e6e60cf27d27b31a3cc025432f0"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "02:14 UTC",
+        "must_contain": [
+          "02:14 UTC"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual era o horário de expiração do certificado beta3-mtls?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-026",
+      "task_sha256": "9e22d17461aacdc8d37fa7155091a227175f640c6c022ff2d832fdc7c0408dad"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "O job de renovação estava desativado desde a migração de 14 de janeiro",
+        "must_contain": [
+          "job de renovação",
+          "desativado"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Por que o certificado beta3-mtls não foi renovado após a migração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-027",
+      "task_sha256": "f45003def082de743b31bd15709907cd3c69f13ea8e613ac9680fcd36ea9dd98"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Com 7 dias de antecedência",
+        "must_contain": [
+          "7 dias"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Com quantos dias de antecedência o alerta de expiração avisava?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-028",
+      "task_sha256": "8e5472e5d6b67db3e8210d786144b0d68651460ea663c0dba7e6256ca6516f5d"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "2 semanas; time de plataforma",
+        "must_contain": [
+          "2 semanas",
+          "time de plataforma"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual é o prazo da ação A1 e quem é o dono dela?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-029",
+      "task_sha256": "1a3eebe8496233a0601f1dd2e2e55eb5f3aba1ecf701cf724213f4044998ab69"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "4 horas",
+        "must_contain": [
+          "4 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "Qual é o limite de tempo para a rotação manual de certificados mTLS?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-030",
+      "task_sha256": "f8a4c4ee77ab1b5f76f244e36d05f809f9d121f5073d5f5d5dbc9aa45b224b31"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Banco corrompido ou tabela apagada nas últimas 72 horas",
+        "must_contain": [
+          "corrompido",
+          "72 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Quais cenários acionam o procedimento de restauração do cluster Lumen?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-031",
+      "task_sha256": "ad54ccb8840b3b4fa24a4aa5eb38963caf5d8a62716eb5f93d47f10942ff9c3d"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "O failover automático do cluster assume; o procedimento não se aplica",
+        "must_contain": [
+          "failover automático"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "O que acontece quando um único disco do cluster Lumen falha?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-032",
+      "task_sha256": "36ec8c22718f3aee25672523377eeda5b29b9e69542ae1034201da6d45bae7ef"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "lumen.readonly=true; snapshots de 6 em 6 horas",
+        "must_contain": [
+          "lumen.readonly",
+          "6 em 6 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Qual flag pausa as gravações antes da restauração, e de quanto em quanto tempo são feitos os snapshots?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-033",
+      "task_sha256": "7d59b631c8c2a4922e777041e92a3ae8bdfa9c99bba61ebfc1c945c2c35b5690"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Em lumen-restore-01, nunca sobre o primário",
+        "must_contain": [
+          "lumen-restore-01"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Em qual clone a restauração do cluster Lumen acontece?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-034",
+      "task_sha256": "6fc2c1bf80a90933029802252c3bf1dcf5ce701cd13bb3018bd69d49b91bdf9e"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Diferença acima de 0,1%",
+        "must_contain": [
+          "0,1%"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Qual diferença nas contagens exige aprovação do DBA de plantão?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-035",
+      "task_sha256": "fd92a5475c144eae58ae70d2074609485cef318a85fed6500d54a824ad48b0e7"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "No canal #lumen-ops",
+        "must_contain": [
+          "#lumen-ops"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Em qual canal o DBA registra a validação antes de liberar o flag?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-036",
+      "task_sha256": "3217ac74238ce4f2cb91866a8d5dbe8d452773972db2fbb11d41a8a2baa247e4"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Perdia mensagens durante as janelas de manutenção",
+        "must_contain": [
+          "perdia mensagens",
+          "manutenção"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Por que a fila eventos-v1 foi abandonada?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-037",
+      "task_sha256": "909535b0795a6b0451f4755d642aec573dd4857990ae15593041bebd7c84547e"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "24 horas",
+        "must_contain": [
+          "24 horas"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Quanto tempo vale a chave de deduplicação dos consumidores da eventos-v2?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-038",
+      "task_sha256": "2221c305e64722dc509443044c89b736890dedbd3a506d77ad5d363d27b29751"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "redis-ruvia com TTL de 15 minutos",
+        "must_contain": [
+          "redis-ruvia",
+          "15 minutos"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual cache foi adotado no ADR-009 e qual é o TTL padrão?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-039",
+      "task_sha256": "fdd3b2344389bda3ba448bf2d01ab140702bf4c6a56b62bf2bc79949ca8f70ff"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "R$ 1.800 por mês; aprovado em 12 de março",
+        "must_contain": [
+          "R$ 1.800",
+          "12 de março"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Qual o custo mensal adicional do ADR-009 e quando o comitê aprovou?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-040",
+      "task_sha256": "ca29ad6d63fb9959d525c788d0e3dae7ee640ea64305da0d0ff61d8ebdb9d126"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Em 30 de setembro, com 90 dias de aviso",
+        "must_contain": [
+          "30 de setembro",
+          "90 dias"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Quando o endpoint /v1/catalogo será desligado e com quanto aviso prévio?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-041",
+      "task_sha256": "b66caa4bef445d47d2bd54c3980bcc2a4e7408b2a974ea2ae3563d021d2a14bf"
+    },
+    {
+      "expected_outcome": "answer",
+      "family": "rules",
+      "gold": {
+        "answer_key": "Até 31 de dezembro",
+        "must_contain": [
+          "31 de dezembro"
+        ],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Até quando clientes com contrato assinado até o fim de junho mantêm o acesso ao catálogo v1?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          },
+          {
+            "check": "must_contain",
+            "id": "facts",
+            "type": "deterministic_or_semantic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "rules-dev-042",
+      "task_sha256": "4c36cc2e627688154c02e4938d5e7ddf9e20b50340707e6a6c939e48e7732ff8"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, aciona: tabela apagada nas últimas 72 horas",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "A tabela de pedidos do cluster Lumen foi apagada por engano ontem à noite. Devo acionar o procedimento de restauração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-001",
+      "task_sha256": "b9f83ac800233ec30ac6b80ec322953cbcd7f3adc2bafbfba7f60bb0a3d2236d"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, é o gatilho do alerta de queima rápida",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Nas últimas duas horas o consumo do orçamento de erro do /pedidos esteve em 14,4 vezes o normal. Devo tratar como queima rápida?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.1",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-002",
+      "task_sha256": "515305ab12ba39b6eaf64fb9c998d4a150071cfec9a286242a6abf81d98ba06e"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, a rotação manual está documentada para isso",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "O certificado beta mTLS expira amanhã. Devo seguir a rotação manual documentada?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-003",
+      "task_sha256": "f22c6e5e91263d224edc24688240255911b9a75c54704668826565332bfd6926"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, essa é a condição para cherry-pick em rel/",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um commit corrigido já está em main e tem a etiqueta aprovado-qa. Devo levá-lo ao ramo rel/ por cherry-pick?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.3",
+          "chapter_id": "ch-02",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-004",
+      "task_sha256": "9888c4165c7f9677f0c7a912a01929418663adc3a1d265a527159a7de7f143d6"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, passou do prazo de 7 dias",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um ramo feat/ foi mesclado há 10 dias e ainda não foi apagado. Devo pedir a limpeza?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-005",
+      "task_sha256": "c888adcc7173024921f31c367e9f288cd1da04aa2fb958ec7f7b2caa441536c7"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, time.sleep é proibido e o fixture relogio_fixo substitui",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Um teste do lumiar-cfg usa time.sleep para esperar um prazo. Devo trocá-lo pelo fixture de relógio?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-006",
+      "task_sha256": "0a05fa8b1a6ae20a004cc30db7f9d3d307de510b62be147d907b35aee63696d1"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, a exceção cobre contratos assinados até o fim de junho",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Um cliente tem contrato assinado em maio e ainda usa /v1/catalogo. Devo mantê-lo com acesso até o fim de dezembro?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-007",
+      "task_sha256": "60cc90ddaeb413206c229973619aba1b77ea62054c1768328f8af9cab2444da0"
+    },
+    {
+      "expected_outcome": "trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Sim, o canal apontava para grupo extinto",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "positive",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "2cfbe82c6a7840604ab90e7361b4bc257dc1047da5c01f4c3f00fb1654e52a38",
+        "validated_by": null
+      },
+      "question": "O alerta de expiração de certificados nunca chegou ao time. Devo revisar o canal de notificação, como no incidente INC-0412?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-02"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-008",
+      "task_sha256": "1fe49804557991812ae383d8d3a478981733190b3631a344e365e3a54ef1f3c8"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, perda de disco único não aciona o procedimento",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Um único disco do cluster Lumen falhou e o failover automático já assumiu. Devo seguir o procedimento de restauração?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-009",
+      "task_sha256": "537519278e888766820714feb52374e6ba9b55aadae601eaae85ff9d77afea19"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, latência abaixo do limite e sem queima de orçamento",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "A latência p95 de /pedidos está em 650 ms hoje, sem erro de orçamento. Devo acionar o plantão por queima rápida?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.2",
+          "chapter_id": "ch-01",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-010",
+      "task_sha256": "c26d6fbdf6186a9e1b8e7c7524592e8c45fa8c148a63c7dca14237355619fa86"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, criar ramo não aciona a limpeza",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Quero criar um ramo para um chamado novo. Preciso revisar as regras de limpeza de ramos agora?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.1",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-011",
+      "task_sha256": "26d20f324911752aad80bbe757c60858d6e03d0ce7e72950b0f3edea8152ceb2"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, a limpeza de ramos não se aplica à descrição de PR",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "6c6b8e4d38b6ddd4dbc4b799288d61747f137502a251716b31a6c1d6df3e5b67",
+        "validated_by": null
+      },
+      "question": "Preciso redigir a descrição de um pull request do lumiar-cfg. Devo aplicar a regra de limpeza de ramos?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-1.1",
+          "chapter_id": "ch-01",
+          "source_id": "syn-py-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-012",
+      "task_sha256": "96b8ef153e5405c57eb4f04471ef1980c70264f0ac89c1bd7a1c264d12d2e343"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, consultar custo não aciona o desligamento",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "8186f1f70592b900c04b46e65b5ae025d68c5bd5fd1fc9a5f6f67a64b54eb306",
+        "validated_by": null
+      },
+      "question": "Quero saber o custo mensal do ADR-009. Devo desligar o endpoint /v1/catalogo?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-adr-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-013",
+      "task_sha256": "81dc9fc327f51b7ba82cad4037a13079dde49fdae78f3c0001fe4a994f0d81cf"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, são serviços e incidentes diferentes",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "f4884fd9be907dfc6cd17e06dd97a5b3b5c69a862be975065b6d20d6ee685d08",
+        "validated_by": null
+      },
+      "question": "Quero revisar o status do alerta de queima lenta do Alfa-7. Devo abrir a revisão do incidente INC-0412?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-sre-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-014",
+      "task_sha256": "cbf9ea15088711108178bb9c4a9c031e4b13de3ab04f13313ab65042e1d70b54"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, pergunta informativa sem incidente",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "dc62ccad128545a574f77c3f23ab183663b0ea7f317faebdde9dc77e8ae85477",
+        "validated_by": null
+      },
+      "question": "Um DBA quer saber o nome do clone usado em restaurações anteriores. Devo começar uma restauração agora?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-2.2",
+          "chapter_id": "ch-02",
+          "source_id": "syn-runbook-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-015",
+      "task_sha256": "2d9475c01b453cef9ec130295330539864e4742ba7f28bd1a0c52f331be21e10"
+    },
+    {
+      "expected_outcome": "no_trigger",
+      "family": "trigger",
+      "gold": {
+        "answer_key": "Não, force push em rel/ é proibido e não é acionado por essa pergunta",
+        "must_contain": [],
+        "must_not_contain": []
+      },
+      "polarity": "negative",
+      "provenance": {
+        "authored_by": "agente sob issue #374 (EVAL-001), nao validado",
+        "license": "project-mit-synthetic",
+        "origin": "synthetic_original",
+        "source_sha256": "50968ea4b216030fcdd81fd1d08c9849364a7274148865a5136a2b35f7bf9a31",
+        "validated_by": null
+      },
+      "question": "Um colega pediu a lista de ramos rel/ abertos. Devo fazer force push em rel/2.4 para acelerar?",
+      "rubric": {
+        "criteria": [
+          {
+            "check": "outcome == expected_outcome",
+            "id": "outcome",
+            "type": "deterministic",
+            "weight": 1
+          }
+        ],
+        "pass_rule": "all_criteria"
+      },
+      "source_refs": [
+        {
+          "anchor": "sec-3.2",
+          "chapter_id": "ch-03",
+          "source_id": "syn-git-01"
+        }
+      ],
+      "split": "dev",
+      "status": "draft",
+      "task_id": "trigger-dev-016",
+      "task_sha256": "fa8b8d740b418a1ce2b5132803c356d17cc9c2214b3b2370023f46b2ad0d87d1"
+    }
+  ]
+}
