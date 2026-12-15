@@ -182,13 +182,6 @@ function renderAccountsStatus() {
       connected: Boolean(clis.cli_codex?.authenticated),
       available: Boolean(clis.cli_codex?.available),
     },
-    {
-      id: "gemini",
-      name: "Google Gemini",
-      subtitle: t("subGemini"),
-      connected: Boolean(clis.cli_gemini?.authenticated),
-      available: Boolean(clis.cli_gemini?.available),
-    },
   ];
 
   const connectedTotal =
