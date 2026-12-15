@@ -105,8 +105,15 @@ def _make_metadata(tmp_path, src: Path, mode="text"):
     res = extract_single_file(src, mode, "ask")
     workdir = tmp_path / "work"
     workdir.mkdir(exist_ok=True)   # the happy path needs an EXISTING workdir
+    # A completed extraction records the corpus path and the digest of the
+    # bytes it wrote (#259); reuse_is_safe now verifies both, so the fixture
+    # must provide them for the same-content resume to be considered safe.
+    corpus = workdir / "full_text.txt"
+    corpus.write_text(res["text"], encoding="utf-8")
     return {
         "workdir": str(workdir),
+        "output_text": str(corpus),
+        "output_text_sha256": hashlib.sha256(corpus.read_bytes()).hexdigest(),
         # extract_single_file's return dict has extraction_METHOD, not
         # extraction_MODE — the mode key only exists at metadata.json top level.
         # Take it from the mode parameter.

@@ -1472,6 +1472,14 @@ def reuse_is_safe(current_inputs, metadata, current_mode):
       - metadata["extraction_mode"] == current_mode
       - the recorded sources match the current inputs one-to-one on
         filename AND sha256 — the recomputed fingerprints vs the recorded ones
+      - the extracted corpus metadata["output_text"] names exists as a
+        readable regular file UNDER the workdir and still hashes to the
+        recorded metadata["output_text_sha256"]. Source fingerprints prove
+        the inputs are unchanged; they say nothing about the extraction
+        output, which a partial temp cleanup, an interrupted write, or an
+        accidental replacement can lose or corrupt (#259). Metadata recorded
+        before the corpus digest existed cannot prove output integrity and
+        falls back to a fresh extraction, like missing source fingerprints.
     Anything else: (False, reason) — the caller must start a fresh
     extraction (or ask the user when unsure), never resume.
     """
@@ -1525,7 +1533,42 @@ def reuse_is_safe(current_inputs, metadata, current_mode):
                     return False, f"content changed for {filename}"
         return False, "sources changed"
 
-    return True, "workdir intact and all sources match the current inputs"
+    # Extracted-corpus integrity (#259). The checks above prove the INPUTS
+    # still match; they say nothing about the extraction OUTPUT. Reuse must
+    # also require the corpus the run recorded to still exist under the
+    # workdir and hash to the digest a completed extraction recorded.
+    output_text = metadata.get("output_text")
+    if not output_text:
+        return False, "no recorded output text path — legacy metadata; re-extract"
+    recorded_digest = metadata.get("output_text_sha256")
+    if not recorded_digest:
+        return False, (
+            "no recorded output_text_sha256 — legacy metadata "
+            "(recorded before the corpus digest existed); re-extract"
+        )
+    workdir_resolved = Path(workdir).resolve()
+    output_resolved = Path(output_text).resolve()
+    # Boundary check BEFORE any read: the recorded path is metadata, not
+    # truth — an out-of-workdir value must not turn this check into an
+    # arbitrary-path read.
+    if not output_resolved.is_relative_to(workdir_resolved):
+        return False, f"recorded output path is outside the workdir: {output_text!r}"
+    if not output_resolved.is_file():
+        return False, f"extracted corpus missing or not a regular file: {output_text}"
+    try:
+        current_digest = _sha256_file(str(output_resolved))
+    except OSError as exc:
+        return False, f"extracted corpus unreadable: {exc}"
+    if current_digest != recorded_digest:
+        return False, (
+            "extracted corpus changed since extraction "
+            f"(sha256 mismatch): {output_text}"
+        )
+
+    return True, (
+        "workdir intact, corpus digest matches, and all sources match "
+        "the current inputs"
+    )
 
 
 def extract_single_file(input_path: Path, extraction_mode: str, install_mode: str) -> dict:
@@ -1999,6 +2042,13 @@ def main():
     # when the persisted corpus is read back.
     with OUTPUT_TEXT.open("w", encoding="utf-8", newline="\n") as output_file:
         output_file.write(consolidated_text)
+
+    # Record the digest of the corpus bytes actually written, so the
+    # interrupted-run reuse check (reuse_is_safe) can verify the extraction
+    # OUTPUT and not just the sources (#259). Hashing the file on disk
+    # captures exactly what a later resume would read back; the sequential
+    # pass costs one read over the corpus.
+    output_text_sha256 = _sha256_file(str(OUTPUT_TEXT))
     
     # Consolidate metadata
     total_file_size_mb = sum(src["file_size_mb"] for src in extracted_sources)
@@ -2094,6 +2144,9 @@ def main():
         # run created, without having to reconstruct the per-run default path.
         "workdir": str(OUTPUT_DIR),
         "output_text": str(OUTPUT_TEXT),
+        # Digest of the corpus bytes actually written; reuse_is_safe() requires
+        # the corpus on disk to still hash to it before resuming (#259).
+        "output_text_sha256": output_text_sha256,
         "total_sources": len(extracted_sources),
         "sources": [
             {

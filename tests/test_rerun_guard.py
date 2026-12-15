@@ -83,3 +83,19 @@ def test_guard_names_the_legacy_metadata_fallback():
     guard = guard[guard.index("Re-run guard"):]
     assert "no `sha256` for a source" in guard
     assert "recorded before fingerprints existed" in guard
+
+
+def test_guard_covers_extracted_corpus_integrity():
+    # Issue #259: source fingerprints prove the INPUTS are unchanged, but the
+    # extracted corpus can still be missing, emptied, or replaced. The guard
+    # must require the corpus to exist under the workdir and match the
+    # recorded output digest, and name the legacy fallback for metadata
+    # recorded before corpus digests existed.
+    guard = _step0()
+    guard = guard[guard.index("Re-run guard"):]
+    assert "output_text_sha256" in guard
+    assert (
+        "the corpus is missing or no longer hashes to the recorded digest"
+        in guard
+    )
+    assert "the metadata predates corpus digests" in guard
