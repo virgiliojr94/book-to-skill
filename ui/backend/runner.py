@@ -439,7 +439,8 @@ class JobManager:
         job.log(t(lang, "chapters_saved", count=len(chosen)))
         job.update_stage("distill", 55)
 
-        sample_context = self._build_distillation_context(chosen, max_chars=24000)
+        max_ctx_chars = 12000 if req.runner_mode == "groq" else 28000
+        sample_context = self._build_distillation_context(chosen, max_chars=max_ctx_chars)
 
         if req.runner_mode == "local_only":
             job.log(t(lang, "offline_mode"))
@@ -448,14 +449,30 @@ class JobManager:
             )
         else:
             job.log(t(lang, "distilling", provider=req.runner_mode))
+            chapter_index_str = "\n".join(chapter_index_lines)
             prompt = self._build_book_to_skill_prompt(
                 slug=job.slug,
                 source_name=source.name,
                 language=req.language,
-                chapter_index="\n".join(chapter_index_lines),
+                chapter_index=chapter_index_str,
                 excerpt=sample_context,
             )
-            raw_response = await self._call_llm(req, prompt)
+            try:
+                raw_response = await self._call_llm(req, prompt)
+            except RuntimeError as exc:
+                err_low = str(exc).lower()
+                if "request too large" in err_low or "413" in err_low or "tokens per minute" in err_low:
+                    smaller_context = self._build_distillation_context(chosen, max_chars=max(5000, max_ctx_chars // 2))
+                    retry_prompt = self._build_book_to_skill_prompt(
+                        slug=job.slug,
+                        source_name=source.name,
+                        language=req.language,
+                        chapter_index=chapter_index_str,
+                        excerpt=smaller_context,
+                    )
+                    raw_response = await self._call_llm(req, retry_prompt)
+                else:
+                    raise
             skill_md, cheatsheet_md, glossary_md = self._parse_distillation_blocks(
                 raw_response, job.slug, source.name, chapter_index_lines
             )
@@ -470,7 +487,7 @@ class JobManager:
     def _build_distillation_context(
         chosen: list[tuple[Any, str]], max_chars: int = 24000
     ) -> str:
-        per_chapter = max(1200, max_chars // max(1, len(chosen)))
+        per_chapter = max(350, max_chars // max(1, len(chosen)))
         chunks = []
         for preview, body in chosen:
             chunks.append(f"## {preview.title}\n{body[:per_chapter]}")
