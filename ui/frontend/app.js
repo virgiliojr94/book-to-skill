@@ -10,7 +10,8 @@ const state = {
   skillFilter: "",
   activeSkillSlug: null,
   activeFilePath: null,
-  editorMode: "preview",
+  editorMode: "preview", // "preview" | "edit" | "chat"
+  chatHistoryBySkill: {},
   environment: null,
   oauthSessionId: null,
   oauthPollTimer: null,
@@ -712,14 +713,98 @@ function setEditorMode(mode) {
   state.editorMode = mode;
   $("btnModePreview").classList.toggle("active", mode === "preview");
   $("btnModeEdit").classList.toggle("active", mode === "edit");
+  $("btnModeChat").classList.toggle("active", mode === "chat");
   $("btnSaveFile").classList.toggle("hidden", mode !== "edit");
+  $("btnCopyFile").classList.toggle("hidden", mode === "chat");
 
-  if (!state.activeFilePath) return;
+  if (!state.activeSkillSlug) return;
   $("markdownPreview").classList.toggle("hidden", mode !== "preview");
   $("fileEditor").classList.toggle("hidden", mode !== "edit");
+  $("skillChatPane").classList.toggle("hidden", mode !== "chat");
 
   if (mode === "preview") {
     $("markdownPreview").innerHTML = renderSimpleMarkdown($("fileEditor").value);
+  } else if (mode === "chat") {
+    renderSkillChat();
+  }
+}
+
+function getActiveChatHistory() {
+  if (!state.activeSkillSlug) return [];
+  if (!state.chatHistoryBySkill[state.activeSkillSlug]) {
+    state.chatHistoryBySkill[state.activeSkillSlug] = [];
+  }
+  return state.chatHistoryBySkill[state.activeSkillSlug];
+}
+
+function renderSkillChat() {
+  const container = $("chatMessages");
+  if (!container) return;
+  const history = getActiveChatHistory();
+  container.innerHTML = "";
+
+  if (!history.length) {
+    container.innerHTML = `<p class="muted" style="margin: auto; text-align: center; max-width: 440px;">${escapeHtml(t("chatWelcome"))}</p>`;
+    return;
+  }
+
+  for (const msg of history) {
+    const bubble = document.createElement("div");
+    bubble.className = `chat-bubble ${msg.role}`;
+    if (msg.role === "user") {
+      bubble.textContent = msg.content;
+    } else {
+      bubble.innerHTML = renderSimpleMarkdown(msg.content);
+      if (msg.sources && msg.sources.length) {
+        const srcDiv = document.createElement("div");
+        srcDiv.className = "chat-sources";
+        srcDiv.innerHTML = `<span>${escapeHtml(t("chatSourcesLabel"))}</span>` +
+          msg.sources.map((s) => `<span class="chat-source-pill">${escapeHtml(s)}</span>`).join("");
+        bubble.appendChild(srcDiv);
+      }
+    }
+    container.appendChild(bubble);
+  }
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendSkillChat(questionText) {
+  if (!state.activeSkillSlug) return;
+  const question = (questionText ?? $("chatInput").value).trim();
+  if (!question) return;
+
+  const history = getActiveChatHistory();
+  history.push({ role: "user", content: question });
+  $("chatInput").value = "";
+  renderSkillChat();
+
+  const btn = $("btnSendChat");
+  btn.disabled = true;
+  btn.textContent = t("chatSending");
+
+  try {
+    const data = await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question,
+        history: history.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
+        runner_mode: $("chatProviderSelect").value,
+        ui_language: state.lang,
+      }),
+    });
+    history.push({ role: "assistant", content: data.answer, sources: data.sources || [] });
+    renderSkillChat();
+  } catch (err) {
+    history.pop();
+    renderSkillChat();
+    showToast(err.message, "error");
+    if (/conta|chave|key|clave|configurada/i.test(err.message)) {
+      openAccountsModal();
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("chatSend");
   }
 }
 
@@ -883,6 +968,19 @@ function initEvents() {
   });
   $("btnModePreview").addEventListener("click", () => setEditorMode("preview"));
   $("btnModeEdit").addEventListener("click", () => setEditorMode("edit"));
+  $("btnModeChat").addEventListener("click", () => setEditorMode("chat"));
+  $("chatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendSkillChat();
+  });
+  $("btnClearChat").addEventListener("click", () => {
+    if (!state.activeSkillSlug) return;
+    state.chatHistoryBySkill[state.activeSkillSlug] = [];
+    renderSkillChat();
+  });
+  document.querySelectorAll("[data-chat-prompt]").forEach((btn) => {
+    btn.addEventListener("click", () => sendSkillChat(t(btn.dataset.chatPrompt)));
+  });
   $("btnCopyFile").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("fileEditor").value || "");
     showToast(t("toastCopiedContent"), "success");

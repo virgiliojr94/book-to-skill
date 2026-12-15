@@ -62,6 +62,14 @@ class SaveFilePayload(BaseModel):
     content: str
 
 
+class SkillChatPayload(BaseModel):
+    question: str = Field(..., min_length=1)
+    history: list[dict[str, str]] = Field(default_factory=list)
+    runner_mode: str = ""
+    model: str = ""
+    ui_language: str = "pt-BR"
+
+
 class OAuthStartPayload(BaseModel):
     provider: str
     ui_language: str = "pt-BR"
@@ -288,6 +296,23 @@ def api_delete_skill(slug: str) -> dict[str, Any]:
     if not deleted:
         raise HTTPException(status_code=404, detail="Skill não encontrada.")
     return {"deleted": True, "slug": slug}
+
+
+@app.post("/api/skills/{slug}/chat")
+async def api_skill_chat(slug: str, payload: SkillChatPayload) -> dict[str, Any]:
+    try:
+        return await job_manager.chat_with_skill(
+            slug=slug,
+            question=payload.question,
+            history=payload.history,
+            runner_mode=payload.runner_mode,
+            model=payload.model,
+            ui_language=payload.ui_language,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/skills/{slug}/download")

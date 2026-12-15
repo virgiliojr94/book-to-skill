@@ -752,4 +752,68 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
         raise RuntimeError(t(lang, "unsupported_mode", mode=mode))
 
 
+    async def chat_with_skill(
+        self,
+        slug: str,
+        question: str,
+        history: list[dict[str, str]],
+        runner_mode: str = "",
+        model: str = "",
+        ui_language: str = "pt-BR",
+    ) -> dict[str, Any]:
+        from .skills_store import select_relevant_skill_context
+
+        lang = normalize_lang(ui_language)
+        mode = (runner_mode or "").strip()
+
+        # Se não informado ou local_only, escolhe automaticamente o primeiro provedor de API configurado
+        if not mode or mode == "local_only" or mode.startswith("cli_"):
+            for candidate in ("gemini", "groq", "anthropic", "openai", "ollama"):
+                if candidate == "ollama" and get_effective_key("ollama_url"):
+                    mode = "ollama"
+                    break
+                if candidate != "ollama" and get_effective_key(candidate):
+                    mode = candidate
+                    break
+            else:
+                mode = "groq"
+
+        max_ctx = 9000 if mode == "groq" else 18000
+        context_text, sources = select_relevant_skill_context(slug, question, max_chars=max_ctx)
+
+        lang_label = {
+            "pt-BR": "Português (Brasil)",
+            "en-US": "English",
+            "es-ES": "Español",
+        }.get(lang, "Português (Brasil)")
+
+        history_lines = []
+        for turn in history[-6:]:
+            role = "Usuário" if turn.get("role") == "user" else "Assistente"
+            content = str(turn.get("content", "")).strip()[:600]
+            if content:
+                history_lines.append(f"{role}: {content}")
+        history_block = "\n".join(history_lines)
+
+        prompt = (
+            f"Você é um tutor especialista baseado exclusivamente na Skill '{slug}'.\n"
+            f"Responda sempre em {lang_label}, de forma clara, prática e estruturada em Markdown.\n"
+            f"Cite os conceitos, regras e capítulos da Skill quando aplicável.\n\n"
+            f"--- CONTEÚDO CARREGADO SOB DEMANDA ---\n{context_text}\n"
+        )
+        if history_block:
+            prompt += f"\n--- HISTÓRICO RECENTE ---\n{history_block}\n"
+        prompt += f"\n--- PERGUNTA DO USUÁRIO ---\n{question.strip()}\n"
+
+        req = JobRequest(
+            source_path="",
+            slug=slug,
+            runner_mode=mode,
+            model=model,
+            ui_language=lang,
+        )
+        answer = await self._call_llm(req, prompt)
+        return {"answer": answer.strip(), "sources": sources, "provider": mode}
+
+
 job_manager = JobManager()

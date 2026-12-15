@@ -104,6 +104,14 @@ class BookToSkillBackendTests(unittest.TestCase):
             "# Updated\n",
         )
 
+        # Roteamento sob demanda para chat
+        ctx_text, sources = self.store.select_relevant_skill_context(
+            "sample-book", "Quais são os anti-padrões e acoplamento circular?"
+        )
+        self.assertIn("SKILL.md", sources)
+        self.assertTrue(any("ch02-" in s for s in sources))
+        self.assertIn("acoplamento circular", ctx_text)
+
         # Exportação ZIP
         zip_bytes = self.store.build_skill_zip("sample-book")
         with zipfile.ZipFile(self.base / "out.zip", "w") as _:

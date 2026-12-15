@@ -309,6 +309,7 @@
               <div class="segmented" role="group">
                 <button id="btnModePreview" class="seg-btn active" type="button" data-i18n="modeRead">Leitura</button>
                 <button id="btnModeEdit" class="seg-btn" type="button" data-i18n="modeEdit">Editar</button>
+                <button id="btnModeChat" class="seg-btn" type="button" data-i18n="modeChat">Chat</button>
               </div>
               <button id="btnCopyFile" class="btn btn-ghost btn-sm" type="button" data-i18n="btnCopy">Copiar</button>
               <button id="btnSaveFile" class="btn btn-primary btn-sm hidden" type="button" data-i18n="btnSave">Salvar</button>
@@ -328,6 +329,38 @@
 
           <article id="markdownPreview" class="markdown-preview hidden"></article>
           <textarea id="fileEditor" class="code-editor hidden" spellcheck="false"></textarea>
+
+          <!-- CHAT COM A SKILL -->
+          <div id="skillChatPane" class="skill-chat-pane hidden">
+            <div class="chat-toolbar">
+              <div class="inline-row">
+                <label for="chatProviderSelect" class="muted" data-i18n="chatProviderLabel">IA:</label>
+                <select id="chatProviderSelect" class="chat-provider-select">
+                  <option value="" data-i18n="chatProviderAuto">Automática (chave conectada)</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="groq">Groq</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="ollama">Ollama (Local)</option>
+                </select>
+              </div>
+              <button id="btnClearChat" class="btn btn-ghost btn-sm" type="button" data-i18n="chatClear">Limpar chat</button>
+            </div>
+
+            <div id="chatSuggestions" class="chat-suggestions">
+              <button type="button" class="suggestion-chip" data-chat-prompt="promptSummary" data-i18n="chipSummary">Resumo principal</button>
+              <button type="button" class="suggestion-chip" data-chat-prompt="promptRules" data-i18n="chipRules">Regras práticas</button>
+              <button type="button" class="suggestion-chip" data-chat-prompt="promptAvoid" data-i18n="chipAvoid">O que evitar</button>
+              <button type="button" class="suggestion-chip" data-chat-prompt="promptQuiz" data-i18n="chipQuiz">Quiz de revisão</button>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+
+            <form id="chatForm" class="chat-composer">
+              <input id="chatInput" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Pergunte qualquer coisa sobre este livro..." autocomplete="off" />
+              <button id="btnSendChat" class="btn btn-primary" type="submit" data-i18n="chatSend">Enviar</button>
+            </form>
+          </div>
         </section>
       </div>
     </section>
