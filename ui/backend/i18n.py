@@ -1,0 +1,160 @@
+"""Mensagens traduzidas do backend (PT-BR, EN-US, ES-ES) para compilação, OAuth e erros."""
+
+from __future__ import annotations
+
+from typing import Any
+
+MESSAGES: dict[str, dict[str, str]] = {
+    "pt-BR": {
+        "cancel_requested": "⚠️ Cancelamento solicitado pelo usuário...",
+        "file_not_found": "Arquivo ou pasta não encontrado: {source}",
+        "skill_ready": "✅ Skill '{slug}' pronta em {path}",
+        "error_prefix": "❌ Erro: {error}",
+        "cli_missing": "O CLI '{binary}' não está instalado no container. Escolha uma IA por chave de API ou instale o CLI na imagem Docker.",
+        "cli_running": "🚀 Executando {label}...",
+        "cli_gemini_deprecated": "O login OAuth pessoal do Gemini CLI foi descontinuado pelo Google para contas individuais. Use 'Google Gemini (Chave de API)' com uma chave gratuita de aistudio.google.com/apikey em 'Conectar Conta'.",
+        "cli_auth_expired": "Sua conta do {label} não está autenticada ou expirou. Clique em 'Conectar Conta' no topo para entrar novamente.",
+        "cli_failed": "O {label} encontrou um erro ao gerar a skill (código {code}). Verifique os detalhes acima ou tente outra IA.",
+        "skill_md_missing": "⚠️ SKILL.md não encontrado no destino padrão; verifique os detalhes acima.",
+        "extracting": "📖 Lendo '{name}' (modo: {mode})...",
+        "extracted_stats": "🔎 Leitura concluída ({extractor}): {chars} caracteres · {chapters} capítulos encontrados.",
+        "no_text_extracted": "Não foi possível extrair texto deste arquivo. Verifique se o PDF não é apenas imagem escaneada.",
+        "evidence_saved": "📌 Referências de páginas salvas em evidence.json.",
+        "chapters_saved": "📂 {count} capítulos organizados em chapters/.",
+        "offline_mode": "⚡ Modo sem IA: criando estrutura base da Skill.",
+        "distilling": "🧠 Gerando resumo, regras e glossário com {provider}...",
+        "files_validated": "📝 SKILL.md, cheatsheet.md e glossary.md salvos com sucesso.",
+        "key_missing": "Chave de API não configurada para {provider}. Clique em 'Conectar Conta' no topo para conectar.",
+        "key_non_ascii": "A chave informada para {provider} contém caracteres inválidos (ex.: acentos ou emojis). Cole apenas a chave pura.",
+        "api_no_response": "Não foi possível obter resposta de {provider}. Verifique sua conexão.",
+        "api_401": "Chave de API inválida ou sem permissão em {provider}. Abra 'Conectar Conta' e confira sua chave.",
+        "api_429": "Limite de uso atingido em {provider}. Aguarde alguns instantes ou escolha outra IA.",
+        "api_404": "Modelo não encontrado em {provider}. Deixe 'Modelo específico' vazio para usar o padrão. ({detail})",
+        "api_5xx": "O serviço de {provider} está temporariamente indisponível ({code}). Tente novamente em instantes.",
+        "api_other": "Erro em {provider}: {detail}",
+        "ollama_connect_err": "Não foi possível conectar ao Ollama. Verifique se o Ollama está aberto no seu computador.",
+        "network_connect_err": "Sem conexão com o servidor de IA. Verifique sua internet e tente novamente.",
+        "timeout_err": "A IA demorou mais do que o esperado para responder. Tente novamente ou selecione menos capítulos.",
+        "unsupported_mode": "Modo de execução não suportado: {mode}",
+        "oauth_starting": "Gerando link seguro de login...",
+        "oauth_waiting_code": "Abra o link no navegador, autorize e cole o código abaixo.",
+        "oauth_waiting_device": "Abra o link no navegador e digite o código exibido abaixo.",
+        "oauth_validating": "Validando código de autorização...",
+        "oauth_completed": "Conta conectada com sucesso!",
+        "oauth_failed": "Não foi possível concluir o login. Tente novamente.",
+        "oauth_codex_security": "Ative 'Login com código de dispositivo para Codex' nas Configurações de Segurança do ChatGPT (use o botão abaixo) e depois clique em Conectar novamente.",
+        "oauth_linux_only": "Login OAuth pela interface requer Linux/Docker.",
+        "oauth_cli_unavailable": "O aplicativo '{provider}' não está disponível neste container.",
+        "oauth_empty_code": "Cole o código exibido no navegador.",
+        "oauth_session_closed": "A sessão foi encerrada. Clique em Conectar novamente.",
+        "invalid_key_chars": "A chave contém caracteres inválidos (ex.: acentos ou emojis). Cole apenas a chave pura.",
+    },
+    "en-US": {
+        "cancel_requested": "⚠️ Cancellation requested by user...",
+        "file_not_found": "File or folder not found: {source}",
+        "skill_ready": "✅ Skill '{slug}' is ready at {path}",
+        "error_prefix": "❌ Error: {error}",
+        "cli_missing": "CLI '{binary}' is not installed in the container. Choose an API key provider or install the CLI in the Docker image.",
+        "cli_running": "🚀 Running {label}...",
+        "cli_gemini_deprecated": "Personal OAuth login in Gemini CLI was discontinued by Google for individual accounts. Use 'Google Gemini (API Key)' with a free key from aistudio.google.com/apikey in 'Connect Account'.",
+        "cli_auth_expired": "Your {label} account is not signed in or has expired. Click 'Connect Account' at the top to sign in again.",
+        "cli_failed": "{label} encountered an error while generating the skill (exit code {code}). Check the details above or try another AI.",
+        "skill_md_missing": "⚠️ SKILL.md was not found in the default output folder; check the details above.",
+        "extracting": "📖 Reading '{name}' (mode: {mode})...",
+        "extracted_stats": "🔎 Extraction complete ({extractor}): {chars} characters · {chapters} chapters detected.",
+        "no_text_extracted": "Could not extract text from this file. Make sure the PDF is not a scanned image only.",
+        "evidence_saved": "📌 Page references saved to evidence.json.",
+        "chapters_saved": "📂 {count} chapters organized in chapters/.",
+        "offline_mode": "⚡ Offline mode: creating base Skill structure without AI.",
+        "distilling": "🧠 Generating summary, decision rules, and glossary with {provider}...",
+        "files_validated": "📝 SKILL.md, cheatsheet.md, and glossary.md saved successfully.",
+        "key_missing": "API key not configured for {provider}. Click 'Connect Account' at the top to add it.",
+        "key_non_ascii": "The API key for {provider} contains invalid characters (such as accents or emojis). Paste only the raw key.",
+        "api_no_response": "Could not get a response from {provider}. Check your connection.",
+        "api_401": "Invalid or unauthorized API key for {provider}. Open 'Connect Account' and check your key.",
+        "api_429": "Rate limit reached on {provider}. Wait a moment or switch to another AI.",
+        "api_404": "Model not found on {provider}. Leave 'Custom model' empty to use the default. ({detail})",
+        "api_5xx": "{provider} is temporarily unavailable ({code}). Please try again shortly.",
+        "api_other": "Error from {provider}: {detail}",
+        "ollama_connect_err": "Could not connect to Ollama. Make sure Ollama is running on your computer.",
+        "network_connect_err": "Unable to reach the AI server. Check your internet connection and try again.",
+        "timeout_err": "The AI took too long to respond. Try again or select fewer chapters.",
+        "unsupported_mode": "Unsupported runner mode: {mode}",
+        "oauth_starting": "Generating secure sign-in link...",
+        "oauth_waiting_code": "Open the link in your browser, authorize, and paste the code below.",
+        "oauth_waiting_device": "Open the link in your browser and enter the verification code below.",
+        "oauth_validating": "Verifying authorization code...",
+        "oauth_completed": "Account connected successfully!",
+        "oauth_failed": "Could not complete sign-in. Please try again.",
+        "oauth_codex_security": "Enable 'Device code login for Codex' in ChatGPT Security Settings (use the button below), then click Connect again.",
+        "oauth_linux_only": "Browser OAuth inside the UI requires Linux/Docker.",
+        "oauth_cli_unavailable": "'{provider}' CLI is not available in this container.",
+        "oauth_empty_code": "Paste the authorization code shown in your browser.",
+        "oauth_session_closed": "This login session has ended. Click Connect again.",
+        "invalid_key_chars": "The key contains invalid characters (accents or emojis). Paste only the raw key.",
+    },
+    "es-ES": {
+        "cancel_requested": "⚠️ Cancelación solicitada por el usuario...",
+        "file_not_found": "Archivo o carpeta no encontrado: {source}",
+        "skill_ready": "✅ Skill '{slug}' lista en {path}",
+        "error_prefix": "❌ Error: {error}",
+        "cli_missing": "El CLI '{binary}' no está instalado en el contenedor. Elige una IA con clave de API o instala el CLI en la imagen Docker.",
+        "cli_running": "🚀 Ejecutando {label}...",
+        "cli_gemini_deprecated": "Google descontinuó el inicio de sesión OAuth personal en Gemini CLI para cuentas individuales. Usa 'Google Gemini (Clave de API)' con una clave gratuita de aistudio.google.com/apikey en 'Conectar Cuenta'.",
+        "cli_auth_expired": "Tu cuenta de {label} no está conectada o expiró. Haz clic en 'Conectar Cuenta' arriba para volver a iniciar sesión.",
+        "cli_failed": "{label} encontró un error al generar la skill (código {code}). Revisa los detalles arriba o prueba otra IA.",
+        "skill_md_missing": "⚠️ No se encontró SKILL.md en la carpeta predeterminada; revisa los detalles arriba.",
+        "extracting": "📖 Leyendo '{name}' (modo: {mode})...",
+        "extracted_stats": "🔎 Lectura completada ({extractor}): {chars} caracteres · {chapters} capítulos detectados.",
+        "no_text_extracted": "No se pudo extraer texto de este archivo. Verifica que el PDF no sea solo una imagen escaneada.",
+        "evidence_saved": "📌 Referencias de páginas guardadas en evidence.json.",
+        "chapters_saved": "📂 {count} capítulos organizados en chapters/.",
+        "offline_mode": "⚡ Modo sin IA: creando estructura base de la Skill.",
+        "distilling": "🧠 Generando resumen, reglas y glosario con {provider}...",
+        "files_validated": "📝 SKILL.md, cheatsheet.md y glossary.md guardados con éxito.",
+        "key_missing": "Clave de API no configurada para {provider}. Haz clic en 'Conectar Cuenta' arriba para añadirla.",
+        "key_non_ascii": "La clave de {provider} contiene caracteres inválidos (acentos o emojis). Pega solo la clave pura.",
+        "api_no_response": "No se obtuvo respuesta de {provider}. Verifica tu conexión.",
+        "api_401": "Clave de API inválida o sin permisos en {provider}. Abre 'Conectar Cuenta' y revísala.",
+        "api_429": "Límite de uso alcanzado en {provider}. Espera un momento o cambia de IA.",
+        "api_404": "Modelo no encontrado en {provider}. Deja 'Modelo específico' vacío para usar el predeterminado. ({detail})",
+        "api_5xx": "El servicio de {provider} no está disponible temporalmente ({code}). Inténtalo de nuevo en unos instantes.",
+        "api_other": "Error en {provider}: {detail}",
+        "ollama_connect_err": "No se pudo conectar con Ollama. Verifica que Ollama esté abierto en tu computadora.",
+        "network_connect_err": "Sin conexión con el servidor de IA. Verifica tu internet e inténtalo de nuevo.",
+        "timeout_err": "La IA tardó demasiado en responder. Inténtalo de nuevo o selecciona menos capítulos.",
+        "unsupported_mode": "Modo de ejecución no soportado: {mode}",
+        "oauth_starting": "Generando enlace seguro de inicio de sesión...",
+        "oauth_waiting_code": "Abre el enlace en tu navegador, autoriza y pega el código abajo.",
+        "oauth_waiting_device": "Abre el enlace en tu navegador e ingresa el código de verificación abajo.",
+        "oauth_validating": "Validando código de autorización...",
+        "oauth_completed": "¡Cuenta conectada con éxito!",
+        "oauth_failed": "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+        "oauth_codex_security": "Activa 'Inicio de sesión con código de dispositivo para Codex' en Configuración de Seguridad de ChatGPT (usa el botón abajo) y vuelve a hacer clic en Conectar.",
+        "oauth_linux_only": "El inicio de sesión OAuth desde la interfaz requiere Linux/Docker.",
+        "oauth_cli_unavailable": "La aplicación '{provider}' no está disponible en este contenedor.",
+        "oauth_empty_code": "Pega el código mostrado en tu navegador.",
+        "oauth_session_closed": "La sesión ha finalizado. Haz clic en Conectar de nuevo.",
+        "invalid_key_chars": "La clave contiene caracteres inválidos (acentos o emojis). Pega solo la clave pura.",
+    },
+}
+
+
+def normalize_lang(lang: str | None) -> str:
+    if not lang:
+        return "pt-BR"
+    low = lang.lower()
+    if low.startswith("en"):
+        return "en-US"
+    if low.startswith("es"):
+        return "es-ES"
+    return "pt-BR"
+
+
+def t(lang: str | None, key: str, **kwargs: Any) -> str:
+    code = normalize_lang(lang)
+    template = MESSAGES.get(code, MESSAGES["pt-BR"]).get(key) or MESSAGES["pt-BR"].get(key, key)
+    try:
+        return template.format(**kwargs)
+    except Exception:
+        return template

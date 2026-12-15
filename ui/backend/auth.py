@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import SKILLS_DIR
+from .i18n import normalize_lang, t
 
 KEYS_FILE = SKILLS_DIR / ".provider_keys.json"
 ANSI_RE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
@@ -33,13 +34,13 @@ def load_saved_keys() -> dict[str, str]:
     return {}
 
 
-def save_provider_key(provider: str, value: str) -> dict[str, str]:
+def save_provider_key(provider: str, value: str, ui_language: str = "pt-BR") -> dict[str, str]:
     allowed = {"groq", "openai", "anthropic", "gemini", "ollama_url"}
     if provider not in allowed:
         raise ValueError("Provedor inválido.")
     clean = value.strip()
     if clean and provider != "ollama_url" and not clean.isascii():
-        raise ValueError("A chave contém caracteres inválidos (ex.: acentos ou emojis). Cole apenas a chave pura.")
+        raise ValueError(t(ui_language, "invalid_key_chars"))
 
     KEYS_FILE.parent.mkdir(parents=True, exist_ok=True)
     current = load_saved_keys()
@@ -126,11 +127,12 @@ def check_cli_auth_status(provider: str) -> bool:
 class OAuthSession:
     id: str
     provider: str
+    ui_language: str = "pt-BR"
     status: str = "starting"  # starting | waiting_browser | completed | failed
     auth_url: str = ""
     device_code: str = ""
     needs_code_input: bool = False
-    message: str = "Iniciando conexão..."
+    message: str = ""
     output: str = ""
     _master_fd: int | None = field(default=None, repr=False)
     _proc: subprocess.Popen[Any] | None = field(default=None, repr=False)
@@ -152,15 +154,14 @@ class OAuthManager:
     def __init__(self) -> None:
         self.sessions: dict[str, OAuthSession] = {}
 
-    def start(self, provider: str) -> OAuthSession:
+    def start(self, provider: str, ui_language: str = "pt-BR") -> OAuthSession:
+        lang = normalize_lang(ui_language)
         if provider not in {"claude", "codex", "gemini"}:
             raise ValueError("Provedor OAuth não suportado.")
 
         binary = shutil.which(provider)
         if not binary:
-            raise RuntimeError(
-                f"O aplicativo '{provider}' não está disponível neste container."
-            )
+            raise RuntimeError(t(lang, "oauth_cli_unavailable", provider=provider))
 
         # Encerra sessões antigas do mesmo provedor
         for old in list(self.sessions.values()):
@@ -171,8 +172,9 @@ class OAuthManager:
         session = OAuthSession(
             id=session_id,
             provider=provider,
+            ui_language=lang,
             needs_code_input=(provider in {"claude", "gemini"}),
-            message="Gerando link de autorização...",
+            message=t(lang, "oauth_starting"),
         )
         self.sessions[session_id] = session
         session._task = asyncio.create_task(self._run_pty(session))
@@ -186,14 +188,14 @@ class OAuthManager:
         if not session:
             raise KeyError("Sessão de login não encontrada.")
         if session._master_fd is None:
-            raise RuntimeError("A sessão já foi encerrada. Clique em Conectar novamente.")
+            raise RuntimeError(t(session.ui_language, "oauth_session_closed"))
 
         clean_code = code.strip()
         if not clean_code:
-            raise ValueError("Cole o código exibido no navegador.")
+            raise ValueError(t(session.ui_language, "oauth_empty_code"))
 
         os.write(session._master_fd, (clean_code + "\n").encode("utf-8"))
-        session.message = "Validando código de autorização..."
+        session.message = t(session.ui_language, "oauth_validating")
         return session
 
     def logout(self, provider: str) -> bool:
@@ -232,7 +234,7 @@ class OAuthManager:
             import termios
         except ImportError:
             session.status = "failed"
-            session.message = "Login OAuth pela interface requer Linux/Docker."
+            session.message = t(session.ui_language, "oauth_linux_only")
             return
 
         if session.provider == "claude":
@@ -312,7 +314,7 @@ class OAuthManager:
                 # Para o Gemini interativo, encerra assim que a credencial OAuth for gravada
                 if session.provider == "gemini" and check_cli_auth_status("gemini"):
                     session.status = "completed"
-                    session.message = "Conta Google Gemini conectada com sucesso!"
+                    session.message = t(session.ui_language, "oauth_completed")
                     break
 
                 if proc.poll() is not None:
@@ -327,7 +329,7 @@ class OAuthManager:
 
             if proc.returncode == 0 or check_cli_auth_status(session.provider):
                 session.status = "completed"
-                session.message = "Conta conectada com sucesso!"
+                session.message = t(session.ui_language, "oauth_completed")
             else:
                 session.status = "failed"
                 lower_out = session.output.lower()
@@ -335,12 +337,9 @@ class OAuthManager:
                     "security" in lower_out or "device code" in lower_out or "enable" in lower_out
                 ):
                     session.auth_url = "https://chatgpt.com/#settings/Security"
-                    session.message = (
-                        "Ative 'Login com código de dispositivo para Codex' nas Configurações de Segurança do ChatGPT "
-                        "(use o botão abaixo) e depois clique em Conectar com ChatGPT novamente."
-                    )
+                    session.message = t(session.ui_language, "oauth_codex_security")
                 else:
-                    session.message = "Não foi possível concluir o login. Tente novamente."
+                    session.message = t(session.ui_language, "oauth_failed")
         finally:
             self._cleanup_session(session)
 
@@ -362,10 +361,9 @@ class OAuthManager:
             if len(candidate) > len(session.auth_url):
                 session.auth_url = candidate
                 session.status = "waiting_browser"
-                session.message = (
-                    "Abra o link no navegador, autorize e cole o código abaixo."
-                    if session.needs_code_input
-                    else "Abra o link no navegador e digite o código exibido abaixo."
+                session.message = t(
+                    session.ui_language,
+                    "oauth_waiting_code" if session.needs_code_input else "oauth_waiting_device",
                 )
 
         if session.provider == "codex" and not session.device_code:

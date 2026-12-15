@@ -16,6 +16,7 @@ from typing import Any, AsyncIterator
 from .auth import check_cli_auth_status, get_effective_key, load_saved_keys
 from .config import BOOK_TO_SKILL_REPO_DIR, SKILLS_DIR
 from .extractor import inspect_source, slugify, split_into_chapters
+from .i18n import normalize_lang, t
 
 SUPPORTED_CLIS: dict[str, dict[str, Any]] = {
     "cli_claude": {
@@ -75,6 +76,7 @@ class JobRequest:
     runner_mode: str = "groq"  # cli_claude | cli_codex | cli_opencode | cli_copilot | groq | openai | anthropic | ollama | local_only
     extraction_mode: str = "auto"  # auto | technical
     language: str = "pt-BR"
+    ui_language: str = "pt-BR"
     include_page_evidence: bool = True
     selected_chapters: list[int] | None = None
     model: str = ""
@@ -88,6 +90,7 @@ class JobState:
     slug: str
     source_path: str
     runner_mode: str
+    ui_language: str = "pt-BR"
     status: str = "queued"  # queued | running | completed | failed | cancelled
     stage: str = "queued"
     progress: int = 0
@@ -222,6 +225,7 @@ class JobManager:
             slug=slug,
             source_path=req.source_path,
             runner_mode=req.runner_mode,
+            ui_language=normalize_lang(req.ui_language),
         )
         self.jobs[job_id] = job
         job._task = asyncio.create_task(self._execute_job(job, req))
@@ -232,7 +236,7 @@ class JobManager:
         if not job or job.status not in {"queued", "running"}:
             return False
 
-        job.log("⚠️ Cancelamento solicitado pelo usuário...")
+        job.log(t(job.ui_language, "cancel_requested"))
         if job._process and job._process.returncode is None:
             try:
                 job._process.terminate()
@@ -287,7 +291,7 @@ class JobManager:
             job.update_stage("extract", 10, status="running")
             source = Path(req.source_path)
             if not source.exists():
-                raise FileNotFoundError(f"Arquivo ou pasta não encontrado: {source}")
+                raise FileNotFoundError(t(job.ui_language, "file_not_found", source=source))
 
             if req.runner_mode in SUPPORTED_CLIS:
                 await self._run_cli_agent(job, req, source)
@@ -296,7 +300,7 @@ class JobManager:
 
             job.finished_at = datetime.now(timezone.utc).isoformat()
             job.update_stage("done", 100, status="completed")
-            job.log(f"✅ Skill '{job.slug}' pronta em {SKILLS_DIR / job.slug}")
+            job.log(t(job.ui_language, "skill_ready", slug=job.slug, path=SKILLS_DIR / job.slug))
             job.emit("done", job.to_dict())
         except asyncio.CancelledError:
             job.status = "cancelled"
@@ -304,7 +308,7 @@ class JobManager:
         except Exception as exc:
             job.error = str(exc)
             job.finished_at = datetime.now(timezone.utc).isoformat()
-            job.log(f"❌ Erro: {exc}")
+            job.log(t(job.ui_language, "error_prefix", error=exc))
             job.update_stage("failed", job.progress, status="failed")
             job.emit("done", job.to_dict())
 
@@ -312,14 +316,11 @@ class JobManager:
         cli_cfg = SUPPORTED_CLIS[req.runner_mode]
         binary = shutil.which(cli_cfg["binary"])
         if not binary:
-            raise RuntimeError(
-                f"CLI '{cli_cfg['binary']}' não está instalado no container. "
-                "Escolha um provedor de API direta (Groq/OpenAI/Anthropic/Ollama) ou instale o CLI na imagem Docker."
-            )
+            raise RuntimeError(t(job.ui_language, "cli_missing", binary=cli_cfg["binary"]))
 
         SKILLS_DIR.mkdir(parents=True, exist_ok=True)
         cmd = cli_cfg["build_cmd"](source, job.slug, SKILLS_DIR)
-        job.log(f"🚀 Executando {cli_cfg['label']}: {' '.join(cmd)}")
+        job.log(t(job.ui_language, "cli_running", label=cli_cfg["label"]))
         job.update_stage("distill", 35)
 
         env = os.environ.copy()
@@ -353,37 +354,32 @@ class JobManager:
         if code != 0:
             joined = "\n".join(job.logs[-20:]).lower()
             if "no longer supported for gemini code assist" in joined or "google_cloud_project" in joined:
-                raise RuntimeError(
-                    "O login OAuth pessoal do Gemini CLI foi descontinuado pelo Google para contas individuais. "
-                    "Use 'Google Gemini (Chave de API)' com uma chave gratuita de aistudio.google.com/apikey em 'Conectar Conta'."
-                )
+                raise RuntimeError(t(job.ui_language, "cli_gemini_deprecated"))
             if any(k in joined for k in ("login", "auth", "unauthorized", "not logged in", "credentials")):
-                raise RuntimeError(
-                    f"Sua conta do {cli_cfg['label']} não está autenticada ou expirou. "
-                    "Clique em 'Conectar Conta' no topo para entrar novamente."
-                )
-            raise RuntimeError(
-                f"O {cli_cfg['label']} encontrou um erro ao gerar a skill (código {code}). "
-                "Verifique os detalhes acima ou tente outro provedor em 'Qual IA usar?'."
-            )
+                raise RuntimeError(t(job.ui_language, "cli_auth_expired", label=cli_cfg["label"]))
+            raise RuntimeError(t(job.ui_language, "cli_failed", label=cli_cfg["label"], code=code))
 
         job.update_stage("validate", 90)
         skill_md = SKILLS_DIR / job.slug / "SKILL.md"
         if not skill_md.exists():
-            job.log("⚠️ SKILL.md não encontrado no destino padrão; verifique os logs acima.")
+            job.log(t(job.ui_language, "skill_md_missing"))
 
     async def _run_api_pipeline(self, job: JobState, req: JobRequest, source: Path) -> None:
-        job.log(f"📖 Extraindo texto de '{source.name}' (modo: {req.extraction_mode})...")
+        lang = job.ui_language
+        job.log(t(lang, "extracting", name=source.name, mode=req.extraction_mode))
         inspection = await asyncio.to_thread(inspect_source, source, req.extraction_mode)
         job.log(
-            f"🔎 Extrator usado: {inspection.extractor_used} | "
-            f"{inspection.total_chars:,} caracteres | {len(inspection.chapters)} capítulos detectados."
+            t(
+                lang,
+                "extracted_stats",
+                extractor=inspection.extractor_used,
+                chars=f"{inspection.total_chars:,}",
+                chapters=len(inspection.chapters),
+            )
         )
 
         if inspection.total_chars == 0:
-            raise RuntimeError(
-                "Não foi possível extrair texto deste arquivo. Verifique se o PDF não é apenas imagem escaneada."
-            )
+            raise RuntimeError(t(lang, "no_text_extracted"))
 
         job.update_stage("chapters", 30)
         all_pairs = split_into_chapters(inspection.raw_text)
@@ -438,20 +434,20 @@ class JobManager:
                 ),
                 encoding="utf-8",
             )
-            job.log("📌 Sidecar de evidências físicas salvo em evidence.json.")
+            job.log(t(lang, "evidence_saved"))
 
-        job.log(f"📂 {len(chosen)} arquivos modulares gravados em chapters/.")
+        job.log(t(lang, "chapters_saved", count=len(chosen)))
         job.update_stage("distill", 55)
 
         sample_context = self._build_distillation_context(chosen, max_chars=24000)
 
         if req.runner_mode == "local_only":
-            job.log("⚡ Modo offline (sem LLM): gerando estrutura base Book-to-Skill.")
+            job.log(t(lang, "offline_mode"))
             skill_md, cheatsheet_md, glossary_md = self._build_offline_templates(
                 job.slug, source.name, chapter_index_lines
             )
         else:
-            job.log(f"🧠 Destilando frameworks, regras de decisão e anti-padrões via {req.runner_mode}...")
+            job.log(t(lang, "distilling", provider=req.runner_mode))
             prompt = self._build_book_to_skill_prompt(
                 slug=job.slug,
                 source_name=source.name,
@@ -468,7 +464,7 @@ class JobManager:
         (skill_dir / "SKILL.md").write_text(skill_md, encoding="utf-8")
         (skill_dir / "cheatsheet.md").write_text(cheatsheet_md, encoding="utf-8")
         (skill_dir / "glossary.md").write_text(glossary_md, encoding="utf-8")
-        job.log("📝 SKILL.md, cheatsheet.md e glossary.md validados e salvos.")
+        job.log(t(lang, "files_validated"))
 
     @staticmethod
     def _build_distillation_context(
@@ -580,23 +576,18 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
         return skill_md, cheatsheet, glossary
 
     @staticmethod
-    def _clean_api_key(raw_key: str, provider_id: str, provider_label: str) -> str:
+    def _clean_api_key(raw_key: str, provider_id: str, provider_label: str, lang: str = "pt-BR") -> str:
         key = get_effective_key(provider_id, raw_key)
         if not key:
-            raise RuntimeError(
-                f"Chave de API não configurada para {provider_label}. Clique em 'Contas' no topo para conectar."
-            )
+            raise RuntimeError(t(lang, "key_missing", provider=provider_label))
         if not key.isascii():
-            raise RuntimeError(
-                f"A chave informada para {provider_label} contém caracteres inválidos (ex.: acentos ou emojis). "
-                "Cole apenas a chave pura."
-            )
+            raise RuntimeError(t(lang, "key_non_ascii", provider=provider_label))
         return key
 
     @staticmethod
-    def _raise_api_error(provider: str, resp: Any) -> None:
+    def _raise_api_error(provider: str, resp: Any, lang: str = "pt-BR") -> None:
         if resp is None:
-            raise RuntimeError(f"Não foi possível obter resposta de {provider}. Verifique sua conexão.")
+            raise RuntimeError(t(lang, "api_no_response", provider=provider))
         if resp.status_code < 400:
             return
         detail = resp.text[:300]
@@ -612,32 +603,24 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
             pass
 
         if resp.status_code in (401, 403):
-            raise RuntimeError(
-                f"Chave de API inválida ou sem permissão em {provider}. "
-                "Abra 'Conectar Conta' e confira sua chave."
-            )
+            raise RuntimeError(t(lang, "api_401", provider=provider))
         if resp.status_code == 429:
-            raise RuntimeError(
-                f"Limite de uso atingido em {provider}. Aguarde alguns instantes ou escolha outra IA."
-            )
+            raise RuntimeError(t(lang, "api_429", provider=provider))
         if resp.status_code == 404:
-            raise RuntimeError(
-                f"Modelo não encontrado em {provider}. Deixe o campo 'Modelo específico' vazio para usar o padrão. ({detail})"
-            )
+            raise RuntimeError(t(lang, "api_404", provider=provider, detail=detail))
         if resp.status_code >= 500:
-            raise RuntimeError(
-                f"O serviço de {provider} está temporariamente indisponível ({resp.status_code}). Tente novamente em instantes."
-            )
-        raise RuntimeError(f"Erro em {provider}: {detail}")
+            raise RuntimeError(t(lang, "api_5xx", provider=provider, code=resp.status_code))
+        raise RuntimeError(t(lang, "api_other", provider=provider, detail=detail))
 
     async def _call_llm(self, req: JobRequest, prompt: str) -> str:
         import httpx
 
         mode = req.runner_mode
+        lang = normalize_lang(req.ui_language)
         try:
             async with httpx.AsyncClient(timeout=180.0) as client:
                 if mode == "groq":
-                    api_key = self._clean_api_key(req.api_key, "groq", "Groq")
+                    api_key = self._clean_api_key(req.api_key, "groq", "Groq", lang)
                     preferred = req.model.strip() or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
                     candidates = [preferred]
                     if not req.model.strip():
@@ -661,10 +644,10 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             return resp.json()["choices"][0]["message"]["content"]
                         if resp.status_code != 404:
                             break
-                    self._raise_api_error("Groq", last_resp)
+                    self._raise_api_error("Groq", last_resp, lang)
 
                 if mode == "openai":
-                    api_key = self._clean_api_key(req.api_key, "openai", "OpenAI")
+                    api_key = self._clean_api_key(req.api_key, "openai", "OpenAI", lang)
                     model = req.model.strip() or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
                     resp = await client.post(
                         "https://api.openai.com/v1/chat/completions",
@@ -675,11 +658,11 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             "messages": [{"role": "user", "content": prompt}],
                         },
                     )
-                    self._raise_api_error("OpenAI", resp)
+                    self._raise_api_error("OpenAI", resp, lang)
                     return resp.json()["choices"][0]["message"]["content"]
 
                 if mode == "anthropic":
-                    api_key = self._clean_api_key(req.api_key, "anthropic", "Anthropic")
+                    api_key = self._clean_api_key(req.api_key, "anthropic", "Anthropic", lang)
                     model = req.model.strip() or os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest")
                     resp = await client.post(
                         "https://api.anthropic.com/v1/messages",
@@ -693,12 +676,12 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             "messages": [{"role": "user", "content": prompt}],
                         },
                     )
-                    self._raise_api_error("Anthropic", resp)
+                    self._raise_api_error("Anthropic", resp, lang)
                     content = resp.json().get("content", [])
                     return "".join(block.get("text", "") for block in content)
 
                 if mode == "gemini":
-                    api_key = self._clean_api_key(req.api_key, "gemini", "Google Gemini")
+                    api_key = self._clean_api_key(req.api_key, "gemini", "Google Gemini", lang)
                     preferred = req.model.strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
                     candidates = [preferred]
                     if not req.model.strip():
@@ -728,7 +711,7 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             return "".join(p.get("text", "") for p in parts)
                         if resp.status_code != 404:
                             break
-                    self._raise_api_error("Google Gemini", last_resp)
+                    self._raise_api_error("Google Gemini", last_resp, lang)
 
                 if mode == "ollama":
                     base_url = (
@@ -740,22 +723,16 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                         f"{base_url}/api/generate",
                         json={"model": model, "prompt": prompt, "stream": False},
                     )
-                    self._raise_api_error("Ollama", resp)
+                    self._raise_api_error("Ollama", resp, lang)
                     return resp.json().get("response", "")
         except httpx.ConnectError as exc:
             if mode == "ollama":
-                raise RuntimeError(
-                    "Não foi possível conectar ao Ollama. Verifique se o Ollama está aberto no seu computador."
-                ) from exc
-            raise RuntimeError(
-                "Sem conexão com o servidor de IA. Verifique sua internet e tente novamente."
-            ) from exc
+                raise RuntimeError(t(lang, "ollama_connect_err")) from exc
+            raise RuntimeError(t(lang, "network_connect_err")) from exc
         except httpx.TimeoutException as exc:
-            raise RuntimeError(
-                "A IA demorou mais do que o esperado para responder. Tente novamente ou selecione menos capítulos."
-            ) from exc
+            raise RuntimeError(t(lang, "timeout_err")) from exc
 
-        raise RuntimeError(f"Modo de execução não suportado: {mode}")
+        raise RuntimeError(t(lang, "unsupported_mode", mode=mode))
 
 
 job_manager = JobManager()

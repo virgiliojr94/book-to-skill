@@ -1,4 +1,5 @@
 const state = {
+  lang: window.detectDefaultLang ? window.detectDefaultLang() : "pt-BR",
   books: [],
   selectedBookPath: "",
   inspection: null,
@@ -16,6 +17,50 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+
+function t(key, vars = {}) {
+  const dict = (window.UI_TRANSLATIONS && window.UI_TRANSLATIONS[state.lang]) || window.UI_TRANSLATIONS["pt-BR"];
+  let text = dict[key] || window.UI_TRANSLATIONS["pt-BR"][key] || key;
+  for (const [k, v] of Object.entries(vars)) {
+    text = text.replaceAll(`{${k}}`, String(v));
+  }
+  return text;
+}
+
+function applyLanguage(lang) {
+  if (!window.UI_TRANSLATIONS[lang]) lang = "pt-BR";
+  state.lang = lang;
+  localStorage.setItem("b2s_ui_lang", lang);
+  document.documentElement.lang = lang;
+
+  // Sincroniza idioma padrão de saída da Skill com o idioma escolhido na UI
+  if ($("languageInput")) {
+    $("languageInput").value = lang;
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) el.textContent = t(key);
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (key) el.placeholder = t(key);
+  });
+
+  if ($("optGroupOauth")) $("optGroupOauth").label = t("optGroupOauth");
+  if ($("optGroupApi")) $("optGroupApi").label = t("optGroupApi");
+
+  // Re-renderiza blocos dinâmicos
+  renderAccountsStatus();
+  updateRunnerFields();
+  renderBooksSelect(state.selectedBookPath);
+  renderSkillsList();
+}
 
 function showToast(msg, type = "info") {
   const el = $("toast");
@@ -94,7 +139,7 @@ function switchTab(tabName) {
 async function fetchJson(url, options = {}) {
   const resp = await fetch(url, options);
   if (!resp.ok) {
-    let detail = `Erro HTTP ${resp.status}`;
+    let detail = `HTTP ${resp.status}`;
     try {
       const err = await resp.json();
       detail = err.detail || detail;
@@ -111,7 +156,7 @@ async function loadHealth() {
     renderAccountsStatus();
     updateRunnerFields();
   } catch {
-    showToast("Não foi possível conectar ao servidor.");
+    showToast(t("toastServerErr"), "error");
   }
 }
 
@@ -126,21 +171,21 @@ function renderAccountsStatus() {
     {
       id: "claude",
       name: "Claude",
-      subtitle: "Assinatura Pro ou Max",
+      subtitle: t("subClaude"),
       connected: Boolean(clis.cli_claude?.authenticated),
       available: Boolean(clis.cli_claude?.available),
     },
     {
       id: "codex",
       name: "ChatGPT / Codex",
-      subtitle: "Assinatura Plus ou Pro",
+      subtitle: t("subCodex"),
       connected: Boolean(clis.cli_codex?.authenticated),
       available: Boolean(clis.cli_codex?.available),
     },
     {
       id: "gemini",
       name: "Google Gemini",
-      subtitle: "Conta Google (Gratuito / Pro)",
+      subtitle: t("subGemini"),
       connected: Boolean(clis.cli_gemini?.authenticated),
       available: Boolean(clis.cli_gemini?.available),
     },
@@ -158,16 +203,21 @@ function renderAccountsStatus() {
   for (const p of oauthProviders) {
     const card = document.createElement("div");
     card.className = "account-card";
-    const statusLabel = p.connected ? "Conectado" : p.available ? "Desconectado" : "Indisponível";
+    const statusLabel = p.connected
+      ? t("statusConnected")
+      : p.available
+        ? t("statusDisconnected")
+        : t("statusUnavailable");
     const statusCls = p.connected ? "connected" : p.available ? "warn" : "";
+    const shortName = p.name.split(" ")[0];
     const actionBtn = p.connected
-      ? `<button type="button" class="btn btn-ghost btn-sm" data-oauth-logout="${p.id}">Desconectar</button>`
-      : `<button type="button" class="btn btn-primary btn-sm" data-oauth-connect="${p.id}" ${p.available ? "" : "disabled"}>Conectar com ${escapeHtml(p.name.split(" ")[0])}</button>`;
+      ? `<button type="button" class="btn btn-ghost btn-sm" data-oauth-logout="${p.id}">${escapeHtml(t("btnDisconnect"))}</button>`
+      : `<button type="button" class="btn btn-primary btn-sm" data-oauth-connect="${p.id}" ${p.available ? "" : "disabled"}>${escapeHtml(t("btnConnectWith", { name: shortName }))}</button>`;
 
     card.innerHTML = `
       <div class="account-card-top">
         <strong>${escapeHtml(p.name)}</strong>
-        <span class="account-status ${statusCls}">${statusLabel}</span>
+        <span class="account-status ${statusCls}">${escapeHtml(statusLabel)}</span>
       </div>
       <span class="muted">${escapeHtml(p.subtitle)}</span>
       <div style="margin-top: 6px;">${actionBtn}</div>
@@ -184,7 +234,8 @@ function renderAccountsStatus() {
 
   const updateKeyBadge = (elId, configured) => {
     const el = $(elId);
-    el.textContent = configured ? "Conectada" : "Não configurada";
+    if (!el) return;
+    el.textContent = configured ? t("statusKeyConnected") : t("statusKeyNotSet");
     el.className = `account-status ${configured ? "connected" : ""}`;
   };
   updateKeyBadge("statusKeyGemini", Boolean(apis.gemini));
@@ -197,13 +248,9 @@ async function startOAuthFlow(provider) {
   stopOAuthPolling();
   const box = $("oauthFlowBox");
   box.classList.remove("hidden");
-  const titleMap = {
-    claude: "Conectando sua conta Claude...",
-    codex: "Conectando sua conta ChatGPT...",
-    gemini: "Conectando sua conta Google Gemini...",
-  };
-  $("oauthFlowTitle").textContent = titleMap[provider] || "Conectando...";
-  $("oauthFlowMessage").textContent = "Gerando link seguro de login...";
+  const nameMap = { claude: "Claude", codex: "ChatGPT", gemini: "Google Gemini" };
+  $("oauthFlowTitle").textContent = t("connectingProvider", { name: nameMap[provider] || provider });
+  $("oauthFlowMessage").textContent = t("generatingLoginLink");
   $("oauthDeviceCodeWrap").classList.add("hidden");
   $("oauthLinkWrap").classList.add("hidden");
   $("oauthCodeInputWrap").classList.add("hidden");
@@ -213,14 +260,14 @@ async function startOAuthFlow(provider) {
     const session = await fetchJson("/api/auth/oauth/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider }),
+      body: JSON.stringify({ provider, ui_language: state.lang }),
     });
     state.oauthSessionId = session.id;
     renderOAuthSession(session);
     state.oauthPollTimer = setInterval(pollOAuthSession, 1200);
   } catch (err) {
     $("oauthFlowMessage").textContent = err.message;
-    showToast(err.message);
+    showToast(err.message, "error");
   }
 }
 
@@ -238,7 +285,7 @@ async function pollOAuthSession() {
     renderOAuthSession(session);
     if (session.status === "completed") {
       stopOAuthPolling();
-      showToast("Conta conectada com sucesso!");
+      showToast(t("toastOauthConnected"), "success");
       await loadHealth();
       setTimeout(() => $("oauthFlowBox").classList.add("hidden"), 1500);
     } else if (session.status === "failed") {
@@ -272,7 +319,7 @@ async function submitOAuthCode() {
   if (!state.oauthSessionId) return;
   const code = $("oauthCodeInput").value.trim();
   if (!code) {
-    showToast("Cole o código exibido no navegador.");
+    showToast(t("toastPasteCode"), "warn");
     return;
   }
   const btn = $("btnSubmitOAuthCode");
@@ -285,7 +332,7 @@ async function submitOAuthCode() {
     });
     renderOAuthSession(session);
   } catch (err) {
-    showToast(err.message);
+    showToast(err.message, "error");
   } finally {
     btn.disabled = false;
   }
@@ -295,9 +342,9 @@ async function logoutProvider(provider) {
   await fetchJson("/api/auth/logout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ provider }),
+    body: JSON.stringify({ provider, ui_language: state.lang }),
   });
-  showToast("Conta desconectada.");
+  showToast(t("toastLoggedOut"), "info");
   await loadHealth();
 }
 
@@ -314,22 +361,20 @@ async function saveApiKey(provider) {
     await fetchJson("/api/auth/keys", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, value }),
+      body: JSON.stringify({ provider, value, ui_language: state.lang }),
     });
     input.value = "";
-    showToast(value ? "Chave salva com sucesso!" : "Chave removida.");
+    showToast(value ? t("toastKeySaved") : t("toastKeyRemoved"), "success");
     await loadHealth();
   } catch (err) {
-    showToast(err.message);
+    showToast(err.message, "error");
   }
 }
 
-async function loadBooks(selectPath = null) {
-  const data = await fetchJson("/api/books");
-  state.books = data.items || [];
-
+function renderBooksSelect(selectPath = null) {
   const select = $("bookSelect");
-  select.innerHTML = `<option value="">Escolha um livro (${state.books.length} disponíveis)</option>`;
+  if (!select) return;
+  select.innerHTML = `<option value="">${escapeHtml(t("selectBookCount", { count: state.books.length }))}</option>`;
 
   for (const item of state.books) {
     const opt = document.createElement("option");
@@ -343,6 +388,12 @@ async function loadBooks(selectPath = null) {
     select.value = selectPath;
     onBookSelected(selectPath);
   }
+}
+
+async function loadBooks(selectPath = null) {
+  const data = await fetchJson("/api/books");
+  state.books = data.items || [];
+  renderBooksSelect(selectPath);
 }
 
 function onBookSelected(path) {
@@ -366,7 +417,7 @@ function onBookSelected(path) {
 async function uploadFile(file) {
   const formData = new FormData();
   formData.append("file", file);
-  showToast(`Enviando ${file.name}...`);
+  showToast(t("toastUploading", { name: file.name }), "info");
   try {
     const uploaded = await fetchJson("/api/upload", {
       method: "POST",
@@ -377,10 +428,10 @@ async function uploadFile(file) {
       .replace(/\.[^.]+$/, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-");
-    showToast(`Livro '${uploaded.name}' enviado!`);
+    showToast(t("toastUploaded", { name: uploaded.name }), "success");
     await inspectSelectedBook();
   } catch (err) {
-    showToast(`Erro no envio: ${err.message}`);
+    showToast(t("toastUploadErr", { error: err.message }), "error");
   }
 }
 
@@ -388,7 +439,7 @@ async function inspectSelectedBook() {
   if (!state.selectedBookPath) return;
   const btn = $("btnInspect");
   btn.disabled = true;
-  btn.querySelector("span").textContent = "Lendo...";
+  btn.querySelector("span").textContent = t("btnReading");
 
   try {
     const data = await fetchJson("/api/inspect", {
@@ -403,7 +454,7 @@ async function inspectSelectedBook() {
     state.inspection = data;
     $("slugInput").value = data.suggested_slug;
     $("inspectTitle").textContent = data.source_name;
-    $("inspectMeta").textContent = `${data.chapters.length} capítulos encontrados`;
+    $("inspectMeta").textContent = t("chaptersFound", { count: data.chapters.length });
 
     const list = $("chaptersList");
     list.innerHTML = "";
@@ -420,10 +471,10 @@ async function inspectSelectedBook() {
 
     $("inspectionBox").classList.remove("hidden");
   } catch (err) {
-    showToast(`Erro ao ler livro: ${err.message}`);
+    showToast(t("toastReadErr", { error: err.message }), "error");
   } finally {
     btn.disabled = false;
-    btn.querySelector("span").textContent = "Ver capítulos";
+    btn.querySelector("span").textContent = t("btnViewChapters");
   }
 }
 
@@ -449,22 +500,22 @@ function updateRunnerFields() {
 
   if (mode === "cli_claude") {
     ok = Boolean(clis.cli_claude?.authenticated);
-    text = ok ? "✓ Conta Claude conectada e pronta." : "Clique em 'Conectar conta' para entrar na sua conta Claude.";
+    text = ok ? t("hintClaudeOk") : t("hintClaudeWarn");
   } else if (mode === "cli_codex") {
     ok = Boolean(clis.cli_codex?.authenticated);
-    text = ok ? "✓ Conta ChatGPT / Codex conectada e pronta." : "Clique em 'Conectar conta' para entrar na sua conta ChatGPT.";
+    text = ok ? t("hintCodexOk") : t("hintCodexWarn");
   } else if (mode === "cli_gemini") {
     ok = Boolean(clis.cli_gemini?.authenticated);
-    text = ok ? "✓ Conta Google Gemini conectada e pronta." : "Clique em 'Conectar conta' para entrar com sua conta Google.";
-  } else if (mode === "gemini" || mode === "groq" || mode === "openai" || mode === "anthropic") {
+    text = ok ? t("hintGeminiOk") : t("hintGeminiWarn");
+  } else if (["gemini", "groq", "openai", "anthropic"].includes(mode)) {
     ok = Boolean(apis[mode]);
-    text = ok ? "✓ Chave salva e pronta para uso." : "Salve sua chave em 'Conectar conta' ou em Opções avançadas.";
+    text = ok ? t("hintKeyOk") : t("hintKeyWarn");
   } else if (mode === "local_only") {
     ok = true;
-    text = "Separa os capítulos e cria a estrutura base sem precisar de conta.";
+    text = t("hintOffline");
   } else {
     ok = true;
-    text = "Usa o Ollama rodando no seu computador.";
+    text = t("hintOllama");
   }
 
   hint.textContent = text;
@@ -510,10 +561,10 @@ function connectJobStream(jobId) {
     const msg = JSON.parse(ev.data);
     if (msg.type === "snapshot") {
       const job = msg.data;
-      $("pipelineTitle").textContent = `Gerando: ${job.slug}`;
-      $("pipelineSubtitle").textContent = job.status === "running" ? "Processando seu livro..." : `Status: ${job.status}`;
+      $("pipelineTitle").textContent = t("generatingTitle", { slug: job.slug });
+      $("pipelineSubtitle").textContent = job.status === "running" ? t("processingBook") : job.status;
       setProgress(job.progress);
-      $("logOutput").textContent = (job.logs || []).join("\n") || "Iniciando...";
+      $("logOutput").textContent = (job.logs || []).join("\n") || t("terminalWaiting");
       updateStepper(job.stage, job.status);
       toggleJobButtons(job.status);
     } else if (msg.type === "log") {
@@ -533,14 +584,14 @@ function connectJobStream(jobId) {
       es.close();
 
       if (job.status === "completed") {
-        $("pipelineSubtitle").textContent = "Skill concluída com sucesso! Abrindo em Minhas Skills...";
+        $("pipelineSubtitle").textContent = t("doneRedirectSub");
         showPipelineAlert(
           "success",
-          "Skill criada com sucesso!",
-          `Redirecionando você para '${job.slug}' em Minhas Skills...`,
+          t("doneAlertTitle"),
+          t("doneAlertText", { slug: job.slug }),
           false
         );
-        showToast(`Skill '${job.slug}' pronta! Abrindo...`, "success");
+        showToast(t("toastSkillDone", { slug: job.slug }), "success");
         loadSkills().then(async () => {
           setTimeout(async () => {
             switchTab("skills");
@@ -548,14 +599,14 @@ function connectJobStream(jobId) {
           }, 700);
         });
       } else if (job.status === "failed") {
-        const errText = job.error || "Não foi possível concluir a geração.";
-        const needsAccount = /conta|chave|api key|autenticada|permissão|não configurada/i.test(errText);
-        $("pipelineSubtitle").textContent = "Ocorreu um problema durante a geração.";
-        showPipelineAlert("error", "Não foi possível gerar a Skill", errText, needsAccount);
+        const errText = job.error || t("failDefault");
+        const needsAccount = /conta|chave|account|key|clave|cuenta|autenticada|signed in|conectada/i.test(errText);
+        $("pipelineSubtitle").textContent = t("failSub");
+        showPipelineAlert("error", t("failAlertTitle"), errText, needsAccount);
         showToast(errText, "error");
       } else if (job.status === "cancelled") {
-        $("pipelineSubtitle").textContent = "Geração cancelada.";
-        showPipelineAlert("warn", "Geração cancelada", "Você pode ajustar as opções e iniciar novamente quando quiser.", false);
+        $("pipelineSubtitle").textContent = t("cancelSub");
+        showPipelineAlert("warn", t("cancelAlertTitle"), t("cancelAlertText"), false);
       }
     }
   };
@@ -564,7 +615,7 @@ function connectJobStream(jobId) {
 async function startGeneration(ev) {
   ev.preventDefault();
   if (!state.selectedBookPath) {
-    showToast("Escolha ou envie um livro antes de gerar a Skill.", "warn");
+    showToast(t("toastPickBookFirst"), "warn");
     return;
   }
 
@@ -575,22 +626,22 @@ async function startGeneration(ev) {
     const clis = env.clis || {};
     const apis = env.api_keys_configured || {};
     if (mode === "cli_claude" && !clis.cli_claude?.authenticated) {
-      showToast("Conecte sua conta Claude primeiro para usar essa opção.", "warn");
+      showToast(t("toastNeedClaude"), "warn");
       openAccountsModal();
       return;
     }
     if (mode === "cli_codex" && !clis.cli_codex?.authenticated) {
-      showToast("Conecte sua conta ChatGPT primeiro para usar essa opção.", "warn");
+      showToast(t("toastNeedCodex"), "warn");
       openAccountsModal();
       return;
     }
     if (mode === "cli_gemini" && !clis.cli_gemini?.authenticated) {
-      showToast("Conecte sua conta Google primeiro para usar essa opção.", "warn");
+      showToast(t("toastNeedGemini"), "warn");
       openAccountsModal();
       return;
     }
     if (["gemini", "groq", "openai", "anthropic"].includes(mode) && !apis[mode] && !overrideKey) {
-      showToast("Salve a chave de API dessa IA antes de gerar a Skill.", "warn");
+      showToast(t("toastNeedKey"), "warn");
       openAccountsModal();
       return;
     }
@@ -610,6 +661,7 @@ async function startGeneration(ev) {
     runner_mode: mode,
     extraction_mode: $("extractionMode").value,
     language: $("languageInput").value,
+    ui_language: state.lang,
     include_page_evidence: $("pageEvidenceCheck").checked,
     selected_chapters: selectedChapters.length ? selectedChapters : null,
     model: $("modelInput").value.trim(),
@@ -628,7 +680,7 @@ async function startGeneration(ev) {
     switchTab("pipeline");
     connectJobStream(job.id);
   } catch (err) {
-    showToast(`Erro ao iniciar: ${err.message}`, "error");
+    showToast(t("toastStartErr", { error: err.message }), "error");
   } finally {
     btn.disabled = !state.selectedBookPath;
   }
@@ -636,12 +688,13 @@ async function startGeneration(ev) {
 
 function renderSkillsList() {
   const list = $("skillsList");
+  if (!list) return;
   list.innerHTML = "";
   const query = state.skillFilter.trim().toLowerCase();
   const filtered = state.skills.filter((s) => s.slug.toLowerCase().includes(query));
 
   if (!filtered.length) {
-    list.innerHTML = `<p class="muted">${state.skills.length ? "Nenhuma skill encontrada." : "Nenhuma skill criada ainda."}</p>`;
+    list.innerHTML = `<p class="muted">${escapeHtml(state.skills.length ? t("noSkillsFound") : t("noSkillsYet"))}</p>`;
     if (!state.skills.length) $("fileTreeSection").classList.add("hidden");
     return;
   }
@@ -649,7 +702,7 @@ function renderSkillsList() {
   for (const skill of filtered) {
     const btn = document.createElement("button");
     btn.className = `skill-item ${skill.slug === state.activeSkillSlug ? "active" : ""}`;
-    btn.innerHTML = `<strong>${escapeHtml(skill.slug)}</strong><br><span class="muted">${skill.chapters_count} capítulos · ${skill.file_count} arquivos</span>`;
+    btn.innerHTML = `<strong>${escapeHtml(skill.slug)}</strong><br><span class="muted">${escapeHtml(t("skillMetaChapters", { chapters: skill.chapters_count, files: skill.file_count }))}</span>`;
     btn.onclick = () => selectSkill(skill.slug);
     list.appendChild(btn);
   }
@@ -696,7 +749,7 @@ async function selectSkill(slug) {
   $("fileTreeSection").classList.remove("hidden");
   $("editorEmptyState").classList.add("hidden");
   $("editorActions").style.display = "flex";
-  $("editorSkillMeta").textContent = `${skill.chapters_count} capítulos disponíveis`;
+  $("editorSkillMeta").textContent = t("skillChaptersAvailable", { chapters: skill.chapters_count });
 
   await openSkillFile(slug, skill.files.includes("SKILL.md") ? "SKILL.md" : skill.files[0]);
 }
@@ -729,7 +782,7 @@ async function saveCurrentFile() {
       }),
     });
     $("markdownPreview").innerHTML = renderSimpleMarkdown($("fileEditor").value);
-    showToast(`Salvo: ${state.activeFilePath}`);
+    showToast(t("toastSavedFile", { path: state.activeFilePath }), "success");
   } finally {
     btn.disabled = false;
   }
@@ -737,7 +790,7 @@ async function saveCurrentFile() {
 
 async function deleteCurrentSkill() {
   if (!state.activeSkillSlug) return;
-  if (!confirm(`Excluir a skill '${state.activeSkillSlug}'?`)) return;
+  if (!confirm(t("confirmDeleteSkill", { slug: state.activeSkillSlug }))) return;
   await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}`, {
     method: "DELETE",
   });
@@ -747,10 +800,10 @@ async function deleteCurrentSkill() {
   $("fileEditor").classList.add("hidden");
   $("markdownPreview").classList.add("hidden");
   $("editorEmptyState").classList.remove("hidden");
-  $("editorFileTitle").textContent = "Selecione uma skill";
+  $("editorFileTitle").textContent = t("selectSkillTitle");
   $("editorActions").style.display = "none";
   await loadSkills();
-  showToast("Skill excluída.");
+  showToast(t("toastDeletedSkill"), "info");
 }
 
 function openAccountsModal() {
@@ -766,6 +819,10 @@ function closeAccountsModal() {
 function initEvents() {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
   });
 
   $("btnThemeToggle").addEventListener("click", () => {
@@ -811,13 +868,13 @@ function initEvents() {
 
   $("btnCopyLogs").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("logOutput").textContent || "");
-    showToast("Detalhes copiados!");
+    showToast(t("toastCopiedLogs"), "success");
   });
 
   $("btnCancelJob").addEventListener("click", async () => {
     if (!state.activeJobId) return;
     await fetchJson(`/api/jobs/${state.activeJobId}/cancel`, { method: "POST" });
-    showToast("Cancelado.");
+    showToast(t("toastCancelled"), "warn");
   });
 
   $("btnOpenGeneratedSkill").addEventListener("click", async () => {
@@ -835,7 +892,7 @@ function initEvents() {
   $("btnModeEdit").addEventListener("click", () => setEditorMode("edit"));
   $("btnCopyFile").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("fileEditor").value || "");
-    showToast("Conteúdo copiado!");
+    showToast(t("toastCopiedContent"), "success");
   });
   $("btnSaveFile").addEventListener("click", saveCurrentFile);
   $("btnDeleteSkill").addEventListener("click", deleteCurrentSkill);
@@ -859,7 +916,7 @@ function initEvents() {
 
   $("btnCopyDeviceCode").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("oauthDeviceCode").textContent || "");
-    showToast("Código copiado!");
+    showToast(t("toastCopiedCode"), "success");
   });
   $("btnSubmitOAuthCode").addEventListener("click", submitOAuthCode);
   document.querySelectorAll("[data-save-key]").forEach((btn) => {
@@ -870,6 +927,7 @@ function initEvents() {
 (async function boot() {
   applyTheme(localStorage.getItem("b2s_theme") || "dark");
   initEvents();
+  applyLanguage(state.lang);
   await Promise.all([loadHealth(), loadBooks(), loadSkills()]);
   updateRunnerFields();
 })();

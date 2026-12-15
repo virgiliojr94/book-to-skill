@@ -49,6 +49,7 @@ class GeneratePayload(BaseModel):
     runner_mode: str = "groq"
     extraction_mode: str = "auto"
     language: str = "pt-BR"
+    ui_language: str = "pt-BR"
     include_page_evidence: bool = True
     selected_chapters: list[int] | None = None
     model: str = ""
@@ -63,6 +64,7 @@ class SaveFilePayload(BaseModel):
 
 class OAuthStartPayload(BaseModel):
     provider: str
+    ui_language: str = "pt-BR"
 
 
 class OAuthCodePayload(BaseModel):
@@ -72,6 +74,7 @@ class OAuthCodePayload(BaseModel):
 class SaveKeyPayload(BaseModel):
     provider: str
     value: str = ""
+    ui_language: str = "pt-BR"
 
 
 def _resolve_book_path(raw_path: str) -> Path:
@@ -105,7 +108,7 @@ def api_health() -> dict[str, Any]:
 @app.post("/api/auth/oauth/start")
 async def api_oauth_start(payload: OAuthStartPayload) -> dict[str, Any]:
     try:
-        session = oauth_manager.start(payload.provider)
+        session = oauth_manager.start(payload.provider, ui_language=payload.ui_language)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return session.to_dict()
@@ -139,7 +142,7 @@ def api_auth_logout(payload: OAuthStartPayload) -> dict[str, Any]:
 @app.post("/api/auth/keys")
 def api_save_key(payload: SaveKeyPayload) -> dict[str, Any]:
     try:
-        save_provider_key(payload.provider, payload.value)
+        save_provider_key(payload.provider, payload.value, ui_language=payload.ui_language)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"saved": True, "provider": payload.provider}
@@ -206,6 +209,7 @@ async def api_create_job(payload: GeneratePayload) -> dict[str, Any]:
         runner_mode=payload.runner_mode,
         extraction_mode=payload.extraction_mode,
         language=payload.language,
+        ui_language=payload.ui_language,
         include_page_evidence=payload.include_page_evidence,
         selected_chapters=payload.selected_chapters,
         model=payload.model,
