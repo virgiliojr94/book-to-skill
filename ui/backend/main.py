@@ -38,6 +38,14 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def no_cache_static(request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 class InspectPayload(BaseModel):
     source_path: str
     extraction_mode: str = "auto"
