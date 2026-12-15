@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -94,18 +95,15 @@ class SaveKeyPayload(BaseModel):
 
 
 def _resolve_book_path(raw_path: str) -> Path:
-    candidate = Path(raw_path)
-    if not candidate.is_absolute():
-        candidate = (BOOKS_DIR / raw_path).resolve()
-    else:
-        candidate = candidate.resolve()
-
-    allowed_roots = (BOOKS_DIR.resolve(), UPLOADS_DIR.resolve())
-    if not any(root == candidate or root in candidate.parents for root in allowed_roots):
+    base = os.path.realpath(str(BOOKS_DIR))
+    joined = raw_path if os.path.isabs(raw_path) else os.path.join(base, raw_path)
+    fullpath = os.path.realpath(os.path.normpath(joined))
+    if fullpath != base and not fullpath.startswith(base + os.sep):
         raise HTTPException(
             status_code=403,
             detail="Acesso negado: o caminho deve estar dentro do volume /data/books.",
         )
+    candidate = Path(fullpath)
     if not candidate.exists():
         raise HTTPException(status_code=404, detail="Arquivo ou pasta não encontrado.")
     return candidate

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import re
 import zipfile
 from datetime import datetime, timezone
@@ -72,18 +73,25 @@ def select_relevant_skill_context(
     return "\n\n".join(parts), sources
 
 
+SAFE_SLUG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
+
+
 def _safe_skill_dir(slug: str) -> Path:
-    target = (SKILLS_DIR / slug).resolve()
-    if SKILLS_DIR not in target.parents:
+    if not slug or not SAFE_SLUG_RE.fullmatch(slug):
         raise ValueError("Slug de skill inválido.")
-    return target
+    base = os.path.realpath(str(SKILLS_DIR))
+    fullpath = os.path.realpath(os.path.normpath(os.path.join(base, slug)))
+    if not fullpath.startswith(base + os.sep):
+        raise ValueError("Slug de skill inválido.")
+    return Path(fullpath)
 
 
 def _safe_file_path(skill_dir: Path, rel_path: str) -> Path:
-    target = (skill_dir / rel_path).resolve()
-    if skill_dir not in target.parents and target != skill_dir:
+    base = os.path.realpath(str(skill_dir))
+    fullpath = os.path.realpath(os.path.normpath(os.path.join(base, rel_path)))
+    if not fullpath.startswith(base + os.sep):
         raise ValueError("Caminho de arquivo fora da pasta da skill.")
-    return target
+    return Path(fullpath)
 
 
 def list_skills() -> list[dict[str, Any]]:
