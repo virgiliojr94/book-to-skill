@@ -102,25 +102,130 @@ function renderSimpleMarkdown(md) {
     return `<pre><code>${escapeHtml(md)}</code></pre>`;
   }
 
-  let html = escapeHtml(md);
-  html = html.replace(/```[\w-]*\n([\s\S]*?)```/g, (_, code) => `<pre><code>${code}</code></pre>`);
-  html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
-  html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
-  html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
-  html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
-  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-  html = html.replace(/^- (.+)$/gm, "<li>$1</li>");
-  html = html.replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`);
-  html = html
-    .split(/\n{2,}/)
-    .map((block) => {
-      const trimmed = block.trim();
-      if (!trimmed || /^<(h[1-3]|ul|pre|blockquote)/.test(trimmed)) return trimmed;
-      return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
-    })
-    .join("\n");
-  return html;
+  const formatInline = (text) =>
+    text
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+
+  // Protege blocos de código cercados por ```
+  const codeBlocks = [];
+  let src = escapeHtml(md).replace(/```[\w-]*\n([\s\S]*?)```/g, (_, code) => {
+    const idx = codeBlocks.push(`<pre><code>${code}</code></pre>`) - 1;
+    return `\n@@CODEBLOCK_${idx}@@\n`;
+  });
+
+  const lines = src.split(/\r?\n/);
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+      const idx = Number(trimmed.replace(/\D/g, ""));
+      out.push(codeBlocks[idx]);
+      i++;
+      continue;
+    }
+
+    // Linha horizontal
+    if (/^[-*_]{3,}$/.test(trimmed)) {
+      out.push("<hr>");
+      i++;
+      continue;
+    }
+
+    // Cabeçalhos H1..H4
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      const level = hMatch[1].length;
+      out.push(`<h${level}>${formatInline(hMatch[2])}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    // Tabela Markdown (header + linha separadora |---|)
+    if (
+      trimmed.includes("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[i + 1].trim())
+    ) {
+      const parseRow = (rowStr) =>
+        rowStr
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => formatInline(c.trim()));
+
+      const headers = parseRow(trimmed);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().includes("|")) {
+        bodyRows.push(parseRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+      out.push(`<div class="md-table-wrap"><table class="md-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Blockquote
+    if (trimmed.startsWith("&gt; ")) {
+      const quoteLines = [];
+      while (i < lines.length && lines[i].trim().startsWith("&gt; ")) {
+        quoteLines.push(formatInline(lines[i].trim().slice(5)));
+        i++;
+      }
+      out.push(`<blockquote>${quoteLines.join("<br>")}</blockquote>`);
+      continue;
+    }
+
+    // Lista não ordenada (- ou *)
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(`<li>${formatInline(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+
+    // Lista ordenada (1. ...)
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(`<li>${formatInline(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join("")}</ol>`);
+      continue;
+    }
+
+    // Parágrafo normal
+    const para = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,4}\s+|[-*]\s+|\d+\.\s+|&gt;\s|@@CODEBLOCK_|[-*_]{3,}$)/.test(lines[i].trim()) &&
+      !(lines[i].trim().includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*\|/.test(lines[i + 1].trim()))
+    ) {
+      para.push(formatInline(lines[i].trim()));
+      i++;
+    }
+    out.push(`<p>${para.join("<br>")}</p>`);
+  }
+
+  return out.join("\n");
 }
 
 function applyTheme(theme) {
