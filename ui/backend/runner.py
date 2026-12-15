@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator
 
-from .auth import check_cli_auth_status, get_effective_key, load_saved_keys
+from .auth import check_cli_auth_status, get_effective_key
 from .config import BOOK_TO_SKILL_REPO_DIR, SKILLS_DIR
 from .extractor import inspect_source, slugify, split_into_chapters
 from .i18n import normalize_lang, t
