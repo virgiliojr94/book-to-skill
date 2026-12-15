@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html.parser import HTMLParser
 import json
 import re
 import subprocess
@@ -12,6 +13,39 @@ from pathlib import Path
 from typing import Any
 
 from .config import BOOK_TO_SKILL_REPO_DIR, SUPPORTED_EXTENSIONS
+
+
+class _HTMLTextExtractor(HTMLParser):
+    """Extrai texto limpo de HTML/XHTML ignorando tags script e style sem regex."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._skip_depth = 0
+        self._parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() in {"script", "style"}:
+            self._skip_depth += 1
+        elif tag.lower() in {"p", "div", "br", "h1", "h2", "h3", "h4", "li", "tr"}:
+            self._parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in {"script", "style"} and self._skip_depth > 0:
+            self._skip_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0:
+            self._parts.append(data)
+
+    def get_text(self) -> str:
+        return re.sub(r"\n{3,}", "\n\n", "".join(self._parts)).strip()
+
+
+def _strip_html_to_text(raw_html: str) -> str:
+    parser = _HTMLTextExtractor()
+    parser.feed(raw_html)
+    parser.close()
+    return parser.get_text()
 
 CHAPTER_RE = re.compile(
     r"^(?:#{1,3}\s+|(?:chapter|cap[ií]tulo|parte|part|section|se[çc][ãa]o|unit|m[óo]dulo)\s+[\divxlc]+[\.:–—\-]?\s*)(.+)$",
@@ -153,7 +187,7 @@ def _extract_single_file(file_path: Path) -> tuple[str, int]:
     if ext in {".md", ".markdown", ".txt", ".html", ".htm"}:
         content = file_path.read_text(encoding="utf-8", errors="ignore")
         if ext in {".html", ".htm"}:
-            content = re.sub(r"<[^>]+>", " ", content)
+            content = _strip_html_to_text(content)
         return content, 1
 
     if ext == ".pdf":
@@ -186,10 +220,7 @@ def _extract_single_file(file_path: Path) -> tuple[str, int]:
                 chunks = []
                 for name in html_files:
                     raw = zf.read(name).decode("utf-8", errors="ignore")
-                    clean = re.sub(r"<script[\s\S]*?</script>", " ", raw, flags=re.I)
-                    clean = re.sub(r"<style[\s\S]*?</style>", " ", clean, flags=re.I)
-                    clean = re.sub(r"<[^>]+>", "\n", clean)
-                    clean = re.sub(r"\n{3,}", "\n\n", clean).strip()
+                    clean = _strip_html_to_text(raw)
                     if clean:
                         chunks.append(clean)
                 return "\n\n".join(chunks), 1

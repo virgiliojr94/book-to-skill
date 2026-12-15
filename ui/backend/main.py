@@ -95,18 +95,23 @@ class SaveKeyPayload(BaseModel):
 
 
 def _resolve_book_path(raw_path: str) -> Path:
+    ensure_directories()
     base = os.path.realpath(str(BOOKS_DIR))
-    joined = raw_path if os.path.isabs(raw_path) else os.path.join(base, raw_path)
-    fullpath = os.path.realpath(os.path.normpath(joined))
-    if fullpath != base and not fullpath.startswith(base + os.sep):
-        raise HTTPException(
-            status_code=403,
-            detail="Acesso negado: o caminho deve estar dentro do volume /data/books.",
-        )
-    candidate = Path(fullpath)
-    if not candidate.exists():
-        raise HTTPException(status_code=404, detail="Arquivo ou pasta não encontrado.")
-    return candidate
+    raw_norm = raw_path.replace("\\", "/").strip()
+    if raw_norm == base.replace("\\", "/") or raw_norm in ("", "."):
+        return BOOKS_DIR
+    for entry in BOOKS_DIR.rglob("*"):
+        real_entry = os.path.realpath(str(entry))
+        if not real_entry.startswith(base + os.sep):
+            continue
+        rel_entry = entry.relative_to(BOOKS_DIR).as_posix()
+        if (
+            raw_norm == rel_entry
+            or raw_norm == str(entry).replace("\\", "/")
+            or raw_norm == real_entry.replace("\\", "/")
+        ):
+            return entry
+    raise HTTPException(status_code=404, detail="Arquivo ou pasta não encontrado.")
 
 
 @app.get("/api/health")
