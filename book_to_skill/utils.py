@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import glob
 import hashlib
+import importlib.metadata
 import json
 import os
 import re
@@ -63,6 +64,21 @@ from book_to_skill.sanitize import sanitize_extracted_text
 # Covers and decorative assets are common in prose books, so only surface the
 # omission when the source contains more than five images.
 _IMAGE_NOTICE_THRESHOLD = 5
+
+
+def get_version() -> str:
+    """Return the installed package version, with a source-tree fallback."""
+    try:
+        return importlib.metadata.version("book-to-skill")
+    except importlib.metadata.PackageNotFoundError:
+        pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+        try:
+            for line in pyproject.read_text(encoding="utf-8").splitlines():
+                if line.startswith("version = "):
+                    return line.split("=", 1)[1].strip().strip('"')
+        except OSError:
+            pass
+    return "unknown"
 
 
 def report_dropped_images(filename: str, images_dropped: int | None) -> int | None:
@@ -1921,7 +1937,7 @@ def print_usage() -> None:
     print(
         "Usage: book-to-skill <path-to-document-folder-or-glob>... "
         "[--mode technical|text] [--install-missing ask|yes|no] "
-        "[--pdf-page-sidecar]",
+        "[--pdf-page-sidecar] [--version]",
         file=sys.stderr,
     )
     print(
@@ -1933,6 +1949,10 @@ def print_usage() -> None:
 
 def main():
     print_intro()
+
+    if any(arg in {"-v", "--version", "-V"} for arg in sys.argv[1:]):
+        print(f"book-to-skill {get_version()}")
+        sys.exit(0)
 
     if any(arg in {"-h", "--help"} for arg in sys.argv[1:]):
         print_usage()

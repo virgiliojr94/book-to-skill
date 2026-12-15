@@ -21,6 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Use the local book-to-skill repository directly from the build context
+COPY pyproject.toml README.md LICENSE.md /opt/book-to-skill/
 COPY SKILL.md /opt/book-to-skill/SKILL.md
 COPY book_to_skill /opt/book-to-skill/book_to_skill
 COPY scripts /opt/book-to-skill/scripts
@@ -28,6 +29,7 @@ COPY references /opt/book-to-skill/references
 
 COPY ui/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir /opt/book-to-skill
 
 # Optional 'full' profile adds docling for technical books (code blocks & tables)
 RUN if [ "$BUILD_PROFILE" = "full" ]; then \

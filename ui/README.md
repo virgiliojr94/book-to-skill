@@ -25,6 +25,86 @@ Click **Conectar Conta** in the top bar:
 - `BUILD_PROFILE=full`: adds `docling` for technical books with complex code blocks and tables.
 - `INSTALL_AGENT_CLI=all|claude|codex|gemini|none`: controls which agent CLIs are bundled in the container.
 
+## Using the CLI Inside Docker
+
+The container includes the standalone `book-to-skill` CLI and a copy of the
+repository under `/opt/book-to-skill`.
+
+Start the services:
+
+```bash
+cd ui
+docker compose up --build -d
+```
+
+Check the installed version:
+
+```bash
+docker exec book-to-skill-studio book-to-skill --version
+```
+
+Open an interactive shell:
+
+```bash
+docker exec -it book-to-skill-studio bash
+book-to-skill --help
+book-to-skill --check
+```
+
+To process a document mounted by Docker Compose, place it in `ui/books` and
+run:
+
+```bash
+docker exec book-to-skill-studio book-to-skill \
+  /data/books/my-book.pdf \
+  --mode text \
+  --install-missing no
+```
+
+The extraction work directory is temporary unless `BOOK_SKILL_WORKDIR` is set.
+The Docker UI volumes are mounted at:
+
+```text
+/data/books  # source documents
+/data/skills # generated skills
+```
+
+You can mount one-off documents or output directories directly:
+
+```bash
+docker run --rm \
+  -v "$PWD:/work" \
+  -w /work \
+  book-to-skill-ui book-to-skill /work/book.pdf --version
+```
+
+The Docker Compose command also supports PDF page evidence:
+
+```bash
+docker exec book-to-skill-studio book-to-skill \
+  /data/books/my-book.pdf \
+  --pdf-page-sidecar \
+  --install-missing no
+```
+
+If you build a standalone image, keep the build context at the repository root:
+
+```bash
+docker build -f ui/Dockerfile -t book-to-skill-ui .
+docker run --rm book-to-skill-ui book-to-skill --version
+```
+
+Useful flags:
+
+```text
+--version                         Print the installed package version
+--help                            Print CLI usage
+--check                           Report installed extractors
+--mode text|technical             Select text or technical extraction
+--install-missing ask|yes|no      Control optional dependency installation
+--pdf-page-sidecar                Include page-level PDF evidence
+```
+
 ## Running UI Tests
 
 ```bash
