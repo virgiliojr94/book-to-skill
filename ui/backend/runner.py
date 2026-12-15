@@ -741,21 +741,26 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                         )
                         if list_resp.status_code == 200:
                             models_list = list_resp.json().get("models", [])
+                            excluded_tokens = (
+                                "embedding", "tts", "audio", "image", "imagen",
+                                "veo", "aqa", "robotics", "computer-use", "live",
+                            )
                             supported = [
                                 m.get("name", "")
                                 for m in models_list
                                 if "generateContent" in (m.get("supportedGenerationMethods") or [])
                                 and "gemini" in (m.get("name") or "").lower()
-                                and "embedding" not in (m.get("name") or "").lower()
+                                and not any(tok in (m.get("name") or "").lower() for tok in excluded_tokens)
                             ]
-                            # Prioriza modelos 'flash' mais recentes
+                            # Prioriza modelos 'flash' de texto mais recentes (evitando preview/exp quando houver estável)
                             supported.sort(
                                 key=lambda n: (
                                     0 if "flash" in n.lower() else 1,
+                                    0 if "preview" not in n.lower() and "exp" not in n.lower() else 1,
                                     0 if "lite" not in n.lower() else 1,
                                 ),
                             )
-                            for discovered in supported[:3]:
+                            for discovered in supported[:5]:
                                 if discovered.removeprefix("models/") in candidates:
                                     continue
                                 resp = await _try_gemini_model(discovered)
@@ -768,7 +773,7 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                                         .get("parts", [])
                                     )
                                     return "".join(p.get("text", "") for p in parts)
-                                if resp.status_code != 404:
+                                if resp.status_code not in (400, 404):
                                     break
 
                     self._raise_api_error("Google Gemini", last_resp, lang)
