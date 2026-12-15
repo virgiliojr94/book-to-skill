@@ -702,14 +702,14 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                     preferred = req.model.strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
                     candidates = [preferred]
                     if not req.model.strip():
-                        for fallback in ("gemini-2.0-flash", "gemini-1.5-flash"):
+                        for fallback in ("gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-pro"):
                             if fallback not in candidates:
                                 candidates.append(fallback)
 
-                    last_resp = None
-                    for model in candidates:
-                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                        resp = await client.post(
+                    async def _try_gemini_model(model_name: str) -> Any:
+                        clean_name = model_name.removeprefix("models/")
+                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_name}:generateContent"
+                        return await client.post(
                             url,
                             params={"key": api_key},
                             json={
@@ -717,6 +717,10 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                                 "generationConfig": {"temperature": 0.2},
                             },
                         )
+
+                    last_resp = None
+                    for model in candidates:
+                        resp = await _try_gemini_model(model)
                         last_resp = resp
                         if resp.status_code == 200:
                             data = resp.json()
@@ -728,6 +732,45 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             return "".join(p.get("text", "") for p in parts)
                         if resp.status_code != 404:
                             break
+
+                    # Auto-descoberta via ListModels caso os nomes padrão retornem 404
+                    if last_resp is not None and last_resp.status_code == 404 and not req.model.strip():
+                        list_resp = await client.get(
+                            "https://generativelanguage.googleapis.com/v1beta/models",
+                            params={"key": api_key},
+                        )
+                        if list_resp.status_code == 200:
+                            models_list = list_resp.json().get("models", [])
+                            supported = [
+                                m.get("name", "")
+                                for m in models_list
+                                if "generateContent" in (m.get("supportedGenerationMethods") or [])
+                                and "gemini" in (m.get("name") or "").lower()
+                                and "embedding" not in (m.get("name") or "").lower()
+                            ]
+                            # Prioriza modelos 'flash' mais recentes
+                            supported.sort(
+                                key=lambda n: (
+                                    0 if "flash" in n.lower() else 1,
+                                    0 if "lite" not in n.lower() else 1,
+                                ),
+                            )
+                            for discovered in supported[:3]:
+                                if discovered.removeprefix("models/") in candidates:
+                                    continue
+                                resp = await _try_gemini_model(discovered)
+                                last_resp = resp
+                                if resp.status_code == 200:
+                                    data = resp.json()
+                                    parts = (
+                                        data.get("candidates", [{}])[0]
+                                        .get("content", {})
+                                        .get("parts", [])
+                                    )
+                                    return "".join(p.get("text", "") for p in parts)
+                                if resp.status_code != 404:
+                                    break
+
                     self._raise_api_error("Google Gemini", last_resp, lang)
 
                 if mode == "ollama":
