@@ -351,7 +351,12 @@ class JobManager:
 
         code = await proc.wait()
         if code != 0:
-            joined = "\n".join(job.logs[-15:]).lower()
+            joined = "\n".join(job.logs[-20:]).lower()
+            if "no longer supported for gemini code assist" in joined or "google_cloud_project" in joined:
+                raise RuntimeError(
+                    "O login OAuth pessoal do Gemini CLI foi descontinuado pelo Google para contas individuais. "
+                    "Use 'Google Gemini (Chave de API)' com uma chave gratuita de aistudio.google.com/apikey em 'Conectar Conta'."
+                )
             if any(k in joined for k in ("login", "auth", "unauthorized", "not logged in", "credentials")):
                 raise RuntimeError(
                     f"Sua conta do {cli_cfg['label']} não está autenticada ou expirou. "
