@@ -1342,8 +1342,8 @@ button:focus-visible,
   z-index: 45;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 18px;
+  gap: 10px;
+  padding: 8px 18px 8px 8px;
   border-radius: 999px;
   border: 1px solid rgba(216, 180, 254, 0.45);
   background: var(--accent-gradient);
@@ -1354,6 +1354,16 @@ button:focus-visible,
   cursor: pointer;
   box-shadow: 0 12px 32px rgba(168, 85, 247, 0.45);
   transition: transform 160ms var(--ease), filter 160ms var(--ease);
+}
+
+.chat-fab-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 17% 22%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: #27135a;
 }
 
 .chat-fab:hover {
