@@ -10,7 +10,9 @@ const state = {
   skillFilter: "",
   activeSkillSlug: null,
   activeFilePath: null,
-  editorMode: "preview", // "preview" | "edit" | "chat"
+  editorMode: "preview", // "preview" | "edit"
+  chatSkillSlug: null,
+  chatOpen: false,
   chatHistoryBySkill: {},
   environment: null,
   oauthSessionId: null,
@@ -61,6 +63,8 @@ function applyLanguage(lang) {
   updateRunnerFields();
   renderBooksSelect(state.selectedBookPath);
   renderSkillsList();
+  renderChatSkillSelect();
+  renderSkillChat();
 }
 
 function showToast(msg, type = "info") {
@@ -707,34 +711,68 @@ async function loadSkills() {
   state.skills = data.skills || [];
   $("skillsCountBadge").textContent = String(state.skills.length);
   renderSkillsList();
+  renderChatSkillSelect();
+}
+
+function renderChatSkillSelect() {
+  const select = $("chatSkillSelect");
+  if (!select) return;
+  const preferred = state.chatSkillSlug || state.activeSkillSlug || (state.skills[0] && state.skills[0].slug) || "";
+  select.innerHTML = `<option value="">${escapeHtml(t("chatSelectSkillNone"))}</option>`;
+  for (const s of state.skills) {
+    const opt = document.createElement("option");
+    opt.value = s.slug;
+    opt.textContent = s.slug;
+    select.appendChild(opt);
+  }
+  if (preferred && state.skills.some((s) => s.slug === preferred)) {
+    select.value = preferred;
+    state.chatSkillSlug = preferred;
+  } else {
+    state.chatSkillSlug = "";
+  }
+}
+
+function openFloatingChat() {
+  state.chatOpen = true;
+  if (state.activeSkillSlug) {
+    state.chatSkillSlug = state.activeSkillSlug;
+  }
+  renderChatSkillSelect();
+  $("floatingChatWidget").classList.remove("hidden");
+  $("btnFloatingChat").classList.add("hidden");
+  renderSkillChat();
+  $("chatInput").focus();
+}
+
+function closeFloatingChat() {
+  state.chatOpen = false;
+  $("floatingChatWidget").classList.add("hidden");
+  $("btnFloatingChat").classList.remove("hidden");
 }
 
 function setEditorMode(mode) {
   state.editorMode = mode;
   $("btnModePreview").classList.toggle("active", mode === "preview");
   $("btnModeEdit").classList.toggle("active", mode === "edit");
-  $("btnModeChat").classList.toggle("active", mode === "chat");
   $("btnSaveFile").classList.toggle("hidden", mode !== "edit");
-  $("btnCopyFile").classList.toggle("hidden", mode === "chat");
 
-  if (!state.activeSkillSlug) return;
+  if (!state.activeFilePath) return;
   $("markdownPreview").classList.toggle("hidden", mode !== "preview");
   $("fileEditor").classList.toggle("hidden", mode !== "edit");
-  $("skillChatPane").classList.toggle("hidden", mode !== "chat");
 
   if (mode === "preview") {
     $("markdownPreview").innerHTML = renderSimpleMarkdown($("fileEditor").value);
-  } else if (mode === "chat") {
-    renderSkillChat();
   }
 }
 
 function getActiveChatHistory() {
-  if (!state.activeSkillSlug) return [];
-  if (!state.chatHistoryBySkill[state.activeSkillSlug]) {
-    state.chatHistoryBySkill[state.activeSkillSlug] = [];
+  const slug = state.chatSkillSlug;
+  if (!slug) return [];
+  if (!state.chatHistoryBySkill[slug]) {
+    state.chatHistoryBySkill[slug] = [];
   }
-  return state.chatHistoryBySkill[state.activeSkillSlug];
+  return state.chatHistoryBySkill[slug];
 }
 
 function renderSkillChat() {
@@ -743,8 +781,13 @@ function renderSkillChat() {
   const history = getActiveChatHistory();
   container.innerHTML = "";
 
+  if (!state.chatSkillSlug) {
+    container.innerHTML = `<p class="muted" style="margin: auto; text-align: center; max-width: 340px;">${escapeHtml(t("chatPickSkillFirst"))}</p>`;
+    return;
+  }
+
   if (!history.length) {
-    container.innerHTML = `<p class="muted" style="margin: auto; text-align: center; max-width: 440px;">${escapeHtml(t("chatWelcome"))}</p>`;
+    container.innerHTML = `<p class="muted" style="margin: auto; text-align: center; max-width: 360px;">${escapeHtml(t("chatWelcome"))}</p>`;
     return;
   }
 
@@ -769,7 +812,12 @@ function renderSkillChat() {
 }
 
 async function sendSkillChat(questionText) {
-  if (!state.activeSkillSlug) return;
+  const slug = state.chatSkillSlug || $("chatSkillSelect").value;
+  if (!slug) {
+    showToast(t("chatPickSkillFirst"), "warn");
+    return;
+  }
+  state.chatSkillSlug = slug;
   const question = (questionText ?? $("chatInput").value).trim();
   if (!question) return;
 
@@ -783,7 +831,7 @@ async function sendSkillChat(questionText) {
   btn.textContent = t("chatSending");
 
   try {
-    const data = await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/chat`, {
+    const data = await fetchJson(`/api/skills/${encodeURIComponent(slug)}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -810,10 +858,13 @@ async function sendSkillChat(questionText) {
 
 async function selectSkill(slug) {
   state.activeSkillSlug = slug;
+  state.chatSkillSlug = slug;
   const skill = state.skills.find((s) => s.slug === slug);
   if (!skill) return;
 
   renderSkillsList();
+  renderChatSkillSelect();
+  if (state.chatOpen) renderSkillChat();
 
   const tree = $("fileTree");
   tree.innerHTML = "";
@@ -968,14 +1019,19 @@ function initEvents() {
   });
   $("btnModePreview").addEventListener("click", () => setEditorMode("preview"));
   $("btnModeEdit").addEventListener("click", () => setEditorMode("edit"));
-  $("btnModeChat").addEventListener("click", () => setEditorMode("chat"));
+  $("btnFloatingChat").addEventListener("click", openFloatingChat);
+  $("btnCloseFloatingChat").addEventListener("click", closeFloatingChat);
+  $("chatSkillSelect").addEventListener("change", (e) => {
+    state.chatSkillSlug = e.target.value;
+    renderSkillChat();
+  });
   $("chatForm").addEventListener("submit", (e) => {
     e.preventDefault();
     sendSkillChat();
   });
   $("btnClearChat").addEventListener("click", () => {
-    if (!state.activeSkillSlug) return;
-    state.chatHistoryBySkill[state.activeSkillSlug] = [];
+    if (!state.chatSkillSlug) return;
+    state.chatHistoryBySkill[state.chatSkillSlug] = [];
     renderSkillChat();
   });
   document.querySelectorAll("[data-chat-prompt]").forEach((btn) => {
