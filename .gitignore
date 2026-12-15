@@ -1,5 +1,6 @@
 *.pyc
 __pycache__/
+.venv/
 
 # Agent session traces (Stone CLI) — never commit
 .stone/
