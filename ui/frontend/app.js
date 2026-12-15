@@ -17,12 +17,26 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
-function showToast(msg) {
+function showToast(msg, type = "info") {
   const el = $("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
+  const prefix = type === "success" ? "✓ " : type === "error" ? "⚠ " : type === "warn" ? "ℹ " : "";
+  el.textContent = prefix + msg;
+  el.className = `toast toast-${type}`;
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add("hidden"), 3500);
+  const duration = type === "error" ? 6000 : 3800;
+  showToast._t = setTimeout(() => el.classList.add("hidden"), duration);
+}
+
+function showPipelineAlert(type, title, text, showAccountsBtn = false) {
+  const banner = $("pipelineAlert");
+  banner.className = `alert-banner alert-${type}`;
+  $("pipelineAlertTitle").textContent = title;
+  $("pipelineAlertText").textContent = text;
+  $("btnAlertAccounts").classList.toggle("hidden", !showAccountsBtn);
+}
+
+function hidePipelineAlert() {
+  $("pipelineAlert").classList.add("hidden");
 }
 
 function escapeHtml(str) {
@@ -516,12 +530,32 @@ function connectJobStream(jobId) {
       setProgress(job.progress);
       updateStepper(job.stage, job.status);
       toggleJobButtons(job.status);
-      $("pipelineSubtitle").textContent =
-        job.status === "completed" ? "Skill concluída com sucesso!" : job.error || "Finalizado.";
       es.close();
-      loadSkills();
+
       if (job.status === "completed") {
-        showToast(`Skill '${job.slug}' pronta!`);
+        $("pipelineSubtitle").textContent = "Skill concluída com sucesso! Abrindo em Minhas Skills...";
+        showPipelineAlert(
+          "success",
+          "Skill criada com sucesso!",
+          `Redirecionando você para '${job.slug}' em Minhas Skills...`,
+          false
+        );
+        showToast(`Skill '${job.slug}' pronta! Abrindo...`, "success");
+        loadSkills().then(async () => {
+          setTimeout(async () => {
+            switchTab("skills");
+            if (job.slug) await selectSkill(job.slug);
+          }, 700);
+        });
+      } else if (job.status === "failed") {
+        const errText = job.error || "Não foi possível concluir a geração.";
+        const needsAccount = /conta|chave|api key|autenticada|permissão|não configurada/i.test(errText);
+        $("pipelineSubtitle").textContent = "Ocorreu um problema durante a geração.";
+        showPipelineAlert("error", "Não foi possível gerar a Skill", errText, needsAccount);
+        showToast(errText, "error");
+      } else if (job.status === "cancelled") {
+        $("pipelineSubtitle").textContent = "Geração cancelada.";
+        showPipelineAlert("warn", "Geração cancelada", "Você pode ajustar as opções e iniciar novamente quando quiser.", false);
       }
     }
   };
@@ -529,10 +563,42 @@ function connectJobStream(jobId) {
 
 async function startGeneration(ev) {
   ev.preventDefault();
-  if (!state.selectedBookPath) return;
+  if (!state.selectedBookPath) {
+    showToast("Escolha ou envie um livro antes de gerar a Skill.", "warn");
+    return;
+  }
+
+  const mode = $("runnerMode").value;
+  const overrideKey = $("apiKeyInput").value.trim();
+  const env = state.environment;
+  if (env) {
+    const clis = env.clis || {};
+    const apis = env.api_keys_configured || {};
+    if (mode === "cli_claude" && !clis.cli_claude?.authenticated) {
+      showToast("Conecte sua conta Claude primeiro para usar essa opção.", "warn");
+      openAccountsModal();
+      return;
+    }
+    if (mode === "cli_codex" && !clis.cli_codex?.authenticated) {
+      showToast("Conecte sua conta ChatGPT primeiro para usar essa opção.", "warn");
+      openAccountsModal();
+      return;
+    }
+    if (mode === "cli_gemini" && !clis.cli_gemini?.authenticated) {
+      showToast("Conecte sua conta Google primeiro para usar essa opção.", "warn");
+      openAccountsModal();
+      return;
+    }
+    if (["gemini", "groq", "openai", "anthropic"].includes(mode) && !apis[mode] && !overrideKey) {
+      showToast("Salve a chave de API dessa IA antes de gerar a Skill.", "warn");
+      openAccountsModal();
+      return;
+    }
+  }
 
   const btn = $("btnGenerate");
   btn.disabled = true;
+  hidePipelineAlert();
 
   const selectedChapters = Array.from(document.querySelectorAll(".chapter-check:checked")).map(
     (el) => Number(el.value)
@@ -541,13 +607,13 @@ async function startGeneration(ev) {
   const payload = {
     source_path: state.selectedBookPath,
     slug: $("slugInput").value.trim(),
-    runner_mode: $("runnerMode").value,
+    runner_mode: mode,
     extraction_mode: $("extractionMode").value,
     language: $("languageInput").value,
     include_page_evidence: $("pageEvidenceCheck").checked,
     selected_chapters: selectedChapters.length ? selectedChapters : null,
     model: $("modelInput").value.trim(),
-    api_key: $("apiKeyInput").value.trim(),
+    api_key: overrideKey,
     ollama_url: $("ollamaUrlInput").value.trim(),
   };
 
@@ -562,7 +628,7 @@ async function startGeneration(ev) {
     switchTab("pipeline");
     connectJobStream(job.id);
   } catch (err) {
-    showToast(`Erro ao iniciar: ${err.message}`);
+    showToast(`Erro ao iniciar: ${err.message}`, "error");
   } finally {
     btn.disabled = !state.selectedBookPath;
   }
@@ -781,6 +847,8 @@ function initEvents() {
 
   $("btnAccounts").addEventListener("click", openAccountsModal);
   $("btnQuickConnect").addEventListener("click", openAccountsModal);
+  $("btnAlertAccounts").addEventListener("click", openAccountsModal);
+  $("btnAlertRetry").addEventListener("click", () => switchTab("create"));
   $("btnCloseAccounts").addEventListener("click", closeAccountsModal);
   $("accountsModal").addEventListener("click", (e) => {
     if (e.target === $("accountsModal")) closeAccountsModal();

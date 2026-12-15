@@ -351,7 +351,16 @@ class JobManager:
 
         code = await proc.wait()
         if code != 0:
-            raise RuntimeError(f"CLI finalizou com código {code}.")
+            joined = "\n".join(job.logs[-15:]).lower()
+            if any(k in joined for k in ("login", "auth", "unauthorized", "not logged in", "credentials")):
+                raise RuntimeError(
+                    f"Sua conta do {cli_cfg['label']} não está autenticada ou expirou. "
+                    "Clique em 'Conectar Conta' no topo para entrar novamente."
+                )
+            raise RuntimeError(
+                f"O {cli_cfg['label']} encontrou um erro ao gerar a skill (código {code}). "
+                "Verifique os detalhes acima ou tente outro provedor em 'Qual IA usar?'."
+            )
 
         job.update_stage("validate", 90)
         skill_md = SKILLS_DIR / job.slug / "SKILL.md"
@@ -581,9 +590,11 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
 
     @staticmethod
     def _raise_api_error(provider: str, resp: Any) -> None:
+        if resp is None:
+            raise RuntimeError(f"Não foi possível obter resposta de {provider}. Verifique sua conexão.")
         if resp.status_code < 400:
             return
-        detail = resp.text[:400]
+        detail = resp.text[:300]
         try:
             payload = resp.json()
             if isinstance(payload, dict):
@@ -594,26 +605,64 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                     detail = str(payload["message"])
         except Exception:
             pass
-        raise RuntimeError(f"{provider} HTTP {resp.status_code}: {detail}")
+
+        if resp.status_code in (401, 403):
+            raise RuntimeError(
+                f"Chave de API inválida ou sem permissão em {provider}. "
+                "Abra 'Conectar Conta' e confira sua chave."
+            )
+        if resp.status_code == 429:
+            raise RuntimeError(
+                f"Limite de uso atingido em {provider}. Aguarde alguns instantes ou escolha outra IA."
+            )
+        if resp.status_code == 404:
+            raise RuntimeError(
+                f"Modelo não encontrado em {provider}. Deixe o campo 'Modelo específico' vazio para usar o padrão. ({detail})"
+            )
+        if resp.status_code >= 500:
+            raise RuntimeError(
+                f"O serviço de {provider} está temporariamente indisponível ({resp.status_code}). Tente novamente em instantes."
+            )
+        raise RuntimeError(f"Erro em {provider}: {detail}")
 
     async def _call_llm(self, req: JobRequest, prompt: str) -> str:
         import httpx
 
         mode = req.runner_mode
-        async with httpx.AsyncClient(timeout=180.0) as client:
-            if mode == "groq":
-                api_key = self._clean_api_key(req.api_key, "groq", "Groq")
-                preferred = req.model.strip() or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-                candidates = [preferred]
-                if not req.model.strip():
-                    for fallback in ("llama-3.1-8b-instant", "openai/gpt-oss-20b"):
-                        if fallback not in candidates:
-                            candidates.append(fallback)
+        try:
+            async with httpx.AsyncClient(timeout=180.0) as client:
+                if mode == "groq":
+                    api_key = self._clean_api_key(req.api_key, "groq", "Groq")
+                    preferred = req.model.strip() or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+                    candidates = [preferred]
+                    if not req.model.strip():
+                        for fallback in ("llama-3.1-8b-instant", "openai/gpt-oss-20b"):
+                            if fallback not in candidates:
+                                candidates.append(fallback)
 
-                last_resp = None
-                for model in candidates:
+                    last_resp = None
+                    for model in candidates:
+                        resp = await client.post(
+                            "https://api.groq.com/openai/v1/chat/completions",
+                            headers={"Authorization": f"Bearer {api_key}"},
+                            json={
+                                "model": model,
+                                "temperature": 0.2,
+                                "messages": [{"role": "user", "content": prompt}],
+                            },
+                        )
+                        last_resp = resp
+                        if resp.status_code == 200:
+                            return resp.json()["choices"][0]["message"]["content"]
+                        if resp.status_code != 404:
+                            break
+                    self._raise_api_error("Groq", last_resp)
+
+                if mode == "openai":
+                    api_key = self._clean_api_key(req.api_key, "openai", "OpenAI")
+                    model = req.model.strip() or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
                     resp = await client.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
+                        "https://api.openai.com/v1/chat/completions",
                         headers={"Authorization": f"Bearer {api_key}"},
                         json={
                             "model": model,
@@ -621,92 +670,85 @@ description: Conhecimento estruturado sob demanda extraído de {source_name}.
                             "messages": [{"role": "user", "content": prompt}],
                         },
                     )
-                    last_resp = resp
-                    if resp.status_code == 200:
-                        return resp.json()["choices"][0]["message"]["content"]
-                    if resp.status_code != 404:
-                        break
-                self._raise_api_error("Groq", last_resp)
+                    self._raise_api_error("OpenAI", resp)
+                    return resp.json()["choices"][0]["message"]["content"]
 
-            if mode == "openai":
-                api_key = self._clean_api_key(req.api_key, "openai", "OpenAI")
-                model = req.model.strip() or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-                resp = await client.post(
-                    "https://api.openai.com/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json={
-                        "model": model,
-                        "temperature": 0.2,
-                        "messages": [{"role": "user", "content": prompt}],
-                    },
-                )
-                self._raise_api_error("OpenAI", resp)
-                return resp.json()["choices"][0]["message"]["content"]
-
-            if mode == "anthropic":
-                api_key = self._clean_api_key(req.api_key, "anthropic", "Anthropic")
-                model = req.model.strip() or os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest")
-                resp = await client.post(
-                    "https://api.anthropic.com/v1/messages",
-                    headers={
-                        "x-api-key": api_key,
-                        "anthropic-version": "2023-06-01",
-                    },
-                    json={
-                        "model": model,
-                        "max_tokens": 4096,
-                        "messages": [{"role": "user", "content": prompt}],
-                    },
-                )
-                self._raise_api_error("Anthropic", resp)
-                content = resp.json().get("content", [])
-                return "".join(block.get("text", "") for block in content)
-
-            if mode == "gemini":
-                api_key = self._clean_api_key(req.api_key, "gemini", "Google Gemini")
-                preferred = req.model.strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-                candidates = [preferred]
-                if not req.model.strip():
-                    for fallback in ("gemini-2.0-flash", "gemini-1.5-flash"):
-                        if fallback not in candidates:
-                            candidates.append(fallback)
-
-                last_resp = None
-                for model in candidates:
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                if mode == "anthropic":
+                    api_key = self._clean_api_key(req.api_key, "anthropic", "Anthropic")
+                    model = req.model.strip() or os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest")
                     resp = await client.post(
-                        url,
-                        params={"key": api_key},
+                        "https://api.anthropic.com/v1/messages",
+                        headers={
+                            "x-api-key": api_key,
+                            "anthropic-version": "2023-06-01",
+                        },
                         json={
-                            "contents": [{"parts": [{"text": prompt}]}],
-                            "generationConfig": {"temperature": 0.2},
+                            "model": model,
+                            "max_tokens": 4096,
+                            "messages": [{"role": "user", "content": prompt}],
                         },
                     )
-                    last_resp = resp
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        parts = (
-                            data.get("candidates", [{}])[0]
-                            .get("content", {})
-                            .get("parts", [])
-                        )
-                        return "".join(p.get("text", "") for p in parts)
-                    if resp.status_code != 404:
-                        break
-                self._raise_api_error("Google Gemini", last_resp)
+                    self._raise_api_error("Anthropic", resp)
+                    content = resp.json().get("content", [])
+                    return "".join(block.get("text", "") for block in content)
 
+                if mode == "gemini":
+                    api_key = self._clean_api_key(req.api_key, "gemini", "Google Gemini")
+                    preferred = req.model.strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+                    candidates = [preferred]
+                    if not req.model.strip():
+                        for fallback in ("gemini-2.0-flash", "gemini-1.5-flash"):
+                            if fallback not in candidates:
+                                candidates.append(fallback)
+
+                    last_resp = None
+                    for model in candidates:
+                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                        resp = await client.post(
+                            url,
+                            params={"key": api_key},
+                            json={
+                                "contents": [{"parts": [{"text": prompt}]}],
+                                "generationConfig": {"temperature": 0.2},
+                            },
+                        )
+                        last_resp = resp
+                        if resp.status_code == 200:
+                            data = resp.json()
+                            parts = (
+                                data.get("candidates", [{}])[0]
+                                .get("content", {})
+                                .get("parts", [])
+                            )
+                            return "".join(p.get("text", "") for p in parts)
+                        if resp.status_code != 404:
+                            break
+                    self._raise_api_error("Google Gemini", last_resp)
+
+                if mode == "ollama":
+                    base_url = (
+                        get_effective_key("ollama_url", req.ollama_url)
+                        or "http://host.docker.internal:11434"
+                    ).rstrip("/")
+                    model = req.model.strip() or os.getenv("OLLAMA_MODEL", "llama3.1")
+                    resp = await client.post(
+                        f"{base_url}/api/generate",
+                        json={"model": model, "prompt": prompt, "stream": False},
+                    )
+                    self._raise_api_error("Ollama", resp)
+                    return resp.json().get("response", "")
+        except httpx.ConnectError as exc:
             if mode == "ollama":
-                base_url = (
-                    get_effective_key("ollama_url", req.ollama_url)
-                    or "http://host.docker.internal:11434"
-                ).rstrip("/")
-                model = req.model.strip() or os.getenv("OLLAMA_MODEL", "llama3.1")
-                resp = await client.post(
-                    f"{base_url}/api/generate",
-                    json={"model": model, "prompt": prompt, "stream": False},
-                )
-                self._raise_api_error("Ollama", resp)
-                return resp.json().get("response", "")
+                raise RuntimeError(
+                    "Não foi possível conectar ao Ollama. Verifique se o Ollama está aberto no seu computador."
+                ) from exc
+            raise RuntimeError(
+                "Sem conexão com o servidor de IA. Verifique sua internet e tente novamente."
+            ) from exc
+        except httpx.TimeoutException as exc:
+            raise RuntimeError(
+                "A IA demorou mais do que o esperado para responder. Tente novamente ou selecione menos capítulos."
+            ) from exc
 
         raise RuntimeError(f"Modo de execução não suportado: {mode}")
 

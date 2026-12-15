@@ -1303,20 +1303,77 @@ button:focus-visible,
   width: 220px;
 }
 
+/* Banner de Alerta Contextual (Progresso / Erros) */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+
+.alert-banner.alert-error {
+  background: var(--danger-soft);
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+.alert-banner.alert-warn {
+  background: var(--accent-soft);
+  border-color: rgba(168, 85, 247, 0.45);
+}
+
+.alert-banner.alert-success {
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.alert-banner-copy strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.alert-banner-copy p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
 /* Toast */
 .toast {
   position: fixed;
   right: 20px;
   bottom: 20px;
+  max-width: 420px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--text);
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-  z-index: 50;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  z-index: 80;
   font-size: 0.88rem;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.toast-success {
+  border-color: rgba(52, 211, 153, 0.6);
+}
+
+.toast.toast-error {
+  border-color: rgba(251, 113, 133, 0.7);
+}
+
+.toast.toast-warn {
+  border-color: rgba(168, 85, 247, 0.7);
 }
 
 .hidden {
