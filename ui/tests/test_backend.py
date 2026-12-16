@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -43,6 +44,37 @@ class BookToSkillBackendTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
+
+    def test_save_provider_key_writes_private_file(self) -> None:
+        import backend.auth as auth
+
+        key_file = self.cfg.SKILLS_DIR / ".provider_keys.json"
+        with patch.object(auth, "KEYS_FILE", key_file):
+            saved = auth.save_provider_key("groq", "new-secret")
+            self.assertEqual(saved, {"groq": "new-secret"})
+            self.assertEqual(auth.load_saved_keys(), saved)
+
+        if os.name == "posix":
+            self.assertEqual(key_file.stat().st_mode & 0o777, 0o600)
+
+    def test_save_provider_key_fails_closed_when_permissions_cannot_be_set(self) -> None:
+        import backend.auth as auth
+
+        key_file = self.cfg.SKILLS_DIR / ".provider_keys.json"
+        key_file.write_text('{"groq": "existing-secret"}', encoding="utf-8")
+
+        with (
+            patch.object(auth, "KEYS_FILE", key_file),
+            patch.object(auth.os, "chmod", side_effect=PermissionError("permission denied")),
+        ):
+            with self.assertRaises(PermissionError):
+                auth.save_provider_key("groq", "new-secret")
+
+        self.assertEqual(
+            key_file.read_text(encoding="utf-8"),
+            '{"groq": "existing-secret"}',
+        )
+        self.assertEqual(list(key_file.parent.glob(".provider_keys.json.*")), [])
 
     def test_inspect_markdown_chapters(self) -> None:
         book = self.cfg.BOOKS_DIR / "clean-arch.md"

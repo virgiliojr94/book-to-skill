@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,11 +49,22 @@ def save_provider_key(provider: str, value: str, ui_language: str = "pt-BR") -> 
         current[provider] = clean
     else:
         current.pop(provider, None)
-    KEYS_FILE.write_text(json.dumps(current, indent=2), encoding="utf-8")
+
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f"{KEYS_FILE.name}.",
+        dir=KEYS_FILE.parent,
+    )
     try:
-        os.chmod(KEYS_FILE, 0o600)
-    except Exception:
-        pass
+        os.chmod(temp_name, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as key_file:
+            fd = -1
+            key_file.write(json.dumps(current, indent=2))
+        os.replace(temp_name, KEYS_FILE)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        Path(temp_name).unlink(missing_ok=True)
+
     return current
 
 
