@@ -124,6 +124,7 @@ def run_extraction(sources: list[Path], mode: str, workdir: Path) -> ExtractionR
     env = os.environ.copy()
     env["BOOK_SKILL_WORKDIR"] = str(workdir)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["BOOK_TO_SKILL_STUDIO"] = "1"  # no "try the Studio" tip inside the Studio
     try:
         proc = subprocess.run(
             cmd,

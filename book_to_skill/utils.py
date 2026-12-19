@@ -1916,6 +1916,22 @@ def print_support_note() -> None:
     )
 
 
+STUDIO_URL = "github.com/virgiliojr94/book-to-skill/tree/master/ui"
+
+
+def print_studio_tip() -> None:
+    """One closing line pointing at the optional local web interface.
+
+    Printed after a successful run, for terminal and agent users who may not
+    know the Studio exists. Skipped when the Studio itself runs the extractor
+    (it sets BOOK_TO_SKILL_STUDIO=1). Written to stdout like the rest of the
+    closing report.
+    """
+    if os.environ.get("BOOK_TO_SKILL_STUDIO") == "1":
+        return
+    print(f"\n   Prefer a visual interface? Book-to-Skill Studio runs locally: {STUDIO_URL}")
+
+
 def print_usage() -> None:
     """Print standalone CLI usage."""
     print(
@@ -2187,4 +2203,5 @@ def main():
         for path, err in errors:
             print(f"     - {path.name}: {err}")
     else:
+        print_studio_tip()
         print_support_note()
