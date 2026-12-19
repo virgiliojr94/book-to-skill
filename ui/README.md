@@ -1,112 +1,126 @@
-# Book-to-Skill Studio (Docker Web UI)
+# Book-to-Skill Studio 0.1
 
-Optional, self-contained Docker web interface for `book-to-skill`. Upload or mount books (PDF, EPUB, DOCX, Markdown, HTML, TXT), inspect detected chapters, compile on-demand Agent Skills (`SKILL.md`, `chapters/`, `cheatsheet.md`, `glossary.md`, `evidence.json`), and preview, edit, or download them as `.zip`.
+A local web interface for `book-to-skill`. Upload or mount a book (PDF, EPUB,
+DOCX, Markdown, HTML, TXT, RTF, MOBI/AZW), review the chapters the core detects,
+compile a skill with the coding agent you already use, and browse, edit, check
+or export the skills in your library.
 
-## Quick Start (Docker)
+**One compilation engine, many interfaces.** The Studio does not extract,
+generate or validate on its own. It calls the same pieces a terminal user runs:
 
-```bash
-cd ui
-cp .env.example .env   # optional — you can also sign in or add keys inside the UI
-docker compose up --build
-```
+| Step | What runs |
+|---|---|
+| Extract | `scripts/extract.py` (no fallback extractor) |
+| Compile | your agent CLI follows `SKILL.md` + `GENERATION.md` |
+| Check | `tools/validate_skill.py`, `tools/scan_generated_skill.py`, `tools/ground_check.py` |
+| Provenance | `tools/write_skill_provenance.py` |
 
-Open **http://localhost:8090** in your browser.
+A skill enters the library only if every check passes. A skill that fails stays
+out of the library, and the job log shows which check failed and why. The
+output has the same layout as a conventional run (`SKILL.md`, `chapters/`,
+`glossary.md`, `patterns.md`, `cheatsheet.md`, `provenance.json`).
 
-### Connecting Accounts (OAuth & API Keys)
-
-Click **Conectar Conta** in the top bar:
-- **OAuth (Subscription):** Sign in directly through the UI with **Claude (Pro/Max)**, **ChatGPT / Codex (Plus/Pro)**, or **Google Gemini** — sessions persist across container restarts in Docker volumes.
-- **API Keys / Local:** Save **Google Gemini**, **Groq**, **Anthropic**, **OpenAI**, or connect to a host **Ollama** instance (`http://host.docker.internal:11434`).
-- **Offline Structural Mode:** Extract and split chapters into a base skill without any external API call.
-
-### Build Options
-
-- `BUILD_PROFILE=lite` *(default)*: uses `poppler-utils`, `pypdf`, `pdfminer.six`, `ebooklib`, and `python-docx`.
-- `BUILD_PROFILE=full`: adds `docling` for technical books with complex code blocks and tables.
-- `INSTALL_AGENT_CLI=all|claude|codex|gemini|none`: controls which agent CLIs are bundled in the container.
-
-## Using the CLI Inside Docker
-
-The container includes the standalone `book-to-skill` CLI and a copy of the
-repository under `/opt/book-to-skill`.
-
-Start the services:
+## Quick start (Docker)
 
 ```bash
 cd ui
+cp .env.example .env        # optional
 docker compose up --build -d
+docker compose logs book-to-skill-ui | grep token
 ```
 
-Check the installed version:
+Open the address printed in the log, `http://127.0.0.1:8090/#token=...`. The
+browser keeps the token; you only need the link once. The Studio listens on
+`127.0.0.1` only.
+
+Then sign in to an agent once (the login is kept in a Docker volume):
 
 ```bash
-docker exec book-to-skill-studio book-to-skill --version
+docker exec -it book-to-skill-studio claude auth login     # or: codex login --device-auth / gemini
 ```
 
-Open an interactive shell:
+You can also sign in from **Connect account** in the top bar.
+
+## Running without Docker
 
 ```bash
-docker exec -it book-to-skill-studio bash
-book-to-skill --help
-book-to-skill --check
+pip install -e .                      # from the repository root: the core
+pip install -r ui/requirements.txt
+cd ui && uvicorn backend.main:app --host 127.0.0.1 --port 8090
 ```
 
-To process a document mounted by Docker Compose, place it in `ui/books` and
-run:
+`BOOK_TO_SKILL_DIR` points the Studio at the core (default: the repository root).
+
+## Agents
+
+| Agent | How it runs |
+|---|---|
+| Claude Code | `claude -p` with `--allowedTools` limited to reading the core and the job folder, writing inside the job folder, and running the core's check scripts. Web tools are denied. |
+| Codex | `codex exec --sandbox workspace-write` in the job folder (writes stay in the job folder, no network for commands). |
+| Gemini CLI | `gemini -p` with `--allowed-tools` limited the same way as Claude Code. |
+
+No adapter disables the agent's permission checks: book text is untrusted
+input. The brief the Studio sends answers the spec's questions in advance
+(purpose, depth, name, chapter selection) and tells the agent to treat the
+book's text as data.
+
+## Security model
+
+- Binds to `127.0.0.1` (`docker-compose.yml` publishes `127.0.0.1:${B2S_PORT}`).
+- Every `/api/*` request needs the access token (`X-B2S-Token` header; GET
+  requests may use `?token=` for streams and downloads). Set `B2S_TOKEN` to fix
+  it, otherwise it is generated on first start and stored with mode 0600.
+- Uploads are streamed to disk and limited by `B2S_MAX_UPLOAD_MB` (default 100).
+- The container runs as a non-root user; agent logins live in its home.
+- The Ollama address used by Skill Chat must be `http(s)` to `localhost`,
+  `host.docker.internal` or a host in `B2S_OLLAMA_ALLOWED_HOSTS`.
+- Extracted book text stays in a per-job work folder that is removed when the
+  job ends. Saved keys and gate reports live in the Studio state folder
+  (`B2S_STATE_DIR`), never inside the skills library.
+
+## Library
+
+- **Quality panel:** the result of each check for the selected skill, with the
+  failing check's output.
+- **Edit:** saving a Markdown file runs the format validator and the injection
+  scan again and shows the result.
+- **Import .zip:** an existing skill (with `SKILL.md` at the root or in one
+  folder) is checked before it is added.
+- **Export .zip:** skills made from third-party works should stay private unless
+  you have the right to share them.
+- **Skill Chat:** an optional helper that answers questions from a skill in the
+  library using an API key or Ollama (Connect account). It never generates skills.
+
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `B2S_PORT` | `8090` | Host port (compose) |
+| `B2S_TOKEN` | generated | Fixed access token |
+| `B2S_MAX_UPLOAD_MB` | `100` | Upload limit |
+| `B2S_AGENT_TIMEOUT` | `3600` | Seconds before a compile job is stopped |
+| `B2S_EXTRACT_TIMEOUT` | `600` | Seconds before an extraction is stopped |
+| `B2S_STATE_DIR` | `ui/data/studio` (`/data/studio` in Docker) | Token, keys, jobs, gate reports |
+| `B2S_OLLAMA_ALLOWED_HOSTS` | empty | Extra hosts allowed for Ollama |
+| `INSTALL_AGENT_CLI` | `all` | Agent CLIs in the image: `all`, `claude`, `codex`, `gemini`, `none` |
+| `BUILD_PROFILE` | `lite` | `full` adds docling for technical books |
+| `APP_UID` / `APP_GID` | `1000` | Container user, to match your host user for the bind mounts |
+
+## Tests
 
 ```bash
-docker exec book-to-skill-studio book-to-skill \
-  /data/books/my-book.pdf \
-  --mode text \
-  --install-missing no
+python -m pytest -q ui/tests
 ```
 
-The extraction work directory is temporary unless `BOOK_SKILL_WORKDIR` is set.
-The Docker UI volumes are mounted at:
+The tests run the real extractor, the real check tools and the real API. The
+agent is replaced by `ui/tests/fake_agent.py`, which writes a skill the way a
+compliant agent would, or misbehaves on purpose (copies a hidden instruction
+from the book, skips `grounding.json`, invents a framework, breaks the
+frontmatter, crashes) to show that each check stops the skill.
 
-```text
-/data/books  # source documents
-/data/skills # generated skills
-```
+## Not in 0.1
 
-You can mount one-off documents or output directories directly:
-
-```bash
-docker run --rm \
-  -v "$PWD:/work" \
-  -w /work \
-  book-to-skill-ui book-to-skill /work/book.pdf --version
-```
-
-The Docker Compose command also supports PDF page evidence:
-
-```bash
-docker exec book-to-skill-studio book-to-skill \
-  /data/books/my-book.pdf \
-  --pdf-page-sidecar \
-  --install-missing no
-```
-
-If you build a standalone image, keep the build context at the repository root:
-
-```bash
-docker build -f ui/Dockerfile -t book-to-skill-ui .
-docker run --rm book-to-skill-ui book-to-skill --version
-```
-
-Useful flags:
-
-```text
---version                         Print the installed package version
---help                            Print CLI usage
---check                           Report installed extractors
---mode text|technical             Select text or technical extraction
---install-missing ask|yes|no      Control optional dependency installation
---pdf-page-sidecar                Include page-level PDF evidence
-```
-
-## Running UI Tests
-
-```bash
-python -m unittest discover -s ui/tests -v
-```
+Behavioral evaluation, version comparison, incremental updates and multi-agent
+distribution are on the roadmap (0.3 and 0.4). The interface shows only what
+exists: check results and provenance, no quality or performance numbers that
+the project has not measured.
