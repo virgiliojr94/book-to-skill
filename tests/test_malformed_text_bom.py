@@ -30,9 +30,3 @@ def test_malformed_bom_is_rejected_by_text_extractor(tmp_path: Path) -> None:
     path.write_bytes(b"\xff\xfeA")
     with pytest.raises(ExtractionError, match="Could not read text document"):
         utils.extract_single_file(path, "text", "no")
-
-
-def test_text_reader_normalizes_crlf_and_cr(tmp_path: Path) -> None:
-    path = tmp_path / "book.txt"
-    path.write_bytes(b"Line 1\r\nLine 2\rLine 3\n")
-    assert read_text_file(str(path)) == "Line 1\nLine 2\nLine 3\n"

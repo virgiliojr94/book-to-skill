@@ -133,34 +133,6 @@ text-extraction engine as a CLI, for scripting or to grab the optional extractor
 it does **not** register the `/book-to-skill` agent skill (use the `git clone` above
 for that).
 
-#### Install from a local clone
-
-After cloning the repository, run the installer for your shell. It creates a
-`.venv` in the repository and installs the CLI in editable mode without changing
-the system Python:
-
-**Windows PowerShell:**
-
-```powershell
-.\scripts\install.ps1
-.\.venv\Scripts\Activate.ps1
-book-to-skill --help
-```
-
-**macOS / Linux:**
-
-```bash
-bash scripts/install.sh
-source .venv/bin/activate
-book-to-skill --help
-```
-
-To run the command without activating the environment, use
-`.venv\Scripts\book-to-skill.exe` on Windows or `.venv/bin/book-to-skill` on
-macOS/Linux. Optional format extractors can be installed afterward with
-`python -m pip install -e ".[pdf,epub,docx]"` while the virtual environment is
-active.
-
 `book-to-skill` is not on PyPI yet, so `pip` takes the package straight from the
 repository:
 

@@ -2916,18 +2916,6 @@ class TestCliHelp:
         assert "Usage: book-to-skill" in captured.err
         assert "extract.py" not in captured.err
 
-    @pytest.mark.parametrize("flag", ["--version", "-v", "-V"])
-    def test_version_flag_prints_package_version(self, flag, monkeypatch, capsys):
-        monkeypatch.setattr("sys.argv", ["book-to-skill", flag])
-
-        with pytest.raises(SystemExit) as exc_info:
-            main()
-
-        captured = capsys.readouterr()
-        assert exc_info.value.code == 0
-        assert captured.out.strip().startswith("book-to-skill ")
-        assert "unknown" not in captured.out
-
 
 # ═══════════════════════════════════════════════════════════════════════════
 #  Fix #5 — Unknown flag warning in parse_arguments

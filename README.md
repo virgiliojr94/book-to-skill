@@ -171,8 +171,6 @@ git clone https://github.com/virgiliojr94/book-to-skill.git ~/.claude/skills/boo
 
 📥 **All hosts, optional extractors, and the standalone CLI → [docs/install.md](docs/install.md)**
 
-🐳 **Using the standalone CLI inside Docker → [docs/docker-cli.md](docs/docker-cli.md)**
-
 ---
 
 ## ❓ FAQ

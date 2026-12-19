@@ -25,8 +25,7 @@ def read_text_file(path: str) -> str | None:
     for bom, encoding in _BOMS:
         if data.startswith(bom):
             try:
-                text = data.decode(encoding)
-                return text.replace("\r\n", "\n").replace("\r", "\n")
+                return data.decode(encoding)
             except (UnicodeDecodeError, LookupError):
                 # The BOM is an explicit encoding declaration. Trying cp1252 or
                 # latin-1 here would silently accept damaged data as mojibake.
@@ -36,8 +35,7 @@ def read_text_file(path: str) -> str | None:
     # No BOM: fall back to the prior chain for BOM-less files.
     for encoding in ("utf-8", "cp1252", "latin-1"):
         try:
-            text = data.decode(encoding)
-            return text.replace("\r\n", "\n").replace("\r", "\n")
+            return data.decode(encoding)
         except UnicodeDecodeError:
             continue
     return None
