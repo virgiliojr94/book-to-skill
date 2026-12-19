@@ -132,3 +132,14 @@ def test_validate_skill_passes_all_six_lenses(lens):
     """SKILL.md must pass validate_skill.py on all 6 supported host lenses."""
     errors, _warns = validate_skill.audit(str(SKILL_MD), lens=lens)
     assert errors == [], f"validate_skill failed for lens {lens}: {errors}"
+
+
+def test_step_references_use_mode_names_consistently():
+    """Steps 2.5 and 4 must not confuse Search & Read with Analyze Only."""
+    text = _skill_text()
+
+    assert 'If they say "analyze only", switch to the Analyze Only mode.' in text
+    assert "## Step 4 — Ask purpose (skipped in Mode 4)" in text
+    assert "(In Mode 4, where Step 4 is skipped, default `DEPTH=study`.)" in text
+    assert 'If they say "analyze only", switch to Mode 2.' not in text
+    assert "(In Modes 2/3, where Step 4 is skipped" not in text

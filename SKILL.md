@@ -304,7 +304,7 @@ Read this run's `metadata.json` (the `Meta ->` path from the extraction output) 
   - Per-chapter budget midpoint by `BOOK_TYPE` (DEPTH is decided later in Step 4 and can raise it): `text` ≈ 1,000, `technical` ≈ 1,800. If the user has already indicated reference-only vs deep study, use the matching row of the Step 7 matrix.
 - Cost: report the token counts and multiply by the user's current per-1M-token input/output rates. Do NOT hardcode dollar figures — model names and prices change; if you show one, label it an estimate and date it.
 
-Wait for the user to confirm before proceeding. If they say "analyze only", switch to Mode 2.
+Wait for the user to confirm before proceeding. If they say "analyze only", switch to the Analyze Only mode.
 
 ---
 
@@ -372,7 +372,7 @@ Then read the Table of Contents section if present to map all chapters.
 
 ---
 
-## Step 4 — Ask purpose (Full Conversion only)
+## Step 4 — Ask purpose (skipped in Mode 4)
 
 Before generating, ask the user:
 
@@ -388,7 +388,7 @@ Use the answer to weight what gets highlighted in the SKILL.md Core section.
 - Answer is **only** option 3 (reference) → `DEPTH=reference` — lean, fast-lookup chapters.
 - Answer includes option 1, 2, or 4 → `DEPTH=study` — deeper chapters with more worked detail, examples, and reasoning.
 
-`DEPTH` and `BOOK_TYPE` together set the per-chapter token budget in Step 7. Do **not** ask a separate "study vs reference" question — it is inferred here. (In Modes 2/3, where Step 4 is skipped, default `DEPTH=study`.)
+`DEPTH` and `BOOK_TYPE` together set the per-chapter token budget in Step 7. Do **not** ask a separate "study vs reference" question — it is inferred here. (In Mode 4, where Step 4 is skipped, default `DEPTH=study`.)
 
 ---
 
