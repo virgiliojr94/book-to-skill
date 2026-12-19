@@ -16,7 +16,9 @@ removed when the job ends. A skill that fails a gate stays in the job folder
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
+import re
 import logging
 import os
 import shutil
@@ -198,7 +200,8 @@ class JobManager:
         if not adapter:
             raise ValueError("unsupported_runner")
         req.model = adapter.validate_model(req.model)  # raises ValueError("invalid_model")
-        slug = slugify(req.slug or Path(req.source_path).stem)
+        # Empty name: the agent names the skill from title and author (Step 5).
+        slug = slugify(req.slug) if req.slug.strip() else ""
         job_id = uuid.uuid4().hex[:12]
         job = JobState(
             id=job_id,
@@ -293,7 +296,7 @@ class JobManager:
             ctx = CompileContext(
                 job_dir=job_dir,
                 skills_home=job_dir / "out",
-                skill_dir=job_dir / "out" / job.slug,
+                skill_dir=(job_dir / "out" / job.slug) if job.slug else (job_dir / "out"),
                 workdir=extraction.workdir,
                 slug=job.slug,
                 sources=[str(source)],
@@ -310,6 +313,8 @@ class JobManager:
             await self._run_agent(job, req, ctx)
 
             job.update_stage("validate", 85)
+            if not job.slug:
+                ctx = self._adopt_agent_name(job, ctx)
             if not (ctx.skill_dir / "SKILL.md").is_file():
                 raise JobFailed(t(lang, "skill_md_missing"))
             report = await self._validate(job, ctx, extraction)
@@ -443,10 +448,25 @@ class JobManager:
                 raise JobFailed(t(lang, "cli_auth_expired", label=adapter.label))
             raise JobFailed(t(lang, "cli_failed", label=adapter.label, code=code))
 
+    @staticmethod
+    def _adopt_agent_name(job: JobState, ctx: CompileContext) -> CompileContext:
+        """The agent chose the name: take the one folder it created with a SKILL.md."""
+        folders = [d for d in ctx.skills_home.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()]
+        if len(folders) != 1:
+            raise JobFailed(t(job.ui_language, "skill_md_missing"))
+        name = folders[0].name
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", name):
+            raise JobFailed(t(job.ui_language, "agent_bad_name", name=name[:80]))
+        job.slug = name
+        job.log(t(job.ui_language, "agent_named_skill", slug=name))
+        job.update_stage(job.stage, job.progress)
+        return dataclasses.replace(ctx, slug=name, skill_dir=folders[0])
+
     async def _validate(self, job: JobState, ctx: CompileContext, extraction) -> QualityReport:
         lang = job.ui_language
         job.log(t(lang, "gates_running"))
-        gates = await asyncio.to_thread(run_compile_gates, ctx.skill_dir, extraction)
+        forbidden = [str(ctx.job_dir), str(ctx.job_dir.resolve()), str(JOBS_DIR.resolve())]
+        gates = await asyncio.to_thread(run_compile_gates, ctx.skill_dir, extraction, forbidden)
         report = QualityReport(slug=job.slug, kind="compile", gates=gates)
         for gate in gates:
             if gate.skipped:

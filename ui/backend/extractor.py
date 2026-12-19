@@ -53,6 +53,23 @@ def slugify(value: str) -> str:
     return value[:64] or "book-skill"
 
 
+# Download-site and format tags that end up in book file names but are not part
+# of the book's name.
+_FILENAME_NOISE = re.compile(
+    r"\b(z-?lib(?:rary)?(?:\.org)?|libgen(?:\.\w+)?|lib-?gen|annas?-?archive|pdfdrive|ebook-?hunter|"
+    r"it-?ebooks|oceanofpdf|epub|pdf|mobi|azw3?|ebook|retail|true-?pdf)\b",
+    re.IGNORECASE,
+)
+
+
+def suggest_slug(file_stem: str) -> str:
+    """A suggestion from the file name without site tags. The Studio prefers to
+    leave the name empty so the agent names the skill from title and author."""
+    cleaned = _FILENAME_NOISE.sub(" ", file_stem.replace("_", " "))
+    cleaned = re.sub(r"[\(\[\{][^\)\]\}]*[\)\]\}]", " ", cleaned)  # "(z-lib.org)", "[2020]"
+    return slugify(cleaned)
+
+
 def inspect_source(source: Path, mode: str = "auto") -> InspectionResult:
     """Run the official extractor in a scratch folder and report its chapters.
 
@@ -73,7 +90,7 @@ def inspect_source(source: Path, mode: str = "auto") -> InspectionResult:
         return InspectionResult(
             source_path=str(source),
             source_name=source.name,
-            suggested_slug=slugify(source.stem if source.is_file() else source.name),
+            suggested_slug=suggest_slug(source.stem if source.is_file() else source.name),
             file_count=int(meta.get("total_sources") or 1),
             extractor_used=extractor_used,
             total_chars=int(meta.get("chars") or 0),

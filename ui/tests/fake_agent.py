@@ -14,6 +14,8 @@ they should:
   ungrounded      claims (in chapter 1) a framework the book never mentions
   broken_format   writes SKILL.md without frontmatter
   crash           exits with status 3
+  full_text_line  keeps the template's "Full text:" line with this machine's work path
+  bad_name        (no name given) names the folder with characters Step 5 does not allow
 
 FAKE_AGENT_ARGV / FAKE_AGENT_ENV, when set, are files where the received argv and a few
 environment variables are written as JSON.
@@ -72,9 +74,16 @@ def main() -> int:
         return 3
 
     brief = _instruction()
-    skill_dir = Path(_find(r"Write the skill only to (.+?)\.\n", brief))
     workdir = Path(_find(r"Workdir -> (.+)", brief))
-    slug = _find(r"Skill name \(Step 5\): ([a-z0-9._-]+)\.", brief)
+    named = re.search(r"Write the skill only to (.+?)\.\n", brief)
+    if named:
+        skill_dir = Path(named.group(1).strip())
+        slug = _find(r"Skill name \(Step 5\): ([a-z0-9._-]+)\.", brief)
+    else:
+        # No name given: pick one, as Step 5 asks (the tests choose it).
+        home = Path(_find(r"Write the skill only inside (.+?), in one folder", brief.replace("\n", " ")))
+        slug = "Bad Name!" if mode == "bad_name" else os.environ.get("FAKE_AGENT_NAME", "hurbans-test-book")
+        skill_dir = home / slug
 
     meta = json.loads((workdir / "metadata.json").read_text(encoding="utf-8"))
     lines = (workdir / "full_text.txt").read_text(encoding="utf-8").splitlines()
@@ -145,6 +154,7 @@ def main() -> int:
             *index_rows,
             "",
             "## Supporting Files",
+            *([f"- Full text: `{workdir}/full_text.txt`"] if mode == "full_text_line" else []),
             "- [glossary.md](glossary.md)",
             "- [patterns.md](patterns.md)",
             "- [cheatsheet.md](cheatsheet.md)",

@@ -28,9 +28,9 @@ from .config import BOOK_TO_SKILL_REPO_DIR
 class CompileContext:
     job_dir: Path        # agent working directory; every write stays inside it
     skills_home: Path    # job_dir/out  (SKILLS_HOME for the converter)
-    skill_dir: Path      # job_dir/out/<slug>
+    skill_dir: Path      # job_dir/out/<slug>; job_dir/out when the agent names the skill
     workdir: Path        # job_dir/work (extraction outputs, grounding.json)
-    slug: str
+    slug: str            # "" = the agent chooses the name (SKILL.md Step 5)
     sources: list[str]
     book_type: str       # text | technical
     language: str
@@ -68,6 +68,19 @@ def build_instruction(ctx: CompileContext) -> str:
             "the table of contents and repeated page headers."
         )
     purpose = ctx.purpose.strip() or "general reference: apply the author's frameworks"
+    if ctx.slug:
+        name_rule = (
+            f"Skill name (Step 5): {ctx.slug}. SKILLS_HOME={ctx.skills_home}. "
+            f"Write the skill only to {ctx.skill_dir}."
+        )
+    else:
+        name_rule = (
+            "Skill name (Step 5): none was given. Pick the default of Step 5 yourself, without asking: "
+            "build it from the book's title and author as they appear in the text, never from the file "
+            "name, using only lowercase letters, digits and hyphens. "
+            f"SKILLS_HOME={ctx.skills_home}. Write the skill only inside {ctx.skills_home}, in one folder "
+            "with that name."
+        )
     return f"""You are running the book-to-skill converter non-interactively for Book-to-Skill Studio.
 
 Read {core}/SKILL.md now and follow it exactly. Load {core}/GENERATION.md when SKILL.md tells you to.
@@ -75,8 +88,11 @@ There is no user to answer questions in this run, so the Studio answers them in 
 
 - Mode: Full Conversion. BOOK_TYPE={ctx.book_type}. DEPTH={ctx.depth}.
 - Purpose (Step 4): {purpose}
-- Skill name (Step 5): {ctx.slug}. SKILLS_HOME={ctx.skills_home}. Write the skill only to {ctx.skill_dir}.
-- Output language for the generated files: {ctx.language}.
+- {name_rule}
+- Language: write every generated file in {ctx.language}, including the frontmatter description,
+  headings, tables, index entries and the glossary definitions. Keep the book's own chapter titles,
+  framework names, terms and code exactly as the book writes them; add a translation in parentheses
+  when it helps a reader of {ctx.language}.
 - Step 2 is already done. The Studio ran {core}/scripts/extract.py with BOOK_SKILL_WORKDIR={ctx.workdir}.
   Workdir -> {ctx.workdir}
   Text    -> {ctx.workdir}/full_text.txt
@@ -85,6 +101,9 @@ There is no user to answer questions in this run, so the Studio answers them in 
 - Step 2.5 cost estimate: proceed.
 - Chapters: {chapter_rule}
 - Use {ctx.python} as PYTHON_BIN and {core} as SKILL_CONVERTER_ROOT for the scan, grounding and provenance commands.
+- Step 9: leave the `Full text:` line out of Supporting Files, as Mode 2 does. The Studio removes the
+  work directory, so that path would not exist for anyone using the skill. Do not mention local paths
+  of this machine anywhere in the skill.
 - Step 10: do not remove the work directory and do not create symlinks. The Studio created that
   directory; it runs the same checks again and removes it afterwards.
 - Step 11: skip publishing. Do not push, upload or send anything anywhere.
@@ -109,7 +128,7 @@ def _claude_command(ctx: CompileContext, instruction: str) -> list[str]:
         f"Bash({py} {core}/tools/ground_check.py:*)",
         f"Bash({py} {core}/tools/write_skill_provenance.py:*)",
         f"Bash({py} {core}/tools/validate_skill.py:*)",
-        f"Bash(mkdir -p {ctx.skill_dir}:*)",
+        f"Bash(mkdir -p {ctx.skills_home}/:*)",
     ]
     denied = ["WebFetch", "WebSearch", "Read(~/.claude/**)", "Read(~/.codex/**)", "Read(~/.gemini/**)"]
     cmd = ["claude", "-p", instruction, "--permission-mode", "default", "--add-dir", core]

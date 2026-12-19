@@ -540,16 +540,8 @@ function onBookSelected(path) {
   $("btnInspect").disabled = !hasBook;
   $("btnGenerate").disabled = !hasBook;
 
-  if (hasBook) {
-    const item = state.books.find((b) => b.path === path);
-    if (item && !$("slugInput").value) {
-      $("slugInput").value = item.name
-        .replace(/\.[^.]+$/, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-    }
-  }
+  // The name stays empty by default: the agent names the skill from the
+  // book's title and author (SKILL.md Step 5). Typing a name overrides it.
 }
 
 async function uploadFile(file) {
@@ -562,10 +554,6 @@ async function uploadFile(file) {
       body: formData,
     });
     await loadBooks(uploaded.path);
-    $("slugInput").value = uploaded.name
-      .replace(/\.[^.]+$/, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-");
     showToast(t("toastUploaded", { name: uploaded.name }), "success");
     await inspectSelectedBook();
   } catch (err) {
@@ -591,7 +579,7 @@ async function inspectSelectedBook() {
     });
 
     state.inspection = data;
-    $("slugInput").value = data.suggested_slug;
+    $("slugInput").placeholder = t("placeholderSkillNameAgent", { suggestion: data.suggested_slug });
     $("inspectTitle").textContent = data.source_name;
     $("inspectMeta").textContent = data.chapters.length
       ? t("chaptersFound", { count: data.chapters.length })
@@ -746,7 +734,7 @@ function connectJobStream(jobId) {
     const msg = JSON.parse(ev.data);
     if (msg.type === "snapshot") {
       const job = msg.data;
-      $("pipelineTitle").textContent = t("generatingTitle", { slug: job.slug });
+      $("pipelineTitle").textContent = t("generatingTitle", { slug: job.slug || t("slugPending") });
       $("pipelineSubtitle").textContent = job.status === "running" ? t("processingBook") : job.status;
       setProgress(job.progress);
       $("logOutput").textContent = (job.logs || []).join("\n") || t("terminalWaiting");
@@ -1075,6 +1063,7 @@ async function selectSkill(slug) {
 const GATE_LABELS = {
   validate_skill: "gateValidate",
   scan_generated_skill: "gateScan",
+  studio_local_paths: "gateLocalPaths",
   ground_check: "gateGround",
   write_skill_provenance: "gateProvenance",
 };

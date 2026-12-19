@@ -252,10 +252,33 @@ def run_format_and_scan(skill_dir: Path) -> list[GateResult]:
     ]
 
 
-def run_compile_gates(skill_dir: Path, extraction: ExtractionResult) -> list[GateResult]:
-    """All gates of the official flow, in order. Provenance is written only
-    when every check before it passed."""
+def check_no_local_paths(skill_dir: Path, forbidden: list[str]) -> GateResult:
+    """Studio check: the skill must not point at this machine's work folders
+    (e.g. the extraction work directory, which the Studio deletes)."""
+    hits = []
+    for path in sorted(skill_dir.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in {".md", ".json", ".txt"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            if any(f and f in line for f in forbidden):
+                hits.append(f"{path.relative_to(skill_dir)}:{lineno}: {line.strip()[:160]}")
+    if hits:
+        return GateResult(
+            name="studio_local_paths", passed=False, exit_code=1,
+            output="\n".join(hits[:20]), reason="local_path_in_skill",
+        )
+    return GateResult(name="studio_local_paths", passed=True, exit_code=0)
+
+
+def run_compile_gates(
+    skill_dir: Path, extraction: ExtractionResult, forbidden_paths: list[str] | None = None
+) -> list[GateResult]:
+    """All gates of the official flow, in order, plus the Studio's own path
+    check. Provenance is written only when every check before it passed."""
     results = run_format_and_scan(skill_dir)
+    if forbidden_paths:
+        results.append(check_no_local_paths(skill_dir, forbidden_paths))
 
     grounding = extraction.workdir / "grounding.json"
     if grounding.is_file():

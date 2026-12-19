@@ -15,6 +15,14 @@ generate or validate on its own. It calls the same pieces a terminal user runs:
 | Check | `tools/validate_skill.py`, `tools/scan_generated_skill.py`, `tools/ground_check.py` |
 | Provenance | `tools/write_skill_provenance.py` |
 
+The Studio adds one check of its own: the skill must not mention paths of
+this machine (such as the extraction work folder, which is deleted after the job).
+
+Leave **Skill name** empty and the agent names the skill from the book's title
+and author, as Step 5 of `SKILL.md` describes. The generated text follows the
+language picked in **Create skill**; chapter titles, framework names and code
+stay as the author wrote them.
+
 A skill enters the library only if every check passes. A skill that fails stays
 out of the library, and the job log shows which check failed and why. The
 output has the same layout as a conventional run (`SKILL.md`, `chapters/`,

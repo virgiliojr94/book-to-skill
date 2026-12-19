@@ -289,7 +289,7 @@ class PipelineTests(StudioTestCase):
         self.assertTrue(job["quality"]["passed"])
         self.assertEqual(
             [g["name"] for g in job["quality"]["gates"]],
-            ["validate_skill", "scan_generated_skill", "ground_check", "write_skill_provenance"],
+            ["validate_skill", "scan_generated_skill", "studio_local_paths", "ground_check", "write_skill_provenance"],
         )
         skill = self.cfg.SKILLS_DIR / "field-guide"
         provenance = json.loads((skill / "provenance.json").read_text(encoding="utf-8"))
@@ -606,6 +606,62 @@ class ModelsDevTests(StudioTestCase):
         with patch.object(self.catalog, "_get_json") as get:
             self.client.get("/api/models?agent=cli_gemini", headers=self.headers)
         get.assert_not_called()
+
+
+class NamingAndLanguageTests(StudioTestCase):
+    """Second real run (2026-12-19): file-name slug, local path in SKILL.md, mixed language."""
+
+    def test_empty_name_lets_the_agent_name_the_skill(self) -> None:
+        job = self.run_job(self.write_book("grokking-ai-z-lib.md"), "")
+        self.assertEqual(job["status"], "completed", job["logs"])
+        self.assertEqual(job["slug"], "hurbans-test-book")
+        self.assertTrue((self.cfg.SKILLS_DIR / "hurbans-test-book" / "SKILL.md").is_file())
+        brief = json.loads(self.argv_file.read_text(encoding="utf-8"))
+        brief = brief[brief.index("-p") + 1]
+        self.assertIn("never from the file", brief.replace("\n", " "))
+        self.assertNotIn("z-lib", brief.split("Skill name")[1].split("\n")[0])
+
+    def test_typed_name_still_wins(self) -> None:
+        job = self.run_job(self.write_book(), "my-name")
+        self.assertEqual(job["slug"], "my-name")
+        self.assertTrue((self.cfg.SKILLS_DIR / "my-name").is_dir())
+
+    def test_suggestion_drops_download_site_tags(self) -> None:
+        suggest = self.ext.suggest_slug
+        self.assertEqual(
+            suggest("grokking-artificial-intelligence-algorithms-rishal-hurbans-z-lib"),
+            "grokking-artificial-intelligence-algorithms-rishal-hurbans",
+        )
+        self.assertEqual(suggest("Clean Code (z-lib.org)"), "clean-code")
+        self.assertEqual(suggest("Some_Book_libgen_epub"), "some-book")
+
+    def test_brief_asks_for_one_language_and_no_full_text_line(self) -> None:
+        ctx = AdapterTests._ctx(self, language="pt-BR")
+        brief = self.adapters.build_instruction(ctx).replace("\n", " ")
+        self.assertIn("write every generated file in pt-BR, including the frontmatter description", " ".join(brief.split()))
+        self.assertIn("leave the `Full text:` line out", brief)
+        self.assertIn("Keep the book's own chapter titles", brief)
+
+
+class LocalPathTests(StudioTestCase):
+    agent_mode = "full_text_line"
+
+    def test_work_path_in_the_skill_fails_the_studio_check(self) -> None:
+        job = self.run_job(self.write_book(), "leaky")
+        self.assertEqual(job["status"], "failed", job["logs"])
+        gate = self.gate(job, "studio_local_paths")
+        self.assertFalse(gate["passed"])
+        self.assertIn("SKILL.md", gate["output"])
+        self.assertEqual(list(self.cfg.SKILLS_DIR.iterdir()), [])
+
+
+class BadAgentNameTests(StudioTestCase):
+    agent_mode = "bad_name"
+
+    def test_invalid_agent_name_fails(self) -> None:
+        job = self.run_job(self.write_book(), "")
+        self.assertEqual(job["status"], "failed")
+        self.assertEqual(list(self.cfg.SKILLS_DIR.iterdir()), [])
 
 
 class AgentCrashTests(StudioTestCase):
