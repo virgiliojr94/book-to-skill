@@ -46,9 +46,11 @@ You can also sign in from **Connect account** in the top bar.
 ```bash
 pip install -e .                      # from the repository root: the core
 pip install -r ui/requirements.txt
-cd ui && uvicorn backend.main:app --host 127.0.0.1 --port 8090
+cd ui && B2S_PUBLIC_URL=http://127.0.0.1:8090 uvicorn backend.main:app --host 127.0.0.1 --port 8090
 ```
 
+`B2S_PUBLIC_URL` only sets the address printed with the token. The agent CLI
+(`claude`, `codex` or `gemini`) must be installed and signed in on your machine.
 `BOOK_TO_SKILL_DIR` points the Studio at the core (default: the repository root).
 
 ## Agents
