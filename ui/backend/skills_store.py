@@ -5,12 +5,16 @@ from __future__ import annotations
 import io
 import os
 import re
+import shutil
+import stat
+import uuid
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import SKILLS_DIR
+from .config import JOBS_DIR, SKILLS_DIR
+from .core_bridge import QualityReport, delete_report, load_report, run_format_and_scan, save_report
 
 STOPWORDS = {
     "como", "para", "sobre", "qual", "quais", "esse", "essa", "isso", "este", "esta",
@@ -112,7 +116,8 @@ def list_skills() -> list[dict[str, Any]]:
             if p.is_file()
         ]
         chapters_count = sum(1 for f in files if f.startswith("chapters/"))
-        stat = skill_md.stat()
+        stat_info = skill_md.stat()
+        report = load_report(item.name)
         skills.append(
             {
                 "slug": item.name,
@@ -120,7 +125,10 @@ def list_skills() -> list[dict[str, Any]]:
                 "files": files,
                 "file_count": len(files),
                 "chapters_count": chapters_count,
-                "updated_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+                "updated_at": datetime.fromtimestamp(stat_info.st_mtime, tz=timezone.utc).isoformat(),
+                "has_provenance": (item / "provenance.json").is_file(),
+                # None = never checked by the Studio (e.g. copied in by hand)
+                "gates_passed": report.get("passed") if report else None,
             }
         )
 
@@ -136,20 +144,38 @@ def get_skill_file(slug: str, rel_path: str) -> str:
     return file_path.read_text(encoding="utf-8", errors="replace")
 
 
-def save_skill_file(slug: str, rel_path: str, content: str) -> None:
+def save_skill_file(slug: str, rel_path: str, content: str) -> dict[str, Any]:
+    """Save an edited file, then run the format validator and the injection scan
+    again: a manual edit can break the frontmatter or a check that passed before."""
     skill_dir = _safe_skill_dir(slug)
+    if not (skill_dir / "SKILL.md").is_file():
+        raise FileNotFoundError(slug)
     file_path = _safe_file_path(skill_dir, rel_path)
+    if file_path.suffix.lower() != ".md":
+        raise ValueError("only_markdown")
     file_path.parent.mkdir(parents=True, exist_ok=True)
     file_path.write_text(content, encoding="utf-8")
+    return recheck_skill(slug, kind="edit")
+
+
+def recheck_skill(slug: str, kind: str = "recheck") -> dict[str, Any]:
+    skill_dir = _safe_skill_dir(slug)
+    report = QualityReport(slug=slug, kind=kind, gates=run_format_and_scan(skill_dir))
+    save_report(report)
+    return report.to_dict()
+
+
+def get_quality(slug: str) -> dict[str, Any] | None:
+    _safe_skill_dir(slug)
+    return load_report(slug)
 
 
 def delete_skill(slug: str) -> bool:
-    import shutil
-
     skill_dir = _safe_skill_dir(slug)
     if not skill_dir.exists():
         return False
     shutil.rmtree(skill_dir)
+    delete_report(slug)
     return True
 
 
@@ -166,3 +192,87 @@ def build_skill_zip(slug: str) -> bytes:
                 arcname = f"{slug}/{file_path.relative_to(skill_dir).as_posix()}"
                 zf.write(file_path, arcname=arcname)
     return buffer.getvalue()
+
+
+# --------------------------------------------------------------------------
+# Import of existing skills (Studio 0.1)
+# --------------------------------------------------------------------------
+
+IMPORT_MAX_FILES = 1_000
+IMPORT_MAX_TOTAL_BYTES = 20 * 1024 * 1024  # same ceiling as scan_generated_skill.py
+
+
+class ImportRejected(ValueError):
+    """The archive is not an acceptable skill. ``report`` holds gate results when they ran."""
+
+    def __init__(self, code: str, report: dict[str, Any] | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.report = report
+
+
+def _skill_root_prefix(names: list[str]) -> str:
+    """'' when SKILL.md is at the archive root, 'folder/' when it is one level down."""
+    if "SKILL.md" in names:
+        return ""
+    tops = {n.split("/", 1)[0] for n in names if n}
+    if len(tops) == 1:
+        top = next(iter(tops))
+        if f"{top}/SKILL.md" in names:
+            return f"{top}/"
+    raise ImportRejected("no_skill_md")
+
+
+def import_skill_zip(archive_path: Path, requested_slug: str = "") -> dict[str, Any]:
+    """Unpack a skill ZIP into a staging folder, run the format validator and the
+    injection scan, and move it into the library only if both pass."""
+    try:
+        zf = zipfile.ZipFile(archive_path)
+    except zipfile.BadZipFile as exc:
+        raise ImportRejected("bad_zip") from exc
+    with zf:
+        infos = [i for i in zf.infolist() if not i.is_dir()]
+        if len(infos) > IMPORT_MAX_FILES:
+            raise ImportRejected("too_many_files")
+        if sum(i.file_size for i in infos) > IMPORT_MAX_TOTAL_BYTES:
+            raise ImportRejected("too_large")
+        names = []
+        for info in infos:
+            name = info.filename.replace("\\", "/")
+            parts = name.split("/")
+            if name.startswith("/") or ".." in parts or ":" in parts[0]:
+                raise ImportRejected("unsafe_path")
+            if stat.S_ISLNK(info.external_attr >> 16):
+                raise ImportRejected("unsafe_path")
+            names.append(name)
+        prefix = _skill_root_prefix(names)
+        base_name = prefix.rstrip("/") or archive_path.stem
+        slug = re.sub(r"[^a-z0-9._-]+", "-", (requested_slug or base_name).lower()).strip("-.")[:64]
+        if not slug or not SAFE_SLUG_RE.fullmatch(slug):
+            raise ImportRejected("bad_slug")
+        target = _safe_skill_dir(slug)
+        if target.exists():
+            raise ImportRejected("exists")
+
+        staging = JOBS_DIR / f"import-{uuid.uuid4().hex[:12]}" / slug
+        staging.mkdir(parents=True)
+        try:
+            for info, name in zip(infos, names):
+                if not name.startswith(prefix):
+                    continue
+                rel = name[len(prefix):]
+                if not rel:
+                    continue
+                dest = _safe_file_path(staging, rel)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info) as src, open(dest, "wb") as out:
+                    shutil.copyfileobj(src, out, length=1024 * 1024)
+            report = QualityReport(slug=slug, kind="import", gates=run_format_and_scan(staging))
+            if not report.passed:
+                raise ImportRejected("gates_failed", report.to_dict())
+            SKILLS_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(staging), str(target))
+            save_report(report)
+            return {"slug": slug, "quality": report.to_dict()}
+        finally:
+            shutil.rmtree(staging.parent, ignore_errors=True)

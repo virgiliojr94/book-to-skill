@@ -77,7 +77,7 @@
         <img class="mascot-banner-img" src="/static/assets/mascot.webp" alt="" />
         <div class="mascot-banner-copy">
           <strong data-i18n="bannerTitle">Transforme qualquer livro em uma Skill pronta para usar</strong>
-          <span data-i18n="bannerDesc">Envie seu PDF, EPUB ou Word e deixe a IA organizar capítulos, regras e resumos em segundos.</span>
+          <span data-i18n="bannerDesc">Envie seu PDF, EPUB ou Word. O seu agente de IA compila a skill pelo fluxo oficial do book-to-skill, e ela só entra na biblioteca se passar nas verificações.</span>
         </div>
       </div>
 
@@ -162,17 +162,10 @@
                 <button type="button" id="btnQuickConnect" class="btn-link" data-i18n="btnQuickConnect">Conectar conta →</button>
               </div>
               <select id="runnerMode">
-                <optgroup id="optGroupOauth" label="Minha Conta (Login OAuth)">
+                <optgroup id="optGroupAgents" label="Agente que segue o fluxo oficial">
                   <option value="cli_claude" data-i18n="optClaudeOauth">Claude (Minha Conta Pro / Max)</option>
                   <option value="cli_codex" data-i18n="optCodexOauth">ChatGPT / Codex (Minha Conta Plus / Pro)</option>
-                </optgroup>
-                <optgroup id="optGroupApi" label="Chave de API ou Local">
-                  <option value="gemini" data-i18n="optGeminiApi">Google Gemini (Chave de API)</option>
-                  <option value="groq" data-i18n="optGroqApi">Groq (Ultrarrápido)</option>
-                  <option value="anthropic" data-i18n="optAnthropicApi">Anthropic (Chave de API)</option>
-                  <option value="openai" data-i18n="optOpenaiApi">OpenAI (Chave de API)</option>
-                  <option value="ollama" data-i18n="optOllama">Ollama (Rodando no seu PC)</option>
-                  <option value="local_only" data-i18n="optOffline">Somente separar capítulos (sem IA)</option>
+                  <option value="cli_gemini" data-i18n="optGeminiCli">Gemini CLI</option>
                 </optgroup>
               </select>
               <p id="runnerStatusHint" class="field-hint"></p>
@@ -201,21 +194,16 @@
               <summary data-i18n="advancedOptions">Opções avançadas</summary>
               <div class="advanced-content">
                 <div class="field-group">
-                  <label for="modelInput" data-i18n="labelCustomModel">Modelo específico (opcional)</label>
-                  <input id="modelInput" type="text" data-i18n-placeholder="placeholderCustomModel" placeholder="Deixe vazio para usar o padrão" />
+                  <label for="purposeInput" data-i18n="labelPurpose">Para que você vai usar a skill? (opcional)</label>
+                  <input id="purposeInput" type="text" maxlength="500" data-i18n-placeholder="placeholderPurpose" placeholder="ex: aplicar os frameworks do autor no meu time" />
                 </div>
-                <div class="field-group hidden" id="apiKeyGroup">
-                  <label for="apiKeyInput" data-i18n="labelOneOffKey">Chave de API pontual (opcional se já salva em Contas)</label>
-                  <input id="apiKeyInput" type="password" data-i18n-placeholder="placeholderOneOffKey" placeholder="Cole apenas se quiser sobrescrever" autocomplete="off" />
+                <div class="field-group">
+                  <label for="depthInput" data-i18n="labelDepth">Profundidade</label>
+                  <select id="depthInput">
+                    <option value="reference" data-i18n="optDepthReference">Referência (essencial para decidir)</option>
+                    <option value="study" data-i18n="optDepthStudy">Estudo (com exemplos trabalhados)</option>
+                  </select>
                 </div>
-                <div class="field-group hidden" id="ollamaGroup">
-                  <label for="ollamaUrlInput" data-i18n="labelOllamaUrl">Endereço do Ollama</label>
-                  <input id="ollamaUrlInput" type="text" value="http://host.docker.internal:11434" />
-                </div>
-                <label class="checkbox-inline">
-                  <input type="checkbox" id="pageEvidenceCheck" checked />
-                  <span data-i18n="labelPageEvidence">Guardar número das páginas para referência</span>
-                </label>
               </div>
             </details>
 
@@ -244,10 +232,10 @@
         </div>
 
         <div class="stepper" id="stepper">
-          <div class="step" data-stage="extract"><span class="step-dot">1</span><div><strong data-i18n="stage1Title">Leitura</strong><small data-i18n="stage1Sub">Extraindo livro</small></div></div>
-          <div class="step" data-stage="chapters"><span class="step-dot">2</span><div><strong data-i18n="stage2Title">Capítulos</strong><small data-i18n="stage2Sub">Organizando seções</small></div></div>
-          <div class="step" data-stage="distill"><span class="step-dot">3</span><div><strong data-i18n="stage3Title">Inteligência</strong><small data-i18n="stage3Sub">Criando resumo e regras</small></div></div>
-          <div class="step" data-stage="validate"><span class="step-dot">4</span><div><strong data-i18n="stage4Title">Finalização</strong><small data-i18n="stage4Sub">Salvando arquivos</small></div></div>
+          <div class="step" data-stage="extract"><span class="step-dot">1</span><div><strong data-i18n="stage1Title">Leitura</strong><small data-i18n="stage1Sub">Extrator oficial</small></div></div>
+          <div class="step" data-stage="distill"><span class="step-dot">2</span><div><strong data-i18n="stage2Title">Compilação</strong><small data-i18n="stage2Sub">Agente segue o SKILL.md</small></div></div>
+          <div class="step" data-stage="validate"><span class="step-dot">3</span><div><strong data-i18n="stage3Title">Verificações</strong><small data-i18n="stage3Sub">Formato, segurança, fidelidade</small></div></div>
+          <div class="step" data-stage="library"><span class="step-dot">4</span><div><strong data-i18n="stage4Title">Biblioteca</strong><small data-i18n="stage4Sub">Só entra se passar</small></div></div>
         </div>
 
         <div class="progress-wrapper">
@@ -284,6 +272,8 @@
         <aside class="card skills-sidebar">
           <div class="card-header">
             <h2 data-i18n="skillsHeading">Minhas Skills</h2>
+            <button id="btnImportSkill" class="btn btn-ghost btn-sm" type="button" data-i18n="btnImportSkill">Importar .zip</button>
+            <input id="importSkillInput" type="file" accept=".zip" class="hidden" />
             <button id="btnRefreshSkills" class="btn btn-ghost btn-sm" type="button" aria-label="Atualizar">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             </button>
@@ -326,6 +316,7 @@
             <button id="btnGoCreate" class="btn btn-primary" type="button" data-i18n="btnCreateFirst">Criar minha primeira Skill</button>
           </div>
 
+          <div id="qualityPanel" class="quality-panel hidden" aria-live="polite"></div>
           <article id="markdownPreview" class="markdown-preview hidden"></article>
           <textarea id="fileEditor" class="code-editor hidden" spellcheck="false"></textarea>
         </section>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
 import shutil
@@ -14,10 +15,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .config import SKILLS_DIR
+from .config import STATE_DIR
 from .i18n import normalize_lang, t
 
-KEYS_FILE = SKILLS_DIR / ".provider_keys.json"
+logger = logging.getLogger("book_to_skill_studio.auth")
+
+# Saved keys live in the Studio state folder (0700), never inside the skills
+# library, so they cannot end up in an exported skill.
+KEYS_FILE = STATE_DIR / "provider_keys.json"
 ANSI_RE = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 URL_RE = re.compile(r"https://[^\s\"'<>]+")
 DEVICE_CODE_RE = re.compile(r"\b([A-Z0-9]{4,5}-[A-Z0-9]{4,5})\b")
@@ -30,8 +35,8 @@ def load_saved_keys() -> dict[str, str]:
         data = json.loads(KEYS_FILE.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             return {str(k): str(v) for k, v in data.items() if v}
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        logger.warning("Saved provider keys file is unreadable; ignoring it.")
     return {}
 
 
@@ -42,6 +47,13 @@ def save_provider_key(provider: str, value: str, ui_language: str = "pt-BR") -> 
     clean = value.strip()
     if clean and provider != "ollama_url" and not clean.isascii():
         raise ValueError(t(ui_language, "invalid_key_chars"))
+    if clean and provider == "ollama_url":
+        from .providers import validate_ollama_url
+
+        try:
+            clean = validate_ollama_url(clean)
+        except ValueError as exc:
+            raise ValueError(t(ui_language, "invalid_ollama_url")) from exc
 
     KEYS_FILE.parent.mkdir(parents=True, exist_ok=True)
     current = load_saved_keys()
@@ -103,8 +115,8 @@ def check_cli_auth_status(provider: str) -> bool:
                 out = (proc.stdout + proc.stderr).lower()
                 if '"loggedin": true' in out or "logged in" in out:
                     return True
-            except Exception:
-                pass
+            except (OSError, subprocess.SubprocessError):
+                logger.debug("claude auth status probe failed", exc_info=True)
         return False
 
     if provider == "codex":
@@ -122,8 +134,8 @@ def check_cli_auth_status(provider: str) -> bool:
                 out = (proc.stdout + proc.stderr).lower()
                 if proc.returncode == 0 and "logged in" in out:
                     return True
-            except Exception:
-                pass
+            except (OSError, subprocess.SubprocessError):
+                logger.debug("codex login status probe failed", exc_info=True)
         return False
 
     if provider == "gemini":
@@ -279,8 +291,9 @@ class OAuthManager:
         try:
             winsize = struct.pack("HHHH", 40, 1000, 0, 0)
             fcntl.ioctl(slave_fd, termios.TIOCSWINSZ, winsize)
-        except Exception:
-            pass
+        except OSError:
+            # Cosmetic only: without it long OAuth URLs may wrap, which _parse_output handles.
+            logger.debug("Could not set PTY window size", exc_info=True)
         session._master_fd = master_fd
 
         try:
@@ -293,18 +306,20 @@ class OAuthManager:
                 close_fds=True,
             )
             session._proc = proc
-        except Exception as exc:
+        except OSError:
+            logger.exception("Could not start the %s login process", session.provider)
             os.close(master_fd)
             os.close(slave_fd)
             session._master_fd = None
             session.status = "failed"
-            session.message = f"Não foi possível iniciar o login: {exc}"
+            session.message = t(session.ui_language, "oauth_failed")
             return
         finally:
             try:
                 os.close(slave_fd)
             except OSError:
-                pass
+                # Already closed by the error branch above.
+                logger.debug("slave fd already closed")
 
         def _read_chunk() -> bytes:
             r, _, _ = select.select([master_fd], [], [], 0.25)
@@ -388,13 +403,13 @@ class OAuthManager:
         if session._proc and session._proc.poll() is None:
             try:
                 session._proc.terminate()
-            except Exception:
-                pass
+            except OSError:
+                logger.debug("Login process already gone", exc_info=True)
         if session._master_fd is not None:
             try:
                 os.close(session._master_fd)
             except OSError:
-                pass
+                logger.debug("PTY already closed", exc_info=True)
             session._master_fd = None
 
 

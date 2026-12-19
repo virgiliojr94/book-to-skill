@@ -1694,3 +1694,65 @@ hr {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Quality panel: results of the official gates ─────────────────────────── */
+.quality-panel {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+}
+.quality-panel.failed {
+  background: var(--danger-soft);
+}
+.quality-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.quality-head .btn {
+  margin-left: auto;
+}
+.gate-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.gate-row.ok span:last-of-type { color: var(--success); }
+.gate-row.fail span:last-of-type { color: var(--danger); }
+.gate-row.skip span:last-of-type { color: var(--text-secondary); }
+.gate-output {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--terminal-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+}
+.gate-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+.gate-badge.ok { color: var(--success); border-color: var(--success); }
+.gate-badge.fail { color: var(--danger); border-color: var(--danger); }

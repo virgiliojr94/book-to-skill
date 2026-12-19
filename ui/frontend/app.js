@@ -21,6 +21,38 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+// --- Access token -----------------------------------------------------------
+// The server prints http://127.0.0.1:<port>/#token=... at startup. The fragment
+// is read once, kept in localStorage and removed from the address bar.
+const TOKEN_KEY = "b2s_token";
+
+function bootstrapToken() {
+  const match = window.location.hash.match(/token=([A-Za-z0-9_\-]+)/);
+  if (match) {
+    localStorage.setItem(TOKEN_KEY, match[1]);
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY) || "";
+}
+
+function askForToken() {
+  const value = window.prompt(t("promptToken"));
+  if (value && value.trim()) {
+    localStorage.setItem(TOKEN_KEY, value.trim().replace(/^.*token=/, ""));
+    return true;
+  }
+  return false;
+}
+
+function withToken(url) {
+  // Only for GET requests the browser makes itself (EventSource, downloads).
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}token=${encodeURIComponent(getToken())}`;
+}
+
 function t(key, vars = {}) {
   const dict = (window.UI_TRANSLATIONS && window.UI_TRANSLATIONS[state.lang]) || window.UI_TRANSLATIONS["pt-BR"];
   let text = dict[key] || window.UI_TRANSLATIONS["pt-BR"][key] || key;
@@ -55,8 +87,7 @@ function applyLanguage(lang) {
     if (key) el.placeholder = t(key);
   });
 
-  if ($("optGroupOauth")) $("optGroupOauth").label = t("optGroupOauth");
-  if ($("optGroupApi")) $("optGroupApi").label = t("optGroupApi");
+  if ($("optGroupAgents")) $("optGroupAgents").label = t("optGroupAgents");
 
   // Re-renderiza blocos dinâmicos
   renderAccountsStatus();
@@ -246,8 +277,12 @@ function switchTab(tabName) {
   });
 }
 
-async function fetchJson(url, options = {}) {
-  const resp = await fetch(url, options);
+async function fetchJson(url, options = {}, retried = false) {
+  const headers = { ...(options.headers || {}), "X-B2S-Token": getToken() };
+  const resp = await fetch(url, { ...options, headers });
+  if (resp.status === 401 && !retried && askForToken()) {
+    return fetchJson(url, options, true);
+  }
   if (!resp.ok) {
     let detail = `HTTP ${resp.status}`;
     try {
@@ -551,6 +586,7 @@ async function inspectSelectedBook() {
       body: JSON.stringify({
         source_path: state.selectedBookPath,
         extraction_mode: $("extractionMode").value,
+        ui_language: state.lang,
       }),
     });
 
@@ -583,11 +619,6 @@ async function inspectSelectedBook() {
 
 function updateRunnerFields() {
   const mode = $("runnerMode").value;
-  $("ollamaGroup").classList.toggle("hidden", mode !== "ollama");
-  $("apiKeyGroup").classList.toggle(
-    "hidden",
-    mode === "ollama" || mode === "local_only" || mode.startsWith("cli_")
-  );
 
   const hint = $("runnerStatusHint");
   const env = state.environment;
@@ -597,7 +628,6 @@ function updateRunnerFields() {
   }
 
   const clis = env.clis || {};
-  const apis = env.api_keys_configured || {};
   let ok = false;
   let text = "";
 
@@ -610,15 +640,6 @@ function updateRunnerFields() {
   } else if (mode === "cli_gemini") {
     ok = Boolean(clis.cli_gemini?.authenticated);
     text = ok ? t("hintGeminiOk") : t("hintGeminiWarn");
-  } else if (["gemini", "groq", "openai", "anthropic"].includes(mode)) {
-    ok = Boolean(apis[mode]);
-    text = ok ? t("hintKeyOk") : t("hintKeyWarn");
-  } else if (mode === "local_only") {
-    ok = true;
-    text = t("hintOffline");
-  } else {
-    ok = true;
-    text = t("hintOllama");
   }
 
   hint.textContent = text;
@@ -626,7 +647,7 @@ function updateRunnerFields() {
 }
 
 function updateStepper(stage, status) {
-  const order = ["extract", "chapters", "distill", "validate"];
+  const order = ["extract", "distill", "validate", "library"];
   const currentIndex = stage === "done" ? order.length : order.indexOf(stage);
 
   document.querySelectorAll("#stepper .step").forEach((el) => {
@@ -657,7 +678,7 @@ function toggleJobButtons(status) {
 
 function connectJobStream(jobId) {
   if (state.eventSource) state.eventSource.close();
-  const es = new EventSource(`/api/jobs/${jobId}/stream`);
+  const es = new EventSource(withToken(`/api/jobs/${jobId}/stream`));
   state.eventSource = es;
 
   es.onmessage = (ev) => {
@@ -703,6 +724,7 @@ function connectJobStream(jobId) {
         });
       } else if (job.status === "failed") {
         const errText = job.error || t("failDefault");
+        if (job.quality) renderQuality(job.quality, $("qualityPanel"));
         const needsAccount = /conta|chave|account|key|clave|cuenta|autenticada|signed in|conectada/i.test(errText);
         $("pipelineSubtitle").textContent = t("failSub");
         showPipelineAlert("error", t("failAlertTitle"), errText, needsAccount);
@@ -723,11 +745,9 @@ async function startGeneration(ev) {
   }
 
   const mode = $("runnerMode").value;
-  const overrideKey = $("apiKeyInput").value.trim();
   const env = state.environment;
   if (env) {
     const clis = env.clis || {};
-    const apis = env.api_keys_configured || {};
     if (mode === "cli_claude" && !clis.cli_claude?.authenticated) {
       showToast(t("toastNeedClaude"), "warn");
       openAccountsModal();
@@ -740,11 +760,6 @@ async function startGeneration(ev) {
     }
     if (mode === "cli_gemini" && !clis.cli_gemini?.authenticated) {
       showToast(t("toastNeedGemini"), "warn");
-      openAccountsModal();
-      return;
-    }
-    if (["gemini", "groq", "openai", "anthropic"].includes(mode) && !apis[mode] && !overrideKey) {
-      showToast(t("toastNeedKey"), "warn");
       openAccountsModal();
       return;
     }
@@ -765,11 +780,9 @@ async function startGeneration(ev) {
     extraction_mode: $("extractionMode").value,
     language: $("languageInput").value,
     ui_language: state.lang,
-    include_page_evidence: $("pageEvidenceCheck").checked,
     selected_chapters: selectedChapters.length ? selectedChapters : null,
-    model: $("modelInput").value.trim(),
-    api_key: overrideKey,
-    ollama_url: $("ollamaUrlInput").value.trim(),
+    purpose: $("purposeInput").value.trim(),
+    depth: $("depthInput").value,
   };
 
   try {
@@ -805,7 +818,13 @@ function renderSkillsList() {
   for (const skill of filtered) {
     const btn = document.createElement("button");
     btn.className = `skill-item ${skill.slug === state.activeSkillSlug ? "active" : ""}`;
-    btn.innerHTML = `<strong>${escapeHtml(skill.slug)}</strong><br><span class="muted">${escapeHtml(t("skillMetaChapters", { chapters: skill.chapters_count, files: skill.file_count }))}</span>`;
+    const gate =
+      skill.gates_passed === true
+        ? `<span class="gate-badge ok">${escapeHtml(t("gatesOkBadge"))}</span>`
+        : skill.gates_passed === false
+          ? `<span class="gate-badge fail">${escapeHtml(t("gatesFailBadge"))}</span>`
+          : `<span class="gate-badge">${escapeHtml(t("gatesUnknownBadge"))}</span>`;
+    btn.innerHTML = `<strong>${escapeHtml(skill.slug)}</strong> ${gate}<br><span class="muted">${escapeHtml(t("skillMetaChapters", { chapters: skill.chapters_count, files: skill.file_count }))}</span>`;
     btn.onclick = () => selectSkill(skill.slug);
     list.appendChild(btn);
   }
@@ -985,7 +1004,92 @@ async function selectSkill(slug) {
   $("editorActions").style.display = "flex";
   $("editorSkillMeta").textContent = t("skillChaptersAvailable", { chapters: skill.chapters_count });
 
+  await loadQuality(slug);
   await openSkillFile(slug, skill.files.includes("SKILL.md") ? "SKILL.md" : skill.files[0]);
+}
+
+// --- Quality (results of the official gates) --------------------------------
+const GATE_LABELS = {
+  validate_skill: "gateValidate",
+  scan_generated_skill: "gateScan",
+  ground_check: "gateGround",
+  write_skill_provenance: "gateProvenance",
+};
+
+function renderQuality(report, panel) {
+  if (!panel) return;
+  if (!report) {
+    panel.innerHTML = `<p class="muted">${escapeHtml(t("qualityNever"))}</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-recheck>${escapeHtml(t("btnRecheck"))}</button>`;
+  } else {
+    const rows = (report.gates || [])
+      .map((g) => {
+        const status = g.skipped ? "skip" : g.passed ? "ok" : "fail";
+        const label = t(GATE_LABELS[g.name] || g.name);
+        const detail = !g.passed && !g.skipped && g.output
+          ? `<pre class="gate-output">${escapeHtml(g.output)}</pre>`
+          : "";
+        return `<li class="gate-row ${status}"><span>${escapeHtml(label)}</span><span>${escapeHtml(t(`gateStatus_${status}`))}</span>${detail}</li>`;
+      })
+      .join("");
+    const when = new Date(report.checked_at).toLocaleString(state.lang);
+    panel.innerHTML = `
+      <div class="quality-head">
+        <strong>${escapeHtml(report.passed ? t("qualityPassed") : t("qualityFailed"))}</strong>
+        <span class="muted">${escapeHtml(t(`qualityKind_${report.kind}`))} · ${escapeHtml(when)}</span>
+        <button type="button" class="btn btn-ghost btn-sm" data-recheck>${escapeHtml(t("btnRecheck"))}</button>
+      </div>
+      <ul class="gate-list">${rows}</ul>`;
+  }
+  panel.classList.remove("hidden");
+  panel.classList.toggle("failed", Boolean(report && !report.passed));
+  const btn = panel.querySelector("[data-recheck]");
+  if (btn) btn.addEventListener("click", recheckActiveSkill);
+}
+
+async function loadQuality(slug) {
+  try {
+    const data = await fetchJson(`/api/skills/${encodeURIComponent(slug)}/quality`);
+    renderQuality(data.quality, $("qualityPanel"));
+  } catch {
+    $("qualityPanel").classList.add("hidden");
+  }
+}
+
+async function recheckActiveSkill() {
+  if (!state.activeSkillSlug) return;
+  const data = await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/recheck`, {
+    method: "POST",
+  });
+  renderQuality(data.quality, $("qualityPanel"));
+  await loadSkills();
+}
+
+async function importSkillZip(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    const resp = await fetch("/api/skills/import", {
+      method: "POST",
+      body: formData,
+      headers: { "X-B2S-Token": getToken() },
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      if (data.quality) {
+        switchTab("skills");
+        renderQuality(data.quality, $("qualityPanel"));
+      }
+      showToast(t("toastImportErr", { error: t(`importErr_${data.detail}`) }), "error");
+      return;
+    }
+    await loadSkills();
+    switchTab("skills");
+    await selectSkill(data.slug);
+    showToast(t("toastImported", { slug: data.slug }), "success");
+  } catch (err) {
+    showToast(t("toastImportErr", { error: err.message }), "error");
+  }
 }
 
 async function openSkillFile(slug, relPath) {
@@ -1007,7 +1111,7 @@ async function saveCurrentFile() {
   const btn = $("btnSaveFile");
   btn.disabled = true;
   try {
-    await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/file`, {
+    const saved = await fetchJson(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/file`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1016,7 +1120,13 @@ async function saveCurrentFile() {
       }),
     });
     $("markdownPreview").innerHTML = renderSimpleMarkdown($("fileEditor").value);
-    showToast(t("toastSavedFile", { path: state.activeFilePath }), "success");
+    renderQuality(saved.quality, $("qualityPanel"));
+    if (saved.quality && saved.quality.passed) {
+      showToast(t("toastSavedFile", { path: state.activeFilePath }), "success");
+    } else {
+      showToast(t("toastSavedButFailed", { path: state.activeFilePath }), "warn");
+    }
+    loadSkills();
   } finally {
     btn.disabled = false;
   }
@@ -1036,6 +1146,7 @@ async function deleteCurrentSkill() {
   $("editorEmptyState").classList.remove("hidden");
   $("editorFileTitle").textContent = t("selectSkillTitle");
   $("editorActions").style.display = "none";
+  $("qualityPanel").classList.add("hidden");
   await loadSkills();
   showToast(t("toastDeletedSkill"), "info");
 }
@@ -1118,6 +1229,12 @@ function initEvents() {
   });
 
   $("btnRefreshSkills").addEventListener("click", loadSkills);
+  $("btnImportSkill").addEventListener("click", () => $("importSkillInput").click());
+  $("importSkillInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importSkillZip(file);
+    e.target.value = "";
+  });
   $("skillSearchInput").addEventListener("input", (e) => {
     state.skillFilter = e.target.value;
     renderSkillsList();
@@ -1150,7 +1267,9 @@ function initEvents() {
   $("btnDeleteSkill").addEventListener("click", deleteCurrentSkill);
   $("btnDownloadZip").addEventListener("click", () => {
     if (!state.activeSkillSlug) return;
-    window.location.href = `/api/skills/${encodeURIComponent(state.activeSkillSlug)}/download`;
+    // Same default as the core's publishing step: skills from third-party works stay private.
+    if (!confirm(t("confirmExportRights"))) return;
+    window.location.href = withToken(`/api/skills/${encodeURIComponent(state.activeSkillSlug)}/download`);
   });
   $("btnGoCreate").addEventListener("click", () => switchTab("create"));
 
@@ -1177,6 +1296,7 @@ function initEvents() {
 }
 
 (async function boot() {
+  bootstrapToken();
   applyTheme(localStorage.getItem("b2s_theme") || "dark");
   initEvents();
   applyLanguage(state.lang);
