@@ -619,25 +619,62 @@ async function inspectSelectedBook() {
   }
 }
 
-function renderModelOptions() {
-  const select = $("modelSelect");
-  if (!select) return;
-  const mode = $("runnerMode").value;
-  const cli = (state.environment && state.environment.clis && state.environment.clis[mode]) || {};
+function fillModelSelect(select, list, defaultLabel) {
   const previous = select.value;
   select.innerHTML = "";
   const def = document.createElement("option");
   def.value = "";
-  def.textContent = t("modelDefault");
+  def.textContent = defaultLabel;
   select.appendChild(def);
-  for (const m of cli.models || []) {
+  for (const m of list.models || []) {
     const opt = document.createElement("option");
     opt.value = m.id;
-    opt.textContent = `${m.id} · ${t(`tier_${m.tier}`)}`;
+    const name = m.label && m.label !== m.id ? `${m.label} (${m.id})` : m.id;
+    const parts = [name];
+    if (m.tier) parts.push(t(`tier_${m.tier}`));
+    if (list.billing === "api_key" && m.cost_input != null && m.cost_output != null) {
+      parts.push(t("modelPrice", { input: m.cost_input, output: m.cost_output }));
+    }
+    opt.textContent = parts.join(" · ");
     select.appendChild(opt);
   }
   if ([...select.options].some((o) => o.value === previous)) select.value = previous;
-  $("modelHint").textContent = cli.billing === "api_key" ? t("modelHintApi") : t("modelHintLogin");
+}
+
+function describeModelSource(list) {
+  let text = t(`modelSource_${list.source}`);
+  if (list.error) text += ` ${t("modelSourceError", { error: list.error })}`;
+  if (list.prices_from && list.billing === "api_key") text += ` ${t("modelPricesFrom")}`;
+  return text;
+}
+
+async function renderModelOptions(refresh = false) {
+  const select = $("modelSelect");
+  if (!select) return;
+  const mode = $("runnerMode").value;
+  $("modelSource").textContent = t("modelLoading");
+  try {
+    const list = await fetchJson(`/api/models?agent=${encodeURIComponent(mode)}${refresh ? "&refresh=true" : ""}`);
+    if ($("runnerMode").value !== mode) return;
+    fillModelSelect(select, list, t("modelDefault"));
+    $("modelSource").textContent = describeModelSource(list);
+    $("modelHint").textContent = list.billing === "api_key" ? t("modelHintApi") : t("modelHintLogin");
+  } catch (err) {
+    $("modelSource").textContent = t("modelSourceError", { error: err.message });
+  }
+}
+
+async function renderChatModelOptions() {
+  const select = $("chatModelSelect");
+  const provider = $("chatProviderSelect").value;
+  select.classList.toggle("hidden", !provider);
+  if (!provider) return;
+  try {
+    const list = await fetchJson(`/api/models?provider=${encodeURIComponent(provider)}`);
+    fillModelSelect(select, list, list.error ? t("modelSourceError", { error: list.error }) : t("modelDefault"));
+  } catch (err) {
+    select.innerHTML = `<option value="">${escapeHtml(t("modelSourceError", { error: err.message }))}</option>`;
+  }
 }
 
 function updateRunnerFields() {
@@ -987,6 +1024,7 @@ async function sendSkillChat(questionText) {
         question,
         history: history.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
         runner_mode: $("chatProviderSelect").value,
+        model: $("chatProviderSelect").value ? $("chatModelSelect").value : "",
         ui_language: state.lang,
       }),
     });
@@ -1234,6 +1272,8 @@ function initEvents() {
   });
 
   $("runnerMode").addEventListener("change", updateRunnerFields);
+  $("btnRefreshModels").addEventListener("click", () => renderModelOptions(true));
+  $("chatProviderSelect").addEventListener("change", renderChatModelOptions);
   $("generateForm").addEventListener("submit", startGeneration);
 
   $("btnCopyLogs").addEventListener("click", async () => {

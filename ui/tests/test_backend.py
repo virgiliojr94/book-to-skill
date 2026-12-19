@@ -47,10 +47,11 @@ def _reload_backend():
     import backend.extractor as ext
     import backend.skills_store as store
     import backend.adapters as adapters
+    import backend.model_catalog as catalog
     import backend.runner as runner
     import backend.main as main
 
-    mods = [cfg, security, core_bridge, auth, providers, ext, store, adapters, runner, main]
+    mods = [cfg, security, core_bridge, auth, providers, ext, store, adapters, catalog, runner, main]
     return [importlib.reload(m) for m in mods]
 
 
@@ -79,12 +80,14 @@ class StudioTestCase(unittest.TestCase):
                 "FAKE_AGENT_MODE": self.agent_mode,
                 "FAKE_AGENT_ARGV": str(self.argv_file),
                 "FAKE_AGENT_ENV": str(self.base / "agent-env.json"),
+                # No network in tests; ModelsDevTests turns it on with a fake catalog.
+                "B2S_MODELS_DEV": "0",
             },
         )
         self.env.start()
         (
             self.cfg, self.security, self.core, self.auth, self.providers,
-            self.ext, self.store, self.adapters, self.runner, self.main,
+            self.ext, self.store, self.adapters, self.catalog, self.runner, self.main,
         ) = _reload_backend()
         self.cfg.ensure_directories()
 
@@ -435,9 +438,8 @@ class RegressionTests(StudioTestCase):
         )
         self.assertEqual(resp.status_code, 400)
 
-    def test_models_are_listed_for_the_picker(self) -> None:
+    def test_billing_mode_is_reported(self) -> None:
         clis = self.client.get("/api/health", headers=self.headers).json()["environment"]["clis"]
-        self.assertEqual([m["id"] for m in clis["cli_claude"]["models"]], ["opus", "sonnet", "haiku"])
         self.assertEqual(clis["cli_claude"]["billing"], "login")
 
     def test_book_without_chapter_ranges_uses_the_documented_fallback(self) -> None:
@@ -452,6 +454,158 @@ class RegressionTests(StudioTestCase):
         brief = brief[brief.index("-p") + 1]
         self.assertIn("has no chapter_ranges", brief)
         self.assertNotIn("Generate chapter files only for these chapters", brief)
+
+
+class ModelCatalogTests(StudioTestCase):
+    """The model picker lists live models; the code's list is only a labelled fallback."""
+
+    def _put_on_path(self, name: str, script: str) -> None:
+        tool = self.base / "bin" / name
+        tool.write_text(script, encoding="utf-8")
+        tool.chmod(tool.stat().st_mode | stat.S_IEXEC)
+
+    def models(self, **query) -> dict:
+        resp = self.client.get("/api/models", params=query, headers=self.headers)
+        self.assertEqual(resp.status_code, 200, resp.text)
+        return resp.json()
+
+    def test_endpoint_requires_token_and_a_known_target(self) -> None:
+        self.assertEqual(self.client.get("/api/models?agent=cli_claude").status_code, 401)
+        self.assertEqual(self.client.get("/api/models?agent=nope", headers=self.headers).status_code, 400)
+        self.assertEqual(self.client.get("/api/models", headers=self.headers).status_code, 400)
+
+    def test_claude_login_uses_cli_aliases(self) -> None:
+        data = self.models(agent="cli_claude")
+        self.assertEqual(data["source"], "cli_aliases")
+        self.assertEqual([m["id"] for m in data["models"]], ["opus", "sonnet", "haiku"])
+        self.assertEqual(data["billing"], "login")
+
+    def test_claude_with_api_key_opt_in_lists_from_anthropic(self) -> None:
+        self.auth.save_provider_key("anthropic", "sk-test")
+        payload = {"data": [{"id": "claude-opus-9", "display_name": "Claude Opus 9"}, {"id": "claude-haiku-9"}]}
+        with patch.dict(os.environ, {"B2S_AGENT_USE_API_KEY": "1"}), patch.object(self.catalog, "_get_json", return_value=payload) as get:
+            data = self.models(agent="cli_claude")
+        self.assertEqual(data["source"], "provider_api")
+        self.assertEqual([(m["id"], m["tier"]) for m in data["models"]], [("claude-opus-9", "strongest"), ("claude-haiku-9", "lighter")])
+        self.assertEqual(get.call_args.kwargs["headers"]["x-api-key"], "sk-test")
+
+    def test_codex_reads_the_cli_catalog(self) -> None:
+        catalog = {"models": [{"slug": "gpt-9-nova", "display_name": "GPT-9 Nova"}, {"slug": "gpt-9-mini"}]}
+        self._put_on_path("codex", f"#!/bin/sh\necho '{json.dumps(catalog)}'\n")
+        data = self.models(agent="cli_codex")
+        self.assertEqual(data["source"], "cli")
+        self.assertEqual([m["id"] for m in data["models"]], ["gpt-9-nova", "gpt-9-mini"])
+        self.assertIsNone(data["error"])
+
+    def test_codex_falls_back_with_a_clear_error(self) -> None:
+        self._put_on_path("codex", "#!/bin/sh\necho not-json\n")
+        data = self.models(agent="cli_codex")
+        self.assertEqual(data["source"], "fallback")
+        self.assertEqual(data["error"], "unparseable")
+        self.assertTrue(data["models"])
+
+    def test_gemini_lists_with_a_key_and_falls_back_without(self) -> None:
+        data = self.models(agent="cli_gemini")
+        self.assertEqual((data["source"], data["error"]), ("fallback", "no_key_for_listing"))
+        self.auth.save_provider_key("gemini", "g-key")
+        self.catalog.clear_cache()
+        payload = {"models": [
+            {"name": "models/gemini-9-pro", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/gemini-9-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]},
+        ]}
+        with patch.object(self.catalog, "_get_json", return_value=payload):
+            data = self.models(agent="cli_gemini")
+        self.assertEqual(data["source"], "provider_api")
+        self.assertEqual([(m["id"], m["tier"]) for m in data["models"]], [("gemini-9-pro", "strongest"), ("gemini-9-flash-lite", "lighter")])
+
+    def test_provider_errors_are_short_codes(self) -> None:
+        self.assertEqual(self.models(provider="groq")["error"], "no_key")
+        self.auth.save_provider_key("openai", "sk-x")
+        self.catalog.clear_cache()
+        with patch.object(self.catalog, "_get_json", side_effect=self.catalog.ListError("http_401")):
+            self.assertEqual(self.models(provider="openai")["error"], "http_401")
+
+    def test_lists_are_cached_until_refresh_or_key_change(self) -> None:
+        self.auth.save_provider_key("groq", "gk")
+        payload = {"data": [{"id": "llama-9"}]}
+        with patch.object(self.catalog, "_get_json", return_value=payload) as get:
+            self.models(provider="groq")
+            self.models(provider="groq")
+            self.assertEqual(get.call_count, 1)
+            self.models(provider="groq", refresh="true")
+            self.assertEqual(get.call_count, 2)
+            self.client.post("/api/auth/keys", json={"provider": "groq", "value": "gk2"}, headers=self.headers)
+            self.models(provider="groq")
+            self.assertEqual(get.call_count, 3)
+
+    def test_tier_is_derived_only_from_the_name(self) -> None:
+        tier = self.catalog.derive_tier
+        self.assertEqual(tier("claude-sonnet-9"), "balanced")
+        self.assertEqual(tier("gemini-9-flash"), "balanced")
+        self.assertEqual(tier("gpt-9-nova"), "")
+
+
+class ModelsDevTests(StudioTestCase):
+    """models.dev (as used by OmniRoute) gives prices and hides retired models."""
+
+    CATALOG = {
+        "google": {"models": {
+            "gemini-9-pro": {"name": "Gemini 9 Pro", "cost": {"input": 2, "output": 12}, "release_date": "2026-11-01"},
+            "gemini-9-flash": {"name": "Gemini 9 Flash", "cost": {"input": 0.3, "output": 2.5}, "release_date": "2026-10-01"},
+            "gemini-1-pro": {"name": "Gemini 1 Pro", "status": "deprecated"},
+            "gemini-9-image": {"name": "Image", "modalities": {"output": ["image"]}},
+        }},
+        "anthropic": {"models": {
+            "claude-opus-9": {"cost": {"input": 5, "output": 25}},
+            "claude-3-5-sonnet-latest": {"status": "deprecated"},
+        }},
+    }
+
+    def setUp(self) -> None:
+        super().setUp()
+        os.environ["B2S_MODELS_DEV"] = "1"
+        self.catalog.clear_cache()
+
+    def _fake(self, provider_payload=None):
+        def fake_get(url, headers=None, params=None):
+            if "models.dev" in url:
+                return self.CATALOG
+            if provider_payload is None:
+                raise self.catalog.ListError("http_500")
+            return provider_payload
+        return patch.object(self.catalog, "_get_json", side_effect=fake_get)
+
+    def test_catalog_lists_when_nothing_else_answers(self) -> None:
+        with self._fake():
+            data = self.client.get("/api/models?agent=cli_gemini", headers=self.headers).json()
+        self.assertEqual(data["source"], "models_dev")
+        self.assertEqual([m["id"] for m in data["models"]], ["gemini-9-pro", "gemini-9-flash"])
+        self.assertEqual((data["models"][0]["cost_input"], data["models"][0]["cost_output"]), (2.0, 12.0))
+        self.assertEqual(data["prices_from"], "models.dev")
+        self.assertEqual(data["error"], "no_key_for_listing")
+
+    def test_prices_attached_and_retired_models_hidden_from_api_lists(self) -> None:
+        self.auth.save_provider_key("anthropic", "sk")
+        payload = {"data": [{"id": "claude-opus-9"}, {"id": "claude-3-5-sonnet-latest"}, {"id": "claude-new-unpriced"}]}
+        with self._fake(payload):
+            data = self.client.get("/api/models?provider=anthropic", headers=self.headers).json()
+        ids = {m["id"]: m for m in data["models"]}
+        self.assertNotIn("claude-3-5-sonnet-latest", ids)
+        self.assertEqual(ids["claude-opus-9"]["cost_input"], 5.0)
+        self.assertIsNone(ids["claude-new-unpriced"]["cost_input"])
+
+    def test_code_list_is_the_last_resort(self) -> None:
+        with patch.object(self.catalog, "_get_json", side_effect=self.catalog.ListError("network")):
+            data = self.client.get("/api/models?agent=cli_gemini", headers=self.headers).json()
+        self.assertEqual(data["source"], "fallback")
+        self.assertIsNone(data["prices_from"])
+
+    def test_can_be_turned_off(self) -> None:
+        os.environ["B2S_MODELS_DEV"] = "0"
+        with patch.object(self.catalog, "_get_json") as get:
+            self.client.get("/api/models?agent=cli_gemini", headers=self.headers)
+        get.assert_not_called()
 
 
 class AgentCrashTests(StudioTestCase):

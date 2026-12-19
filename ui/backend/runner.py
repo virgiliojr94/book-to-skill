@@ -163,7 +163,6 @@ class JobManager:
                 "available": binary_path is not None,
                 "authenticated": bool(auth_probes.get(key, False)),
                 "login_command": adapter.login_command,
-                "models": adapter.public(),
                 "billing": "api_key" if keys else "login",
             }
         core = core_available()

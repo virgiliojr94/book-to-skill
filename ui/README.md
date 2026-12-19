@@ -62,8 +62,24 @@ cd ui && B2S_PUBLIC_URL=http://127.0.0.1:8090 uvicorn backend.main:app --host 12
 | Gemini CLI | `gemini -p` with `--allowed-tools` limited the same way as Claude Code. |
 
 Pick a model per agent in **Create skill** (default: the agent's own default).
-The list shows current models with a relative note (strongest, balanced,
-lighter); with a subscription login they use your plan's quota. Model and API
+The list is fetched live and cached for 10 minutes (**Refresh list** forces it):
+
+| Agent | Where the list comes from |
+|---|---|
+| Claude Code (login) | Claude Code's aliases `opus`, `sonnet`, `haiku`, which the CLI resolves to the newest version |
+| Claude Code (API key opt-in) | Anthropic `/v1/models` |
+| Codex | `codex debug models`, then OpenAI `/v1/models` with the API-key opt-in |
+| Gemini CLI | Google `v1beta/models` when a Gemini key is saved |
+| Skill Chat | each provider's model list with its saved key; Ollama `/api/tags` |
+
+When none of these answers, the community catalog [models.dev](https://models.dev)
+is used, and only then the short list in the code, labelled as a fallback.
+models.dev also supplies per-token prices (shown for API-key billing) and marks
+retired models, which are hidden. Set `B2S_MODELS_DEV=0` to skip it. This follows
+the approach of OpenClaw (live catalogs with cache and kept rows on failure),
+OmniRoute (models.dev for prices and status) and PicoClaw (`/models` and
+`/api/tags` fetching), all MIT. With a subscription login, models use your
+plan's quota. Model and API
 key variables from the environment (`ANTHROPIC_MODEL`, `ANTHROPIC_API_KEY`, ...)
 are not passed to the agent, so it runs on your own login with the model you
 picked. Set `B2S_AGENT_USE_API_KEY=1` to pass a saved API key instead.
@@ -111,6 +127,7 @@ book's text as data.
 | `B2S_EXTRACT_TIMEOUT` | `600` | Seconds before an extraction is stopped |
 | `B2S_STATE_DIR` | `ui/data/studio` (`/data/studio` in Docker) | Token, keys, jobs, gate reports |
 | `B2S_OLLAMA_ALLOWED_HOSTS` | empty | Extra hosts allowed for Ollama |
+| `B2S_MODELS_DEV` | on | Use models.dev for prices, retired-model filtering and as a list fallback |
 | `B2S_AGENT_USE_API_KEY` | off | Pass the saved API key to the agent CLI instead of its login |
 | `B2S_CHAT_<PROVIDER>_MODEL` | provider default | Skill Chat model (`ANTHROPIC`, `OPENAI`, `GEMINI`, `GROQ`, `OLLAMA`) |
 | `INSTALL_AGENT_CLI` | `all` | Agent CLIs in the image: `all`, `claude`, `codex`, `gemini`, `none` |

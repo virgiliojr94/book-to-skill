@@ -172,8 +172,12 @@
             </div>
 
             <div class="field-group">
-              <label for="modelSelect" data-i18n="labelModel">Modelo</label>
+              <div class="label-between">
+                <label for="modelSelect" data-i18n="labelModel">Modelo</label>
+                <button type="button" id="btnRefreshModels" class="btn-link" data-i18n="btnRefreshModels">Atualizar lista</button>
+              </div>
               <select id="modelSelect"></select>
+              <p id="modelSource" class="field-hint"></p>
               <p id="modelHint" class="field-hint"></p>
             </div>
 
@@ -366,6 +370,7 @@
             <option value="openai">OpenAI</option>
             <option value="ollama">Ollama</option>
           </select>
+          <select id="chatModelSelect" class="chat-select hidden" aria-label="Modelo"></select>
         </div>
 
         <div id="chatMessages" class="chat-messages"></div>

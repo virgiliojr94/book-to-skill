@@ -29,6 +29,8 @@ from .config import (
 from .core_bridge import CoreError
 from .extractor import inspect_source, slugify
 from .i18n import normalize_lang, t
+from .model_catalog import agent_models, provider_models
+from .model_catalog import clear_cache as clear_model_cache
 from .providers import chat_providers
 from .runner import JobRequest, job_manager
 from .security import TOKEN_HEADER, get_token, token_matches
@@ -203,6 +205,19 @@ def api_health() -> dict[str, Any]:
     }
 
 
+@app.get("/api/models")
+def api_models(agent: str = Query(""), provider: str = Query(""), refresh: bool = Query(False)) -> dict[str, Any]:
+    """Live model list for the picker (agent CLI or Skill Chat provider)."""
+    try:
+        if agent:
+            return agent_models(agent, refresh=refresh).to_dict()
+        if provider:
+            return provider_models(provider, refresh=refresh).to_dict()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="unknown_target") from None
+    raise HTTPException(status_code=400, detail="agent_or_provider_required")
+
+
 @app.post("/api/auth/oauth/start")
 async def api_oauth_start(payload: OAuthStartPayload) -> dict[str, Any]:
     lang = normalize_lang(payload.ui_language)
@@ -252,6 +267,7 @@ def api_save_key(payload: SaveKeyPayload) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Provedor inválido.")
     try:
         save_provider_key(payload.provider, payload.value, ui_language=lang)
+        clear_model_cache()
     except ValueError:
         key = "invalid_ollama_url" if payload.provider == "ollama_url" else "invalid_key_chars"
         raise HTTPException(status_code=400, detail=t(lang, key)) from None
