@@ -15,7 +15,8 @@ they should:
   broken_format   writes SKILL.md without frontmatter
   crash           exits with status 3
 
-FAKE_AGENT_ARGV, when set, is a file where the received argv is written as JSON.
+FAKE_AGENT_ARGV / FAKE_AGENT_ENV, when set, are files where the received argv and a few
+environment variables are written as JSON.
 """
 
 from __future__ import annotations
@@ -61,6 +62,10 @@ def _terms(text: str) -> list[str]:
 def main() -> int:
     if os.environ.get("FAKE_AGENT_ARGV"):
         Path(os.environ["FAKE_AGENT_ARGV"]).write_text(json.dumps(sys.argv), encoding="utf-8")
+    if os.environ.get("FAKE_AGENT_ENV"):
+        watched = ("ANTHROPIC_MODEL", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_MODEL", "GEMINI_API_KEY", "BOOK_SKILL_WORKDIR")
+        seen = {k: os.environ[k] for k in watched if k in os.environ}
+        Path(os.environ["FAKE_AGENT_ENV"]).write_text(json.dumps(seen), encoding="utf-8")
     mode = os.environ.get("FAKE_AGENT_MODE", "good")
     if mode == "crash":
         print("fake agent: simulated crash")

@@ -117,6 +117,7 @@ class GeneratePayload(BaseModel):
     selected_chapters: list[int] | None = None
     purpose: str = Field("", max_length=500)
     depth: str = "reference"
+    model: str = Field("", max_length=80)
 
 
 class SaveFilePayload(BaseModel):
@@ -324,11 +325,14 @@ async def api_create_job(payload: GeneratePayload) -> dict[str, Any]:
         selected_chapters=payload.selected_chapters,
         purpose=payload.purpose,
         depth=payload.depth,
+        model=payload.model,
     )
     try:
         job = job_manager.start_job(req)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Agente não suportado.") from None
+    except ValueError as exc:
+        code = "invalid_model" if exc.args and exc.args[0] == "invalid_model" else "unsupported_runner"
+        lang = normalize_lang(payload.ui_language)
+        raise HTTPException(status_code=400, detail=t(lang, code)) from None
     return job.to_dict()
 
 

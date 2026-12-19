@@ -39,6 +39,8 @@ class InspectionResult:
     extractor_used: str
     total_chars: int
     chapters: list[ChapterPreview]
+    chapters_detected: int = 0
+    chapters_method: str = "none"
 
     def to_public_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -76,6 +78,8 @@ def inspect_source(source: Path, mode: str = "auto") -> InspectionResult:
             extractor_used=extractor_used,
             total_chars=int(meta.get("chars") or 0),
             chapters=chapters,
+            chapters_detected=int(meta.get("chapters_detected") or 0),
+            chapters_method=str(meta.get("chapters_method") or "none"),
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

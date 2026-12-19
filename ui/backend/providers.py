@@ -119,7 +119,7 @@ class ChatProviders:
             async with httpx.AsyncClient(timeout=180.0) as client:
                 if mode == "groq":
                     api_key = self._clean_api_key(req.api_key, "groq", "Groq", lang)
-                    preferred = req.model.strip() or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+                    preferred = req.model.strip() or os.getenv("B2S_CHAT_GROQ_MODEL", "llama-3.3-70b-versatile")
                     candidates = [preferred]
                     if not req.model.strip():
                         for fallback in ("llama-3.1-8b-instant", "openai/gpt-oss-20b"):
@@ -146,7 +146,7 @@ class ChatProviders:
 
                 if mode == "openai":
                     api_key = self._clean_api_key(req.api_key, "openai", "OpenAI", lang)
-                    model = req.model.strip() or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+                    model = req.model.strip() or os.getenv("B2S_CHAT_OPENAI_MODEL", "gpt-4o-mini")
                     resp = await client.post(
                         "https://api.openai.com/v1/chat/completions",
                         headers={"Authorization": f"Bearer {api_key}"},
@@ -161,7 +161,7 @@ class ChatProviders:
 
                 if mode == "anthropic":
                     api_key = self._clean_api_key(req.api_key, "anthropic", "Anthropic", lang)
-                    model = req.model.strip() or os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest")
+                    model = req.model.strip() or os.getenv("B2S_CHAT_ANTHROPIC_MODEL", "claude-sonnet-5-5")
                     resp = await client.post(
                         "https://api.anthropic.com/v1/messages",
                         headers={
@@ -180,7 +180,7 @@ class ChatProviders:
 
                 if mode == "gemini":
                     api_key = self._clean_api_key(req.api_key, "gemini", "Google Gemini", lang)
-                    preferred = req.model.strip() or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+                    preferred = req.model.strip() or os.getenv("B2S_CHAT_GEMINI_MODEL", "gemini-2.5-flash")
                     candidates = [preferred]
                     if not req.model.strip():
                         for fallback in ("gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-pro"):
@@ -266,7 +266,7 @@ class ChatProviders:
                         )
                     except ValueError as exc:
                         raise RuntimeError(t(lang, "invalid_ollama_url")) from exc
-                    model = req.model.strip() or os.getenv("OLLAMA_MODEL", "llama3.1")
+                    model = req.model.strip() or os.getenv("B2S_CHAT_OLLAMA_MODEL", "llama3.1")
                     resp = await client.post(
                         f"{base_url}/api/generate",
                         json={"model": model, "prompt": prompt, "stream": False},

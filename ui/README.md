@@ -61,6 +61,13 @@ cd ui && B2S_PUBLIC_URL=http://127.0.0.1:8090 uvicorn backend.main:app --host 12
 | Codex | `codex exec --sandbox workspace-write` in the job folder (writes stay in the job folder, no network for commands). |
 | Gemini CLI | `gemini -p` with `--allowed-tools` limited the same way as Claude Code. |
 
+Pick a model per agent in **Create skill** (default: the agent's own default).
+The list shows current models with a relative note (strongest, balanced,
+lighter); with a subscription login they use your plan's quota. Model and API
+key variables from the environment (`ANTHROPIC_MODEL`, `ANTHROPIC_API_KEY`, ...)
+are not passed to the agent, so it runs on your own login with the model you
+picked. Set `B2S_AGENT_USE_API_KEY=1` to pass a saved API key instead.
+
 No adapter disables the agent's permission checks: book text is untrusted
 input. The brief the Studio sends answers the spec's questions in advance
 (purpose, depth, name, chapter selection) and tells the agent to treat the
@@ -104,6 +111,8 @@ book's text as data.
 | `B2S_EXTRACT_TIMEOUT` | `600` | Seconds before an extraction is stopped |
 | `B2S_STATE_DIR` | `ui/data/studio` (`/data/studio` in Docker) | Token, keys, jobs, gate reports |
 | `B2S_OLLAMA_ALLOWED_HOSTS` | empty | Extra hosts allowed for Ollama |
+| `B2S_AGENT_USE_API_KEY` | off | Pass the saved API key to the agent CLI instead of its login |
+| `B2S_CHAT_<PROVIDER>_MODEL` | provider default | Skill Chat model (`ANTHROPIC`, `OPENAI`, `GEMINI`, `GROQ`, `OLLAMA`) |
 | `INSTALL_AGENT_CLI` | `all` | Agent CLIs in the image: `all`, `claude`, `codex`, `gemini`, `none` |
 | `BUILD_PROFILE` | `lite` | `full` adds docling for technical books |
 | `APP_UID` / `APP_GID` | `1000` | Container user, to match your host user for the bind mounts |

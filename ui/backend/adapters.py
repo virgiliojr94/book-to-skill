@@ -14,8 +14,10 @@ by the agent in non-interactive mode.
 
 from __future__ import annotations
 
+import os
+import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -36,6 +38,8 @@ class CompileContext:
     purpose: str
     chapters: list[dict]  # selected chapters (index, title, start_line, end_line); empty = all
     python: str
+    model: str = ""      # empty = the CLI's own default model
+    has_chapter_ranges: bool = True
 
     @property
     def core(self) -> Path:
@@ -55,8 +59,14 @@ def build_instruction(ctx: CompileContext) -> str:
             "Generate chapter files only for these chapters, and build the indexes, "
             "supporting files and grounding.json from them:\n" + chapter_lines
         )
-    else:
+    elif ctx.has_chapter_ranges:
         chapter_rule = "Generate every chapter listed in metadata.json chapter_ranges."
+    else:
+        chapter_rule = (
+            "metadata.json has no chapter_ranges for this book. Locate the chapters by their "
+            "headings in full_text.txt, as Step 7 of GENERATION.md says, and skip front matter, "
+            "the table of contents and repeated page headers."
+        )
     purpose = ctx.purpose.strip() or "general reference: apply the author's frameworks"
     return f"""You are running the book-to-skill converter non-interactively for Book-to-Skill Studio.
 
@@ -92,8 +102,9 @@ def _claude_command(ctx: CompileContext, instruction: str) -> list[str]:
     allowed = [
         f"Read(/{core}/**)",
         f"Read(/{job}/**)",
+        # Edit rules cover every file-editing tool (Write included); Claude Code
+        # does not match Write(path) rules in file permission checks.
         f"Edit(/{job}/**)",
-        f"Write(/{job}/**)",
         f"Bash({py} {core}/tools/scan_generated_skill.py:*)",
         f"Bash({py} {core}/tools/ground_check.py:*)",
         f"Bash({py} {core}/tools/write_skill_provenance.py:*)",
@@ -101,34 +112,19 @@ def _claude_command(ctx: CompileContext, instruction: str) -> list[str]:
         f"Bash(mkdir -p {ctx.skill_dir}:*)",
     ]
     denied = ["WebFetch", "WebSearch", "Read(~/.claude/**)", "Read(~/.codex/**)", "Read(~/.gemini/**)"]
-    return [
-        "claude",
-        "-p",
-        instruction,
-        "--permission-mode",
-        "default",
-        "--add-dir",
-        core,
-        "--allowedTools",
-        *allowed,
-        "--disallowedTools",
-        *denied,
-    ]
+    cmd = ["claude", "-p", instruction, "--permission-mode", "default", "--add-dir", core]
+    if ctx.model:
+        cmd += ["--model", ctx.model]
+    return cmd + ["--allowedTools", *allowed, "--disallowedTools", *denied]
 
 
 def _codex_command(ctx: CompileContext, instruction: str) -> list[str]:
     # workspace-write: writes only inside the working directory (the job folder),
     # no network for commands. The core is readable without extra flags.
-    return [
-        "codex",
-        "exec",
-        "--sandbox",
-        "workspace-write",
-        "--skip-git-repo-check",
-        "--cd",
-        str(ctx.job_dir),
-        instruction,
-    ]
+    cmd = ["codex", "exec", "--sandbox", "workspace-write", "--skip-git-repo-check", "--cd", str(ctx.job_dir)]
+    if ctx.model:
+        cmd += ["--model", ctx.model]
+    return cmd + [instruction]
 
 
 def _gemini_command(ctx: CompileContext, instruction: str) -> list[str]:
@@ -146,9 +142,34 @@ def _gemini_command(ctx: CompileContext, instruction: str) -> list[str]:
         f"run_shell_command({py} {core}/tools/validate_skill.py)",
     ]
     cmd = ["gemini", "-p", instruction, "--include-directories", core]
+    if ctx.model:
+        cmd += ["--model", ctx.model]
     for tool in allowed:
         cmd += ["--allowed-tools", tool]
     return cmd
+
+
+# Environment variables that silently change which model or which account an
+# agent CLI uses. They are removed from the agent's environment so the model is
+# the one picked in the Studio (or the CLI's default) and the agent runs on the
+# user's own login. Claude Code, for example, reads ANTHROPIC_MODEL, and with
+# ANTHROPIC_API_KEY set it bills the API key instead of the user's plan.
+_MODEL_ENV = ("ANTHROPIC_MODEL", "ANTHROPIC_SMALL_FAST_MODEL", "OPENAI_MODEL", "GEMINI_MODEL")
+_KEY_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
+
+# A model id typed by hand: letters, digits and . _ - : / [ ] (e.g. "sonnet[1m]").
+_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,79}$")
+
+
+def use_api_keys_for_agents() -> bool:
+    """Opt-in: pass a saved API key to the agent CLI instead of its own login."""
+    return os.getenv("B2S_AGENT_USE_API_KEY", "").strip().lower() in {"1", "true", "yes"}
+
+
+@dataclass(frozen=True)
+class ModelChoice:
+    id: str      # value passed to the CLI's --model flag
+    tier: str    # strongest | balanced | lighter (relative; no prices are claimed)
 
 
 @dataclass(frozen=True)
@@ -156,16 +177,37 @@ class AgentAdapter:
     id: str
     label: str
     binary: str
-    key_provider: str  # saved API key passed to this CLI as its own env var, if any
+    key_provider: str  # saved key passed only when B2S_AGENT_USE_API_KEY=1
     key_env: str
     login_command: str
     build: Callable[[CompileContext, str], list[str]]
+    models: tuple[ModelChoice, ...] = field(default_factory=tuple)
 
     def available(self) -> str | None:
         return shutil.which(self.binary)
 
     def command(self, ctx: CompileContext) -> list[str]:
         return self.build(ctx, build_instruction(ctx))
+
+    def validate_model(self, model: str) -> str:
+        """'' keeps the CLI default; a listed id or a well-formed custom id is accepted."""
+        value = (model or "").strip()
+        if not value or value == "default":
+            return ""
+        if not _MODEL_RE.fullmatch(value):
+            raise ValueError("invalid_model")
+        return value
+
+    def environment(self, base: dict[str, str], saved_key: str = "") -> dict[str, str]:
+        env = {k: v for k, v in base.items() if k not in _MODEL_ENV and k not in _KEY_ENV}
+        if use_api_keys_for_agents():
+            key = saved_key or base.get(self.key_env, "")
+            if key:
+                env[self.key_env] = key
+        return env
+
+    def public(self) -> list[dict[str, str]]:
+        return [{"id": m.id, "tier": m.tier} for m in self.models]
 
 
 ADAPTERS: dict[str, AgentAdapter] = {
@@ -177,6 +219,12 @@ ADAPTERS: dict[str, AgentAdapter] = {
         key_env="ANTHROPIC_API_KEY",
         login_command="docker exec -it book-to-skill-studio claude auth login",
         build=_claude_command,
+        # Aliases documented by Claude Code; each resolves to the current model.
+        models=(
+            ModelChoice("opus", "strongest"),
+            ModelChoice("sonnet", "balanced"),
+            ModelChoice("haiku", "lighter"),
+        ),
     ),
     "cli_codex": AgentAdapter(
         id="cli_codex",
@@ -186,6 +234,12 @@ ADAPTERS: dict[str, AgentAdapter] = {
         key_env="OPENAI_API_KEY",
         login_command="docker exec -it book-to-skill-studio codex login --device-auth",
         build=_codex_command,
+        # Ids from the Codex models page (December 2026).
+        models=(
+            ModelChoice("gpt-6.3-astra", "strongest"),
+            ModelChoice("gpt-6.2-sol", "balanced"),
+            ModelChoice("gpt-6.1-terra", "lighter"),
+        ),
     ),
     "cli_gemini": AgentAdapter(
         id="cli_gemini",
@@ -195,6 +249,12 @@ ADAPTERS: dict[str, AgentAdapter] = {
         key_env="GEMINI_API_KEY",
         login_command="docker exec -it book-to-skill-studio gemini",
         build=_gemini_command,
+        # Ids from the Gemini CLI model page (December 2026).
+        models=(
+            ModelChoice("gemini-3-pro-preview", "strongest"),
+            ModelChoice("gemini-2.5-pro", "balanced"),
+            ModelChoice("gemini-3-flash-preview", "lighter"),
+        ),
     ),
 }
 

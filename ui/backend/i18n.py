@@ -54,6 +54,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "extract_timeout": "A extração passou do tempo limite (B2S_EXTRACT_TIMEOUT).",
         "extract_failed": "O extrator oficial não conseguiu ler este documento. Veja os detalhes acima.",
         "invalid_ollama_url": "Endereço do Ollama não permitido. Use http(s) com localhost ou host.docker.internal (ou um host em B2S_OLLAMA_ALLOWED_HOSTS).",
+        "no_chapter_ranges": "⚠️ O extrator oficial não marcou o início e o fim dos capítulos (detectados: {detected}, método: {method}). O agente vai localizar os capítulos pelos títulos, como o GENERATION.md prevê; a seleção de capítulos não se aplica a este livro.",
+        "agent_model": "🧠 Modelo: {model}",
+        "model_default": "padrão do agente",
+        "invalid_model": "Nome de modelo inválido.",
+        "unsupported_runner": "Agente não suportado.",
     },
     "en-US": {
         "cancel_requested": "⚠️ Cancellation requested by user...",
@@ -104,6 +109,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "extract_timeout": "Extraction exceeded the time limit (B2S_EXTRACT_TIMEOUT).",
         "extract_failed": "The official extractor could not read this document. See the details above.",
         "invalid_ollama_url": "Ollama address not allowed. Use http(s) with localhost or host.docker.internal (or a host listed in B2S_OLLAMA_ALLOWED_HOSTS).",
+        "no_chapter_ranges": "⚠️ The official extractor did not mark where chapters start and end (detected: {detected}, method: {method}). The agent will locate chapters by their headings, as GENERATION.md says; chapter selection does not apply to this book.",
+        "agent_model": "🧠 Model: {model}",
+        "model_default": "agent default",
+        "invalid_model": "Invalid model name.",
+        "unsupported_runner": "Unsupported agent.",
     },
     "es-ES": {
         "cancel_requested": "⚠️ Cancelación solicitada por el usuario...",
@@ -154,6 +164,11 @@ MESSAGES: dict[str, dict[str, str]] = {
         "extract_timeout": "La extracción superó el tiempo límite (B2S_EXTRACT_TIMEOUT).",
         "extract_failed": "El extractor oficial no pudo leer este documento. Mira los detalles arriba.",
         "invalid_ollama_url": "Dirección de Ollama no permitida. Usa http(s) con localhost o host.docker.internal (o un host en B2S_OLLAMA_ALLOWED_HOSTS).",
+        "no_chapter_ranges": "⚠️ El extractor oficial no marcó dónde empiezan y terminan los capítulos (detectados: {detected}, método: {method}). El agente localizará los capítulos por sus títulos, como indica GENERATION.md; la selección de capítulos no se aplica a este libro.",
+        "agent_model": "🧠 Modelo: {model}",
+        "model_default": "predeterminado del agente",
+        "invalid_model": "Nombre de modelo inválido.",
+        "unsupported_runner": "Agente no soportado.",
     },
 }
 

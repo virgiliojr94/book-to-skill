@@ -171,6 +171,12 @@
               <p id="runnerStatusHint" class="field-hint"></p>
             </div>
 
+            <div class="field-group">
+              <label for="modelSelect" data-i18n="labelModel">Modelo</label>
+              <select id="modelSelect"></select>
+              <p id="modelHint" class="field-hint"></p>
+            </div>
+
             <div class="field-row">
               <div class="field-group">
                 <label for="languageInput" data-i18n="labelOutputLang">Idioma da Skill</label>
@@ -196,6 +202,10 @@
                 <div class="field-group">
                   <label for="purposeInput" data-i18n="labelPurpose">Para que você vai usar a skill? (opcional)</label>
                   <input id="purposeInput" type="text" maxlength="500" data-i18n-placeholder="placeholderPurpose" placeholder="ex: aplicar os frameworks do autor no meu time" />
+                </div>
+                <div class="field-group">
+                  <label for="modelCustomInput" data-i18n="labelModelCustom">Outro modelo (opcional)</label>
+                  <input id="modelCustomInput" type="text" maxlength="80" data-i18n-placeholder="placeholderModelCustom" placeholder="ex: sonnet[1m]" />
                 </div>
                 <div class="field-group">
                   <label for="depthInput" data-i18n="labelDepth">Profundidade</label>

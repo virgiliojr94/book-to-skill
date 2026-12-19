@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator
 
-from .adapters import ADAPTERS, CompileContext, get_adapter
+from .adapters import ADAPTERS, CompileContext, get_adapter, use_api_keys_for_agents
 from .auth import check_cli_auth_status, get_effective_key
 from .config import (
     AGENT_TIMEOUT_SECONDS,
@@ -63,6 +63,7 @@ class JobRequest:
     selected_chapters: list[int] | None = None
     purpose: str = ""
     depth: str = "reference"  # reference | study
+    model: str = ""  # empty = the agent CLI's default model
 
 
 @dataclass
@@ -145,10 +146,13 @@ class JobManager:
         self.jobs: dict[str, JobState] = {}
 
     def detect_environment(self) -> dict[str, Any]:
+        # Agents run on their own login. A saved API key counts only when the
+        # user opted in with B2S_AGENT_USE_API_KEY=1.
+        keys = use_api_keys_for_agents()
         auth_probes = {
-            "cli_claude": check_cli_auth_status("claude") or bool(get_effective_key("anthropic")),
-            "cli_codex": check_cli_auth_status("codex") or bool(get_effective_key("openai")),
-            "cli_gemini": check_cli_auth_status("gemini") or bool(get_effective_key("gemini")),
+            "cli_claude": check_cli_auth_status("claude") or (keys and bool(get_effective_key("anthropic"))),
+            "cli_codex": check_cli_auth_status("codex") or (keys and bool(get_effective_key("openai"))),
+            "cli_gemini": check_cli_auth_status("gemini") or (keys and bool(get_effective_key("gemini"))),
         }
         clis = {}
         for key, adapter in ADAPTERS.items():
@@ -159,6 +163,8 @@ class JobManager:
                 "available": binary_path is not None,
                 "authenticated": bool(auth_probes.get(key, False)),
                 "login_command": adapter.login_command,
+                "models": adapter.public(),
+                "billing": "api_key" if keys else "login",
             }
         core = core_available()
         return {
@@ -189,8 +195,10 @@ class JobManager:
         return self.jobs.get(job_id)
 
     def start_job(self, req: JobRequest) -> JobState:
-        if not get_adapter(req.runner_mode):
+        adapter = get_adapter(req.runner_mode)
+        if not adapter:
             raise ValueError("unsupported_runner")
+        req.model = adapter.validate_model(req.model)  # raises ValueError("invalid_model")
         slug = slugify(req.slug or Path(req.source_path).stem)
         job_id = uuid.uuid4().hex[:12]
         job = JobState(
@@ -279,7 +287,8 @@ class JobManager:
                 raise JobFailed(t(lang, "file_not_found", source=source.name))
 
             extraction = await self._extract(job, req, source, job_dir)
-            chapters = self._selected_chapters(extraction.chapters(), req.selected_chapters)
+            all_chapters = extraction.chapters()
+            chapters = self._selected_chapters(all_chapters, req.selected_chapters)
 
             job.update_stage("distill", 30)
             ctx = CompileContext(
@@ -293,8 +302,10 @@ class JobManager:
                 language=req.language,
                 depth="study" if req.depth == "study" else "reference",
                 purpose=req.purpose[:500],
-                chapters=chapters if req.selected_chapters else [],
+                chapters=chapters if (req.selected_chapters and all_chapters) else [],
                 python=python_bin(),
+                model=req.model,
+                has_chapter_ranges=bool(all_chapters),
             )
             ctx.skills_home.mkdir(parents=True, exist_ok=True)
             await self._run_agent(job, req, ctx)
@@ -359,6 +370,17 @@ class JobManager:
         )
         if not int(meta.get("chars") or 0):
             raise JobFailed(t(lang, "no_text_extracted"))
+        if not meta.get("chapter_ranges"):
+            # Documented fallback (GENERATION.md Step 7): without chapter_ranges the
+            # agent locates chapters by their headings. Say so instead of hiding it.
+            job.log(
+                t(
+                    lang,
+                    "no_chapter_ranges",
+                    detected=int(meta.get("chapters_detected") or 0),
+                    method=meta.get("chapters_method") or "none",
+                )
+            )
         return extraction
 
     @staticmethod
@@ -379,14 +401,12 @@ class JobManager:
 
         cmd = adapter.command(ctx)
         job.log(t(lang, "cli_running", label=adapter.label))
+        job.log(t(lang, "agent_model", model=ctx.model or t(lang, "model_default")))
 
-        env = os.environ.copy()
+        env = adapter.environment(os.environ.copy(), get_effective_key(adapter.key_provider))
         env["BOOK_SKILL_WORKDIR"] = str(ctx.workdir)
         env["PYTHON_BIN"] = ctx.python
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        key = get_effective_key(adapter.key_provider)
-        if key and not env.get(adapter.key_env):
-            env[adapter.key_env] = key
 
         proc = await asyncio.create_subprocess_exec(
             *cmd,

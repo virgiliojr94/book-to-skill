@@ -78,6 +78,7 @@ class StudioTestCase(unittest.TestCase):
                 "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
                 "FAKE_AGENT_MODE": self.agent_mode,
                 "FAKE_AGENT_ARGV": str(self.argv_file),
+                "FAKE_AGENT_ENV": str(self.base / "agent-env.json"),
             },
         )
         self.env.start()
@@ -382,6 +383,75 @@ class BrokenFormatTests(GateFailureTests):
     def test_broken_frontmatter_fails_validation(self) -> None:
         job = self.run_job(self.write_book(), "broken")
         self._assert_rejected(job, "validate_skill")
+
+
+class RegressionTests(StudioTestCase):
+    """Bugs found in the first real run on a user's machine (2026-12-19)."""
+
+    def test_claude_rules_use_edit_not_write(self) -> None:
+        ctx = AdapterTests._ctx(self)
+        cmd = self.adapters.ADAPTERS["cli_claude"].command(ctx)
+        self.assertFalse(any(arg.startswith("Write(") for arg in cmd))
+        self.assertTrue(any(arg.startswith("Edit(//") for arg in cmd))
+
+    def test_no_model_flag_unless_one_is_chosen(self) -> None:
+        for adapter in self.adapters.ADAPTERS.values():
+            self.assertNotIn("--model", adapter.command(AdapterTests._ctx(self)), adapter.id)
+            cmd = adapter.command(AdapterTests._ctx(self, model="some-model"))
+            self.assertEqual(cmd[cmd.index("--model") + 1], "some-model", adapter.id)
+            self.assertTrue(adapter.models, adapter.id)
+            self.assertNotIn("claude-3-5-sonnet-latest", [m.id for m in adapter.models])
+
+    def test_model_env_and_api_keys_do_not_reach_the_agent(self) -> None:
+        # The .env example used to set ANTHROPIC_MODEL=claude-3-5-sonnet-latest,
+        # which Claude Code reads; an API key would also switch it off the plan.
+        with patch.dict(os.environ, {"ANTHROPIC_MODEL": "claude-3-5-sonnet-latest", "ANTHROPIC_API_KEY": "sk-test"}):
+            self.auth.save_provider_key("anthropic", "sk-saved")
+            job = self.run_job(self.write_book(), "clean-env")
+        self.assertEqual(job["status"], "completed", job["logs"])
+        seen = json.loads((self.base / "agent-env.json").read_text(encoding="utf-8"))
+        self.assertNotIn("ANTHROPIC_MODEL", seen)
+        self.assertNotIn("ANTHROPIC_API_KEY", seen)
+        self.assertIn("BOOK_SKILL_WORKDIR", seen)
+        argv = json.loads(self.argv_file.read_text(encoding="utf-8"))
+        self.assertNotIn("--model", argv)
+
+    def test_api_key_reaches_the_agent_only_when_opted_in(self) -> None:
+        self.auth.save_provider_key("anthropic", "sk-saved")
+        with patch.dict(os.environ, {"B2S_AGENT_USE_API_KEY": "1"}):
+            self.run_job(self.write_book(), "opt-in")
+        seen = json.loads((self.base / "agent-env.json").read_text(encoding="utf-8"))
+        self.assertEqual(seen.get("ANTHROPIC_API_KEY"), "sk-saved")
+
+    def test_chosen_model_reaches_the_agent_and_bad_names_are_refused(self) -> None:
+        job = self.run_job(self.write_book(), "with-model", model="sonnet")
+        self.assertEqual(job["status"], "completed", job["logs"])
+        argv = json.loads(self.argv_file.read_text(encoding="utf-8"))
+        self.assertEqual(argv[argv.index("--model") + 1], "sonnet")
+        resp = self.client.post(
+            "/api/jobs",
+            json={"source_path": "field-guide.md", "slug": "x", "runner_mode": "cli_claude", "model": "opus; rm -rf /"},
+            headers=self.headers,
+        )
+        self.assertEqual(resp.status_code, 400)
+
+    def test_models_are_listed_for_the_picker(self) -> None:
+        clis = self.client.get("/api/health", headers=self.headers).json()["environment"]["clis"]
+        self.assertEqual([m["id"] for m in clis["cli_claude"]["models"]], ["opus", "sonnet", "haiku"])
+        self.assertEqual(clis["cli_claude"]["billing"], "login")
+
+    def test_book_without_chapter_ranges_uses_the_documented_fallback(self) -> None:
+        book = self.cfg.BOOKS_DIR / "no-headings.txt"
+        book.write_text("Plain prose about incident response and the Triage Window. " * 200, encoding="utf-8")
+        data = self.client.post("/api/inspect", json={"source_path": "no-headings.txt"}, headers=self.headers).json()
+        self.assertEqual(data["chapters"], [])
+        self.assertIn("chapters_detected", data)
+        job = self.run_job(book, "no-chapters", selected_chapters=[1])
+        self.assertTrue(any("GENERATION.md" in line for line in job["logs"]), job["logs"])
+        brief = json.loads(self.argv_file.read_text(encoding="utf-8"))
+        brief = brief[brief.index("-p") + 1]
+        self.assertIn("has no chapter_ranges", brief)
+        self.assertNotIn("Generate chapter files only for these chapters", brief)
 
 
 class AgentCrashTests(StudioTestCase):

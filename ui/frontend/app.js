@@ -593,7 +593,9 @@ async function inspectSelectedBook() {
     state.inspection = data;
     $("slugInput").value = data.suggested_slug;
     $("inspectTitle").textContent = data.source_name;
-    $("inspectMeta").textContent = t("chaptersFound", { count: data.chapters.length });
+    $("inspectMeta").textContent = data.chapters.length
+      ? t("chaptersFound", { count: data.chapters.length })
+      : t("noChapterRanges");
 
     const list = $("chaptersList");
     list.innerHTML = "";
@@ -617,8 +619,30 @@ async function inspectSelectedBook() {
   }
 }
 
+function renderModelOptions() {
+  const select = $("modelSelect");
+  if (!select) return;
+  const mode = $("runnerMode").value;
+  const cli = (state.environment && state.environment.clis && state.environment.clis[mode]) || {};
+  const previous = select.value;
+  select.innerHTML = "";
+  const def = document.createElement("option");
+  def.value = "";
+  def.textContent = t("modelDefault");
+  select.appendChild(def);
+  for (const m of cli.models || []) {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = `${m.id} · ${t(`tier_${m.tier}`)}`;
+    select.appendChild(opt);
+  }
+  if ([...select.options].some((o) => o.value === previous)) select.value = previous;
+  $("modelHint").textContent = cli.billing === "api_key" ? t("modelHintApi") : t("modelHintLogin");
+}
+
 function updateRunnerFields() {
   const mode = $("runnerMode").value;
+  renderModelOptions();
 
   const hint = $("runnerStatusHint");
   const env = state.environment;
@@ -783,6 +807,7 @@ async function startGeneration(ev) {
     selected_chapters: selectedChapters.length ? selectedChapters : null,
     purpose: $("purposeInput").value.trim(),
     depth: $("depthInput").value,
+    model: $("modelCustomInput").value.trim() || $("modelSelect").value,
   };
 
   try {
