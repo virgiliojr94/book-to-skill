@@ -1,0 +1,9 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+httpx>=0.27.0
+pypdf>=5.0.0
+pdfminer.six>=20240706
+ebooklib>=0.18
+python-docx>=1.1.2
+beautifulsoup4>=4.12.3

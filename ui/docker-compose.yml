@@ -1,0 +1,35 @@
+services:
+  book-to-skill-ui:
+    build:
+      context: ..
+      dockerfile: ui/Dockerfile
+      args:
+        # Use 'lite' (fast, lightweight) or 'full' (adds docling for code/tables)
+        BUILD_PROFILE: ${BUILD_PROFILE:-lite}
+        # Agent CLIs for OAuth login: 'all' | 'claude' | 'codex' | 'gemini' | 'none'
+        INSTALL_AGENT_CLI: ${INSTALL_AGENT_CLI:-all}
+    container_name: book-to-skill-studio
+    ports:
+      - "${B2S_PORT:-8090}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - B2S_BOOKS_DIR=/data/books
+      - B2S_SKILLS_DIR=/data/skills
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    volumes:
+      - ./books:/data/books
+      - ./skills:/data/skills
+      # Persistent OAuth sessions (Claude Code, Codex, Gemini CLI)
+      - agent_claude_auth:/root/.claude
+      - agent_codex_auth:/root/.codex
+      - agent_gemini_auth:/root/.gemini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  agent_claude_auth:
+  agent_codex_auth:
+  agent_gemini_auth:
