@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book-to-Skill Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+  <a href="#mainContent" id="skip-link" class="skip-link" data-i18n="skipLink">Pular para o conteúdo principal</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark brand-mascot" aria-hidden="true">
+          <img src="/static/assets/mascot.webp" alt="" />
+        </div>
+        <div class="brand-copy">
+          <h1>Book-to-Skill <span class="brand-tag">Studio</span></h1>
+          <p class="subtitle" data-i18n="subtitle">Transforme livros em conhecimento pronto para IA</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navegação principal">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="create">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="tabCreate">Criar Skill</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pipeline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span data-i18n="tabProgress">Progresso</span>
+          <span id="jobBadge" class="pill pill-live hidden">0</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="skills">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span data-i18n="tabSkills">Minhas Skills</span>
+          <span id="skillsCountBadge" class="pill">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switcher" role="group" aria-label="Idioma da interface">
+          <button type="button" class="lang-btn" data-lang="pt-BR">PT</button>
+          <button type="button" class="lang-btn" data-lang="en-US">EN</button>
+          <button type="button" class="lang-btn" data-lang="es-ES">ES</button>
+        </div>
+
+        <button id="btnAccounts" class="env-pill env-pill-btn" type="button">
+          <span id="accountsDot" class="status-dot"></span>
+          <span data-i18n="btnConnectAccount">Conectar Conta</span>
+          <span id="accountsBadge" class="pill">0</span>
+        </button>
+
+        <button id="btnThemeToggle" class="icon-btn" type="button" aria-label="Alternar tema claro e escuro">
+          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="iconMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container">
+    <!-- TAB 1: CRIAR SKILL -->
+    <section id="tab-create" class="tab-panel active">
+      <div class="mascot-banner">
+        <img class="mascot-banner-img" src="/static/assets/mascot.webp" alt="" />
+        <div class="mascot-banner-copy">
+          <strong data-i18n="bannerTitle">Transforme qualquer livro em uma Skill pronta para usar</strong>
+          <span data-i18n="bannerDesc">Envie seu PDF, EPUB ou Word. O seu agente de IA compila a skill pelo fluxo oficial do book-to-skill, e ela só entra na biblioteca se passar nas verificações.</span>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <!-- Coluna esquerda: Livro -->
+        <div class="card">
+          <div class="card-header">
+            <div class="step-heading">
+              <span class="step-num">1</span>
+              <div>
+                <h2 data-i18n="step1Title">Escolha o Livro</h2>
+                <p class="card-desc" data-i18n="step1Desc">Envie um arquivo do seu computador ou selecione um já salvo.</p>
+              </div>
+            </div>
+            <button id="btnRefreshBooks" class="btn btn-ghost btn-sm" type="button" aria-label="Atualizar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button">
+            <input type="file" id="fileInput" hidden accept=".pdf,.epub,.docx,.md,.markdown,.txt,.html,.htm,.rtf,.mobi,.azw3" />
+            <div class="dropzone-badge" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="dropzone-title"><span data-i18n="dropTitlePrefix">Arraste seu livro aqui ou </span><span class="text-accent" data-i18n="dropTitleAction">clique para enviar</span></p>
+            <p class="dropzone-hint" data-i18n="dropHint">PDF, EPUB, Word (DOCX), Markdown ou TXT</p>
+          </div>
+
+          <div class="field-group">
+            <label for="bookSelect" data-i18n="labelSelectBook">Ou escolha um livro já enviado</label>
+            <div class="inline-row">
+              <select id="bookSelect">
+                <option value="" data-i18n="selectBookNone">Nenhum livro selecionado</option>
+              </select>
+              <button id="btnInspect" class="btn btn-secondary" type="button" disabled>
+                <span data-i18n="btnViewChapters">Ver capítulos</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="inspectionBox" class="inspection-box hidden">
+            <div class="inspection-header">
+              <div>
+                <strong id="inspectTitle"></strong>
+                <p id="inspectMeta" class="muted"></p>
+              </div>
+              <div class="inline-row">
+                <button type="button" id="btnSelectAllCh" class="btn-link" data-i18n="btnAll">Todos</button>
+                <span class="divider-dot">·</span>
+                <button type="button" id="btnSelectNoneCh" class="btn-link" data-i18n="btnNone">Nenhum</button>
+              </div>
+            </div>
+            <div id="chaptersList" class="chapters-list"></div>
+          </div>
+        </div>
+
+        <!-- Coluna direita: Configuração simples -->
+        <div class="card">
+          <div class="card-header">
+            <div class="step-heading">
+              <span class="step-num">2</span>
+              <div>
+                <h2 data-i18n="step2Title">Configurar Geração</h2>
+                <p class="card-desc" data-i18n="step2Desc">Escolha o nome, a IA conectada e o idioma desejado.</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="generateForm" class="form-stack">
+            <div class="field-group">
+              <label for="slugInput" data-i18n="labelSkillName">Nome da Skill</label>
+              <input id="slugInput" type="text" data-i18n-placeholder="placeholderSkillName" placeholder="Vazio: o agente escolhe pelo título e autor" />
+            </div>
+
+            <div class="field-group">
+              <div class="label-between">
+                <label for="runnerMode" data-i18n="labelWhichAi">Qual IA usar?</label>
+                <button type="button" id="btnQuickConnect" class="btn-link" data-i18n="btnQuickConnect">Conectar conta →</button>
+              </div>
+              <select id="runnerMode">
+                <optgroup id="optGroupAgents" label="Agente que segue o fluxo oficial">
+                  <option value="cli_claude" data-i18n="optClaudeOauth">Claude (Minha Conta Pro / Max)</option>
+                  <option value="cli_codex" data-i18n="optCodexOauth">ChatGPT / Codex (Minha Conta Plus / Pro)</option>
+                  <option value="cli_gemini" data-i18n="optGeminiCli">Gemini CLI</option>
+                </optgroup>
+              </select>
+              <p id="runnerStatusHint" class="field-hint"></p>
+            </div>
+
+            <div class="field-group">
+              <div class="label-between">
+                <label for="modelSelect" data-i18n="labelModel">Modelo</label>
+                <button type="button" id="btnRefreshModels" class="btn-link" data-i18n="btnRefreshModels">Atualizar lista</button>
+              </div>
+              <select id="modelSelect"></select>
+              <p id="modelSource" class="field-hint"></p>
+              <p id="modelHint" class="field-hint"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="languageInput" data-i18n="labelOutputLang">Idioma da Skill</label>
+                <select id="languageInput">
+                  <option value="pt-BR">Português</option>
+                  <option value="en-US">English</option>
+                  <option value="es-ES">Español</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="extractionMode" data-i18n="labelBookType">Tipo de Livro</label>
+                <select id="extractionMode">
+                  <option value="auto" data-i18n="optBookNormal">Leitura normal (mais rápido)</option>
+                  <option value="technical" data-i18n="optBookTech">Livro técnico (código e tabelas)</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="advanced-box">
+              <summary data-i18n="advancedOptions">Opções avançadas</summary>
+              <div class="advanced-content">
+                <div class="field-group">
+                  <label for="purposeInput" data-i18n="labelPurpose">Para que você vai usar a skill? (opcional)</label>
+                  <input id="purposeInput" type="text" maxlength="500" data-i18n-placeholder="placeholderPurpose" placeholder="ex: aplicar os frameworks do autor no meu time" />
+                </div>
+                <div class="field-group">
+                  <label for="modelCustomInput" data-i18n="labelModelCustom">Outro modelo (opcional)</label>
+                  <input id="modelCustomInput" type="text" maxlength="80" data-i18n-placeholder="placeholderModelCustom" placeholder="ex: sonnet[1m]" />
+                </div>
+                <div class="field-group">
+                  <label for="depthInput" data-i18n="labelDepth">Profundidade</label>
+                  <select id="depthInput">
+                    <option value="reference" data-i18n="optDepthReference">Referência (essencial para decidir)</option>
+                    <option value="study" data-i18n="optDepthStudy">Estudo (com exemplos trabalhados)</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <button type="submit" id="btnGenerate" class="btn btn-primary btn-lg" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span data-i18n="btnGenerate">Gerar Skill</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROGRESSO -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="pipelineTitle" data-i18n="pipelineEmptyTitle">Nenhuma geração em andamento</h2>
+            <p id="pipelineSubtitle" class="muted" data-i18n="pipelineEmptySub">Escolha um livro na aba Criar Skill para começar.</p>
+          </div>
+          <div class="inline-row">
+            <button id="btnCopyLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="btnCopyDetails">Copiar detalhes</button>
+            <button id="btnOpenGeneratedSkill" class="btn btn-primary hidden" type="button" data-i18n="btnOpenReadySkill">Ver Skill Pronta</button>
+            <button id="btnCancelJob" class="btn btn-danger hidden" type="button" data-i18n="btnCancel">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepper">
+          <div class="step" data-stage="extract"><span class="step-dot">1</span><div><strong data-i18n="stage1Title">Leitura</strong><small data-i18n="stage1Sub">Extrator oficial</small></div></div>
+          <div class="step" data-stage="distill"><span class="step-dot">2</span><div><strong data-i18n="stage2Title">Compilação</strong><small data-i18n="stage2Sub">Agente segue o SKILL.md</small></div></div>
+          <div class="step" data-stage="validate"><span class="step-dot">3</span><div><strong data-i18n="stage3Title">Verificações</strong><small data-i18n="stage3Sub">Formato, segurança, fidelidade</small></div></div>
+          <div class="step" data-stage="library"><span class="step-dot">4</span><div><strong data-i18n="stage4Title">Biblioteca</strong><small data-i18n="stage4Sub">Só entra se passar</small></div></div>
+        </div>
+
+        <div class="progress-wrapper">
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+          <span id="progressLabel" class="progress-label">0%</span>
+        </div>
+
+        <div id="pipelineAlert" class="alert-banner hidden" role="alert">
+          <div class="alert-banner-copy">
+            <strong id="pipelineAlertTitle"></strong>
+            <p id="pipelineAlertText"></p>
+          </div>
+          <div class="inline-row">
+            <button id="btnAlertAccounts" class="btn btn-primary btn-sm hidden" type="button" data-i18n="btnConnectAccount">Conectar Conta</button>
+            <button id="btnAlertRetry" class="btn btn-secondary btn-sm" type="button" data-i18n="btnAlertRetry">Voltar e ajustar</button>
+          </div>
+        </div>
+
+        <div class="terminal-shell">
+          <div class="terminal-bar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title" data-i18n="terminalHeader">Acompanhamento em tempo real</span>
+          </div>
+          <pre id="logOutput" class="log-terminal" data-i18n="terminalWaiting">Aguardando início...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MINHAS SKILLS -->
+    <section id="tab-skills" class="tab-panel">
+      <div class="skills-layout">
+        <aside class="card skills-sidebar">
+          <div class="card-header">
+            <h2 data-i18n="skillsHeading">Minhas Skills</h2>
+            <button id="btnImportSkill" class="btn btn-ghost btn-sm" type="button" data-i18n="btnImportSkill">Importar .zip</button>
+            <input id="importSkillInput" type="file" accept=".zip" class="hidden" />
+            <button id="btnRefreshSkills" class="btn btn-ghost btn-sm" type="button" aria-label="Atualizar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+
+          <input id="skillSearchInput" class="search-input" type="search" data-i18n-placeholder="searchSkillPlaceholder" placeholder="Buscar skill..." />
+
+          <div id="skillsList" class="skills-list"></div>
+
+          <div id="fileTreeSection" class="file-tree-section hidden">
+            <h3 data-i18n="filesHeading">Arquivos</h3>
+            <div id="fileTree" class="file-tree"></div>
+          </div>
+        </aside>
+
+        <section class="card skills-editor-pane">
+          <div class="card-header">
+            <div>
+              <h2 id="editorFileTitle" data-i18n="selectSkillTitle">Selecione uma skill</h2>
+              <p id="editorSkillMeta" class="muted" data-i18n="selectSkillSub">Visualize, edite ou baixe seus arquivos prontos.</p>
+            </div>
+            <div class="inline-row" id="editorActions" style="display: none;">
+              <div class="segmented" role="group">
+                <button id="btnModePreview" class="seg-btn active" type="button" data-i18n="modeRead">Leitura</button>
+                <button id="btnModeEdit" class="seg-btn" type="button" data-i18n="modeEdit">Editar</button>
+              </div>
+              <button id="btnCopyFile" class="btn btn-ghost btn-sm" type="button" data-i18n="btnCopy">Copiar</button>
+              <button id="btnSaveFile" class="btn btn-primary btn-sm hidden" type="button" data-i18n="btnSave">Salvar</button>
+              <button id="btnDownloadZip" class="btn btn-secondary btn-sm" type="button" data-i18n="btnDownloadZip">Baixar .zip</button>
+              <button id="btnDeleteSkill" class="btn btn-danger btn-sm" type="button" data-i18n="btnDelete">Excluir</button>
+            </div>
+          </div>
+
+          <div id="editorEmptyState" class="empty-state">
+            <div class="empty-mascot" aria-hidden="true">
+              <img src="/static/assets/mascot.webp" alt="" />
+            </div>
+            <h3 data-i18n="emptySkillsTitle">Nenhuma skill aberta</h3>
+            <p data-i18n="emptySkillsDesc">Escolha uma skill na lateral para ler ou baixar, ou crie uma nova agora.</p>
+            <button id="btnGoCreate" class="btn btn-primary" type="button" data-i18n="btnCreateFirst">Criar minha primeira Skill</button>
+          </div>
+
+          <div id="qualityPanel" class="quality-panel hidden" aria-live="polite"></div>
+          <article id="markdownPreview" class="markdown-preview hidden"></article>
+          <textarea id="fileEditor" class="code-editor hidden" spellcheck="false"></textarea>
+        </section>
+      </div>
+
+      <!-- BOTÃO FLUTUANTE DO CHAT (ABA MINHAS SKILLS) -->
+      <button id="btnFloatingChat" class="chat-fab" type="button" aria-label="Abrir chat com as Skills">
+        <img src="/static/assets/mascot.webp" alt="" class="chat-fab-avatar" />
+        <span data-i18n="chatFabLabel">Chat com Skills</span>
+      </button>
+
+      <!-- JANELA FLUTUANTE DE CHAT -->
+      <div id="floatingChatWidget" class="chat-floating-widget hidden" role="dialog" aria-label="Chat com Skills">
+        <div class="chat-widget-header">
+          <div class="chat-widget-brand">
+            <img src="/static/assets/mascot.webp" alt="" class="chat-widget-avatar" />
+            <div>
+              <strong data-i18n="chatWidgetTitle">Chat com suas Skills</strong>
+              <span class="muted" data-i18n="chatWidgetSub">Pergunte enquanto lê seus arquivos</span>
+            </div>
+          </div>
+          <div class="inline-row">
+            <button id="btnClearChat" class="btn btn-ghost btn-sm" type="button" data-i18n="chatClear">Limpar</button>
+            <button id="btnCloseFloatingChat" class="icon-btn icon-btn-sm" type="button" aria-label="Fechar chat">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-widget-controls">
+          <select id="chatSkillSelect" class="chat-select" aria-label="Selecionar skill"></select>
+          <select id="chatProviderSelect" class="chat-select" aria-label="Selecionar IA">
+            <option value="" data-i18n="chatProviderAuto">IA Automática</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI</option>
+            <option value="ollama">Ollama</option>
+          </select>
+          <select id="chatModelSelect" class="chat-select hidden" aria-label="Modelo"></select>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-composer">
+          <input id="chatInput" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Pergunte qualquer coisa sobre este livro..." autocomplete="off" />
+          <button id="btnSendChat" class="btn btn-primary btn-sm" type="submit" data-i18n="chatSend">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE CONTAS (OAUTH + CHAVES) -->
+  <div id="accountsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountsModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h2 id="accountsModalTitle" data-i18n="modalAccountsTitle">Conectar Contas</h2>
+          <p class="card-desc" data-i18n="modalAccountsDesc">Entre com sua assinatura Claude, ChatGPT ou Google via OAuth, ou salve uma chave de API.</p>
+        </div>
+        <button id="btnCloseAccounts" class="icon-btn" type="button" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-section-title" data-i18n="modalSectionOauth">Login direto com sua conta (OAuth)</div>
+      <div id="oauthAccountsGrid" class="accounts-grid"></div>
+
+      <div id="oauthFlowBox" class="oauth-flow-box hidden">
+        <div class="oauth-flow-header">
+          <strong id="oauthFlowTitle"></strong>
+          <span id="oauthFlowMessage" class="muted"></span>
+        </div>
+
+        <div id="oauthDeviceCodeWrap" class="oauth-device-wrap hidden">
+          <span class="muted" data-i18n="oauthDeviceCodeLabel">Código de verificação:</span>
+          <div class="inline-row">
+            <strong id="oauthDeviceCode" class="device-code-pill"></strong>
+            <button id="btnCopyDeviceCode" class="btn btn-secondary btn-sm" type="button" data-i18n="btnCopyCode">Copiar código</button>
+          </div>
+        </div>
+
+        <div id="oauthLinkWrap" class="hidden">
+          <a id="oauthAuthLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btnOpenAuthLink">
+            Abrir página de login no navegador ↗
+          </a>
+        </div>
+
+        <div id="oauthCodeInputWrap" class="oauth-code-form hidden">
+          <label for="oauthCodeInput" data-i18n="labelPasteCode">Cole aqui o código exibido após autorizar no navegador:</label>
+          <div class="inline-row">
+            <input id="oauthCodeInput" type="text" data-i18n-placeholder="placeholderPasteCode" placeholder="Cole o código de autorização..." autocomplete="off" />
+            <button id="btnSubmitOAuthCode" class="btn btn-primary" type="button" data-i18n="btnConfirm">Confirmar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section-title" style="margin-top: 16px;" data-i18n="modalSectionKeys">Ou salve uma chave de API</div>
+      <div class="api-keys-list">
+        <div class="api-key-row">
+          <div>
+            <strong>Google Gemini</strong>
+            <span id="statusKeyGemini" class="account-status"></span>
+          </div>
+          <div class="inline-row">
+            <input id="saveKeyGemini" type="password" placeholder="AIza..." autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" type="button" data-save-key="gemini" data-i18n="btnSave">Salvar</button>
+          </div>
+        </div>
+
+        <div class="api-key-row">
+          <div>
+            <strong>Groq</strong>
+            <span id="statusKeyGroq" class="account-status"></span>
+          </div>
+          <div class="inline-row">
+            <input id="saveKeyGroq" type="password" placeholder="gsk_..." autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" type="button" data-save-key="groq" data-i18n="btnSave">Salvar</button>
+          </div>
+        </div>
+
+        <div class="api-key-row">
+          <div>
+            <strong>Anthropic</strong>
+            <span id="statusKeyAnthropic" class="account-status"></span>
+          </div>
+          <div class="inline-row">
+            <input id="saveKeyAnthropic" type="password" placeholder="sk-ant-..." autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" type="button" data-save-key="anthropic" data-i18n="btnSave">Salvar</button>
+          </div>
+        </div>
+
+        <div class="api-key-row">
+          <div>
+            <strong>OpenAI</strong>
+            <span id="statusKeyOpenai" class="account-status"></span>
+          </div>
+          <div class="inline-row">
+            <input id="saveKeyOpenai" type="password" placeholder="sk-..." autocomplete="off" />
+            <button class="btn btn-secondary btn-sm" type="button" data-save-key="openai" data-i18n="btnSave">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/i18n.js?v=2"></script>
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

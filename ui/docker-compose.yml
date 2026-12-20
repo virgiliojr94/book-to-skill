@@ -1,0 +1,44 @@
+services:
+  book-to-skill-ui:
+    build:
+      context: ..
+      dockerfile: ui/Dockerfile
+      args:
+        # Use 'lite' (fast, lightweight) or 'full' (adds docling for code/tables)
+        BUILD_PROFILE: ${BUILD_PROFILE:-lite}
+        # Agent CLIs that compile skills: 'all' | 'claude' | 'codex' | 'gemini' | 'none'
+        INSTALL_AGENT_CLI: ${INSTALL_AGENT_CLI:-all}
+        # Your host user id (run `id -u` / `id -g`) so ./books and ./skills stay writable
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    container_name: book-to-skill-studio
+    ports:
+      # Local machine only. Do not change to 0.0.0.0: the Studio holds agent logins.
+      - "127.0.0.1:${B2S_PORT:-8090}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - B2S_BOOKS_DIR=/data/books
+      - B2S_SKILLS_DIR=/data/skills
+      - B2S_STATE_DIR=/data/studio
+      - B2S_PUBLIC_URL=http://127.0.0.1:${B2S_PORT:-8090}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    volumes:
+      - ./books:/data/books
+      - ./skills:/data/skills
+      # Studio state: access token, saved keys, job work areas, gate reports
+      - studio_state:/data/studio
+      # Persistent agent logins (Claude Code, Codex, Gemini CLI)
+      - agent_claude_auth:/home/app/.claude
+      - agent_codex_auth:/home/app/.codex
+      - agent_gemini_auth:/home/app/.gemini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  studio_state:
+  agent_claude_auth:
+  agent_codex_auth:
+  agent_gemini_auth:

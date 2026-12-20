@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+books/
+skills/
+data/
+tests/
+.pytest_cache/

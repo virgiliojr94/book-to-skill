@@ -53,3 +53,21 @@ class TestSupportNote:
 
         lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.strip()]
         assert len(lines) <= 2
+
+
+class TestStudioTip:
+    def test_points_at_the_studio(self, capsys, monkeypatch):
+        monkeypatch.delenv("BOOK_TO_SKILL_STUDIO", raising=False)
+        utils.print_studio_tip()
+
+        captured = capsys.readouterr()
+        assert "Book-to-Skill Studio" in captured.out
+        assert utils.STUDIO_URL in captured.out
+        assert captured.err == ""
+        assert len([ln for ln in captured.out.splitlines() if ln.strip()]) == 1
+
+    def test_silent_when_the_studio_runs_the_extractor(self, capsys, monkeypatch):
+        monkeypatch.setenv("BOOK_TO_SKILL_STUDIO", "1")
+        utils.print_studio_tip()
+
+        assert capsys.readouterr().out == ""

@@ -173,6 +173,27 @@ git clone https://github.com/virgiliojr94/book-to-skill.git ~/.claude/skills/boo
 
 ---
 
+## 🖥️ Visual interface (Book-to-Skill Studio)
+
+Prefer a browser to a terminal? **Book-to-Skill Studio** is an optional local web
+interface in [`ui/`](ui/README.md). Upload a book, review the chapters the
+extractor found, pick your agent (Claude Code, Codex or Gemini CLI) and a model,
+and follow the conversion live. It runs the same official flow as the CLI, and a
+skill joins the library only after it passes the format, security and fidelity
+checks.
+
+```bash
+cd ui
+docker compose up --build -d
+docker compose logs book-to-skill-ui | grep token   # open the printed http://127.0.0.1:8090/#token=... address
+```
+
+It runs on your machine (127.0.0.1) with your own agent login. A chat in a web
+app cannot start it for you; run it from a terminal. Details and the
+non-Docker option: [ui/README.md](ui/README.md).
+
+---
+
 ## ❓ FAQ
 
 Common questions — "why not just dump the PDF?", cost, privacy, non-book inputs, multi-file books.
