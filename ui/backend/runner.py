@@ -54,6 +54,10 @@ logger = logging.getLogger("book_to_skill_studio.runner")
 _LOG_LINE_LIMIT = 2000
 
 
+class UnsupportedRunner(ValueError):
+    """The runner mode names no agent adapter."""
+
+
 @dataclass
 class JobRequest:
     source_path: str
@@ -198,8 +202,8 @@ class JobManager:
     def start_job(self, req: JobRequest) -> JobState:
         adapter = get_adapter(req.runner_mode)
         if not adapter:
-            raise ValueError("unsupported_runner")
-        req.model = adapter.validate_model(req.model)  # raises ValueError("invalid_model")
+            raise UnsupportedRunner("unsupported_runner")
+        req.model = adapter.validate_model(req.model)  # raises InvalidModel
         # Empty name: the agent names the skill from title and author (Step 5).
         slug = slugify(req.slug) if req.slug.strip() else ""
         job_id = uuid.uuid4().hex[:12]

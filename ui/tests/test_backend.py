@@ -120,7 +120,7 @@ class StudioTestCase(unittest.TestCase):
             if job["status"] not in {"queued", "running"}:
                 return job
             time.sleep(0.2)
-        self.fail("job did not finish")
+        raise AssertionError("job did not finish")
 
     def gate(self, job: dict, name: str) -> dict:
         return next(g for g in job["quality"]["gates"] if g["name"] == name)

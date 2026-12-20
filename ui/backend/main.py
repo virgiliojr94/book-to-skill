@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .adapters import InvalidModel
 from .auth import oauth_manager, save_provider_key
 from .config import (
     BOOKS_DIR,
@@ -32,7 +33,7 @@ from .i18n import normalize_lang, t
 from .model_catalog import agent_models, provider_models
 from .model_catalog import clear_cache as clear_model_cache
 from .providers import chat_providers
-from .runner import JobRequest, job_manager
+from .runner import JobRequest, UnsupportedRunner, job_manager
 from .security import TOKEN_HEADER, get_token, token_matches
 from .skills_store import (
     ImportRejected,
@@ -226,7 +227,7 @@ async def api_oauth_start(payload: OAuthStartPayload) -> dict[str, Any]:
     try:
         session = oauth_manager.start(payload.provider, ui_language=lang)
     except (ValueError, RuntimeError):
-        logger.warning("OAuth start failed for %s", payload.provider, exc_info=True)
+        logger.warning("OAuth start failed", exc_info=True)
         raise HTTPException(
             status_code=400, detail=t(lang, "oauth_cli_unavailable", provider=payload.provider)
         ) from None
@@ -345,10 +346,14 @@ async def api_create_job(payload: GeneratePayload) -> dict[str, Any]:
     )
     try:
         job = job_manager.start_job(req)
-    except ValueError as exc:
-        code = "invalid_model" if exc.args and exc.args[0] == "invalid_model" else "unsupported_runner"
-        lang = normalize_lang(payload.ui_language)
-        raise HTTPException(status_code=400, detail=t(lang, code)) from None
+    except InvalidModel:
+        raise HTTPException(
+            status_code=400, detail=t(normalize_lang(payload.ui_language), "invalid_model")
+        ) from None
+    except UnsupportedRunner:
+        raise HTTPException(
+            status_code=400, detail=t(normalize_lang(payload.ui_language), "unsupported_runner")
+        ) from None
     return job.to_dict()
 
 

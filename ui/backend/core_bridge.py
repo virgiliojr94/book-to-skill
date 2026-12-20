@@ -321,7 +321,11 @@ def run_compile_gates(
 def _report_path(slug: str) -> Path:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}", slug or ""):
         raise ValueError("invalid slug")
-    return QUALITY_DIR / f"{slug}.json"
+    base = os.path.realpath(str(QUALITY_DIR))
+    fullpath = os.path.realpath(os.path.normpath(os.path.join(base, slug + ".json")))
+    if not fullpath.startswith(base + os.sep):
+        raise ValueError("invalid slug")
+    return Path(fullpath)
 
 
 def save_report(report: QualityReport) -> None:
@@ -341,7 +345,7 @@ def load_report(slug: str) -> dict[str, Any] | None:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        logger.warning("Unreadable gate report for %s", slug, exc_info=True)
+        logger.warning("Unreadable gate report", exc_info=True)
         return None
 
 
@@ -349,4 +353,4 @@ def delete_report(slug: str) -> None:
     try:
         _report_path(slug).unlink(missing_ok=True)
     except (OSError, ValueError):
-        logger.warning("Could not delete gate report for %s", slug, exc_info=True)
+        logger.warning("Could not delete gate report", exc_info=True)

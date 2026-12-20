@@ -176,6 +176,11 @@ def _gemini_command(ctx: CompileContext, instruction: str) -> list[str]:
 _MODEL_ENV = ("ANTHROPIC_MODEL", "ANTHROPIC_SMALL_FAST_MODEL", "OPENAI_MODEL", "GEMINI_MODEL")
 _KEY_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
 
+
+class InvalidModel(ValueError):
+    """The model id is not one the Studio passes to an agent CLI."""
+
+
 # A model id typed by hand: letters, digits and . _ - : / [ ] (e.g. "sonnet[1m]").
 _MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,79}$")
 
@@ -214,7 +219,7 @@ class AgentAdapter:
         if not value or value == "default":
             return ""
         if not _MODEL_RE.fullmatch(value):
-            raise ValueError("invalid_model")
+            raise InvalidModel("invalid_model")
         return value
 
     def environment(self, base: dict[str, str], saved_key: str = "") -> dict[str, str]:

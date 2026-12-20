@@ -254,9 +254,11 @@ def import_skill_zip(archive_path: Path, requested_slug: str = "") -> dict[str, 
         if target.exists():
             raise ImportRejected("exists")
 
-        staging = JOBS_DIR / f"import-{uuid.uuid4().hex[:12]}" / slug
-        staging.mkdir(parents=True)
+        staging_root = JOBS_DIR / f"import-{uuid.uuid4().hex[:12]}"
+        staging_root.mkdir(parents=True)
         try:
+            staging = _safe_file_path(staging_root, slug)
+            staging.mkdir()
             for info, name in zip(infos, names):
                 if not name.startswith(prefix):
                     continue
@@ -275,4 +277,4 @@ def import_skill_zip(archive_path: Path, requested_slug: str = "") -> dict[str, 
             save_report(report)
             return {"slug": slug, "quality": report.to_dict()}
         finally:
-            shutil.rmtree(staging.parent, ignore_errors=True)
+            shutil.rmtree(staging_root, ignore_errors=True)
