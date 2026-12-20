@@ -193,7 +193,6 @@ the relevant chapter file before answering.
 - [glossary.md](glossary.md) — all key terms with definitions
 - [patterns.md](patterns.md) — all techniques and design patterns
 - [cheatsheet.md](cheatsheet.md) — quick reference tables and decision guides
-- Full text: `<output_text from metadata.json>` — grep it for depth the chapter files omit (local extraction, not shipped)
 
 ---
 
@@ -205,7 +204,7 @@ or ask the agent directly.
 <if images_dropped > 5: state that N source images were not read>
 ```
 
-*(For Mode 2 Search & Read, omit the `Full text:` line and append the provenance & coverage summary from `references/search-and-read.md` under `Scope & Limits`.)*
+*(For Mode 2 Search & Read, append the provenance & coverage summary from `references/search-and-read.md` under `Scope & Limits`.)*
 
 ---
 
