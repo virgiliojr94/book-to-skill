@@ -10,6 +10,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > (`git-cliff --tag vX.Y.Z -o CHANGELOG.md`). Write a good PR title instead — it
 > becomes the changelog entry. See `cliff.toml` and CONTRIBUTING.md.
 
+## [2.2.0] - 2026-12-20
+
+### Added
+- Add optional Docker web interface for book-to-skill
+- Improve user error messages and auto-open saved skill on completion
+- Add full PT/EN/ES i18n for UI, OAuth, compilation logs, and error messages
+- Add on-demand Skill Chat playground in My Skills tab
+- Make Skill Chat a floating widget with built-in skill selector
+- Render Markdown tables, italics, and ordered lists in Chat and Preview
+- Compile through the official flow, with gates and security minimums
+- Fetch the model list live instead of hardcoding it
+
+### Documentation
+- Lead public metadata with agent-agnostic positioning (#400) (#401)
+- Publish three methodology articles with reproducible fixture (#407)
+- Set approved hero tagline and qualify file mode (C5, C6) (#408)
+- Add offline extraction demo, skills.sh listing and EVAL-001 dataset card (#409)
+- Sync RU, ZH-CN and JA READMEs with agent-agnostic positioning (#413)
+- Extraction Demo naming, HF card MIT license and channel drafts (#414)
+- Remove unmeasured determinism claim from Show HN draft (#416)
+- Document Studio 0.1, the official flow and the security model
+- Print the right address when running without Docker
+- Point CLI and agent users at the Book-to-Skill Studio
+
+### Fixed
+- Expand ~ and make BOOK_SKILL_WORKDIR absolute (#339)
+- Detect Gemini CLI personal OAuth deprecation and guide user to API key
+- Fit Groq free-tier TPM budget and auto-retry with smaller excerpt on 413
+- Auto-discover available Gemini models via ListModels on 404
+- Exclude TTS/audio/image models from Gemini ListModels auto-discovery
+- Disable stale browser caching on static frontend assets
+- Run the agent on the user's login with the model they pick
+- Agent-chosen names, one output language, no local paths in skills
+- Make path and log guards visible to CodeQL
+
+### Miscellaneous
+- Remove deprecated Gemini personal OAuth card while keeping Gemini API key
+- Remove unused import for clean ruff/pyflakes check
+- Keep core CLI changes out of the Studio PR
+
+### Security
+- Harden path normalization with realpath + startswith barrier for CodeQL
+- Resolve book paths via directory enumeration and use HTMLParser for HTML/EPUB stripping
+
+### Style
+- Add wizard mascot avatar to floating Skill Chat button
+- Remove quick suggestion chips from floating chat for cleaner space
+
 ## [2.1.0] - 2026-12-03
 
 ### Added
