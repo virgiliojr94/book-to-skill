@@ -77,8 +77,9 @@ def clean_pdftotext(text: str) -> str:
             ln for ln in boiler if any(ch.isdigit() for ch in ln)
         }
         seen_numbered: set[str] = set()
-        kept = []
+        kept_pages = []
         for p in pages:
+            kept = []
             lines = p.splitlines()
             nb_idx = [i for i, ln in enumerate(lines) if ln.strip()]
             first = nb_idx[0] if nb_idx else None
@@ -97,9 +98,16 @@ def clean_pdftotext(text: str) -> str:
                     elif s in boiler or _PDF_PAGE_NUM.match(s):
                         continue
                 kept.append(ln)
-        text = "\n".join(kept)
+            kept_pages.append("\n".join(kept))
+        # Keep the page breaks, in the layout pdftotext writes: the form feed
+        # opens the first line of the next page. tools/ground_check.py splits
+        # full_text.txt on it so a claim's terms are only looked up on pages
+        # that overlap the claim's chapter. (Issue #425)
+        text = "\n\f".join(kept_pages)
     else:
-        text = text.replace("\f", "\n")
+        # pypdf pages are joined with a bare form feed; start each page on its
+        # own line so the break never splits a text line.
+        text = re.sub(r"(?<!\n)\f", "\n\f", text)
     # ponytail: naive dehyphenation; may join a genuinely-hyphenated wrapped
     # compound ("well-\nknown" -> "wellknown"). Dictionary-aware split if it bites.
     return _PDF_HYPHEN_WRAP.sub(r"\1\2", text)

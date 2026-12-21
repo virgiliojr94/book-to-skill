@@ -119,11 +119,12 @@ class TestExistingBehaviourPreserved:
     def test_hyphenated_wrap_still_rejoined(self):
         assert "information" in clean_pdftotext("informa-\ntion is here")
 
-    def test_short_document_keeps_content_and_drops_form_feeds(self):
+    def test_short_document_keeps_content_and_its_page_break(self):
         out = clean_pdftotext("Page one text.\fPage two text.")
 
-        assert "Page one text." in out and "Page two text." in out
-        assert "\f" not in out
+        # The form feed is kept for tools/ground_check.py and opens its own
+        # line, so it never joins the last line of a page to the next. (#425)
+        assert out == "Page one text.\n\fPage two text."
 
     def test_mid_page_bare_number_is_kept(self):
         raw = "\f".join([
