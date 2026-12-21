@@ -1732,8 +1732,16 @@ def extract_single_file(input_path: Path, extraction_mode: str, install_mode: st
         print(f"Extracting ebook with Calibre: {input_str}")
         text = extract_with_ebook_convert(input_str)
         if text is None or not text.strip():
+            # A missing ebook-convert was already rejected above, so here it ran
+            # and failed (DRM, a corrupt file); "Install Calibre" would be wrong
+            # advice. Re-check PATH only for the rare case it vanished mid-run.
+            if not shutil.which("ebook-convert"):
+                raise ExtractionError(
+                    f"Could not extract text from {ext}. Install Calibre and ensure ebook-convert is on PATH."
+                )
             raise ExtractionError(
-                f"Could not extract text from {ext}. Install Calibre and ensure ebook-convert is on PATH."
+                f"ebook-convert ran but could not convert {input_path.name} "
+                "(see its message above; DRM-protected or corrupt files fail this way)."
             )
         method = "ebook-convert"
         pages = 0
