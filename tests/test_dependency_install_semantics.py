@@ -1,5 +1,7 @@
 """Runtime dependency prompts should match the extractor fallback semantics."""
 
+from pathlib import Path
+
 from book_to_skill import dependencies
 
 
@@ -67,3 +69,26 @@ def test_all_required_group_still_installs_every_missing_package(monkeypatch):
     )
 
     assert installed == [["ebooklib", "beautifulsoup4"]]
+
+
+def test_non_tty_ask_prints_fallback_notice_and_skill_instructs_asking(monkeypatch, capsys):
+    monkeypatch.setattr(dependencies, "python_module_available", lambda _module: False)
+    monkeypatch.setattr(dependencies, "install_python_packages", _fail_install)
+    monkeypatch.setattr(dependencies.sys.stdin, "isatty", lambda: False)
+
+    dependencies.offer_dependency_install(
+        feature="HTML extraction",
+        module_names=["trafilatura", "bs4"],
+        fallback="the stdlib HTML parser",
+        install_mode="ask",
+        any_of_modules=True,
+    )
+
+    out = capsys.readouterr().out
+    assert "Non-interactive mode or install disabled; using fallback." in out
+
+    skill_text = (Path(__file__).resolve().parents[1] / "SKILL.md").read_text(encoding="utf-8")
+    assert (
+        "If a better extractor is missing, it asks at a terminal, else uses the fallback. "
+        "If it can't ask, tell the user; rerun with `--install-missing yes` only if they agree."
+    ) in skill_text
