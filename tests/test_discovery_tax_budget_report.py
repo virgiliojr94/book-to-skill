@@ -445,3 +445,9 @@ def test_limits_table_matches_generation_md():
             text = lines[line_no - 1]
             assert f"{limit['value']:,}" in text, (name, line_no, text)
             assert wording[limit["op"]].lower() in text.lower(), (name, line_no, text)
+
+
+def test_patterns_limit_is_the_same_for_generation_and_fold_in():
+    text = (REPO / "GENERATION.md").read_text(encoding="utf-8")
+    assert "2,500" not in text
+    assert dt.LIMITS["patterns.md"]["lines"] == (117, 457)

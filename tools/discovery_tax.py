@@ -136,7 +136,7 @@ TIKTOKEN = "tokenizer:tiktoken/cl100k_base"
 LIMITS = {
     "SKILL.md": {"value": 4000, "op": "<", "lines": (140,), "applies_to": "body"},
     "glossary.md": {"value": 1500, "op": "<=", "lines": (111,)},
-    "patterns.md": {"value": 2000, "op": "<=", "lines": (117,)},
+    "patterns.md": {"value": 2000, "op": "<=", "lines": (117, 457)},  # Step 8 and fold-in
     "cheatsheet.md": {"value": 1200, "op": "<=", "lines": (134,)},
 }
 
@@ -150,7 +150,7 @@ CHAPTER_TARGETS = {
 CHAPTER_TARGET_SOURCE = "GENERATION.md:L24-29"
 CORE_FRAMEWORKS_TARGET = 2000  # "~2,000 tokens", GENERATION.md:L169
 CORE_FRAMEWORKS_SOURCE = "GENERATION.md:L169"
-WHOLE_FILE_NOTE = "GENERATION.md:L464 says the overall file remains under 4,000; shown for information"
+WHOLE_FILE_NOTE = "GENERATION.md:L466 says the overall file remains under 4,000; shown for information"
 
 # Two estimates more than this far apart usually mean code, tables or CJK text.
 DIVERGENCE_RATIO = 1.5
