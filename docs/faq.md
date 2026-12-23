@@ -49,7 +49,7 @@ They're complementary, not competing: RAG indexes a shelf, book-to-skill masters
 
 For widely-known books (Clean Code, DDIA, Pragmatic Programmer), Claude has general knowledge — but it's compressed, averaged across the entire internet's discussion of the book, and it can get specific quotes or chapter locations wrong. We have not measured how often that happens.
 
-book-to-skill works from your actual copy: the skill is generated from the text you provide, and a grounding check (`tools/ground_check.py`, Step 9.5b) compares generated claims against their source chapters. That check is a consistency gate, not a measured accuracy figure; answer accuracy of generated skills is not measured in this repository.
+book-to-skill works from your actual copy: the skill is generated from the text you provide, and a grounding check (`tools/ground_check.py`, Step 9.5b) compares generated claims against their source chapters. Search & Read (Mode 2) skips that check because it does not store the source text, and records this under `Scope & Limits`. The check is a consistency gate, not a measured accuracy figure; answer accuracy of generated skills is not measured in this repository.
 
 It also shines for books Claude doesn't know at all: niche technical references, internal company documentation, recent publications, translated works.
 

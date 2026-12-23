@@ -6,7 +6,7 @@ When an agent writes a skill from a book, it can bring in material the book does
 
 ## The solution: Step 9.5b
 
-Before a skill is reported as done, the generator runs a grounding check ([GENERATION.md:225-232](https://github.com/virgiliojr94/book-to-skill/blob/951113238f7d3181ab5c8e484504516f13ed6016/GENERATION.md#L225-L232)). While writing chapters, the generator records a `grounding.json` beside the extracted text: each chapter's line span and, for each specific claim, the terms it asserts ([GENERATION.md:101](https://github.com/virgiliojr94/book-to-skill/blob/951113238f7d3181ab5c8e484504516f13ed6016/GENERATION.md#L101)). Then:
+For local-file conversions, the generator runs a grounding check before a skill is reported as done ([GENERATION.md:225-232](https://github.com/virgiliojr94/book-to-skill/blob/951113238f7d3181ab5c8e484504516f13ed6016/GENERATION.md#L225-L232)). While writing chapters, the generator records a `grounding.json` beside the extracted text: each chapter's line span and, for each specific claim, the terms it asserts ([GENERATION.md:101](https://github.com/virgiliojr94/book-to-skill/blob/951113238f7d3181ab5c8e484504516f13ed6016/GENERATION.md#L101)). Search & Read (Mode 2) skips the check because it does not store the source text, and records this under `Scope & Limits`. For local files:
 
 ```text
 python3 tools/ground_check.py SKILL_DIR --source full_text.txt --grounding grounding.json
