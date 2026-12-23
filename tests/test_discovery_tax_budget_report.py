@@ -338,13 +338,16 @@ def test_every_token_count_carries_its_method_label(tmp_path, stub_tiktoken):
                 if key == "tokens":
                     assert set(value) == METHOD_LABELS, value
                 else:
-                    assert "token" not in key or key in {"token_methods"}, key
+                    # Any other key naming tokens must itself be a method label.
+                    assert "token" not in key or key in METHOD_LABELS | {"token_methods"}, key
                 walk(value)
         elif isinstance(node, list):
             for item in node:
                 walk(item)
 
     walk(report)
+    for scope in report["totals"].values():
+        assert set(scope) == METHOD_LABELS
     assert report["status_basis"] == "estimate:extractor"
 
 
