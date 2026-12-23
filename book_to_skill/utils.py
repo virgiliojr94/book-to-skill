@@ -1167,6 +1167,17 @@ def _range_end_title_keys(titles: list[str]) -> frozenset[str]:
     return frozenset(_normalized_heading(title) for title in titles if title.strip())
 
 
+def _ground_check_lines(text: str) -> list[str]:
+    """Lines of *text* numbered the way tools/ground_check.py numbers them.
+
+    ground_check splits the source on form feeds and counts each page's lines
+    with splitlines(). splitlines() on the whole text would also break at every
+    form feed, adding a blank line per PDF page break and shifting every later
+    chapter range past the pages ground_check assigns to it. (Issue #425)
+    """
+    return [line for page in text.split("\f") for line in page.splitlines()]
+
+
 def chapter_line_ranges(
     text: str,
     chapter_titles: list[str],
@@ -1174,7 +1185,7 @@ def chapter_line_ranges(
     range_end_titles: list[str] | None = None,
 ) -> list[dict[str, int | str]]:
     """1-based inclusive line ranges for outline chapters in *text*."""
-    lines = text.splitlines()
+    lines = _ground_check_lines(text)
     end_keys = _range_end_title_keys(range_end_titles or [])
     starts: list[tuple[str, int]] = []
     cursor = 0

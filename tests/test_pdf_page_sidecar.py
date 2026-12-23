@@ -25,11 +25,13 @@ FIXTURE = ROOT / "tests" / "fixtures" / "pdf_page_provenance.pdf"
 
 class PdfPageSidecarTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("pypdf"), "pypdf is optional")
-    def test_fixture_shows_page_boundaries_are_lost_in_legacy_text(self):
+    def test_fixture_keeps_one_page_break_in_legacy_text(self):
         legacy = extract_with_pypdf(str(FIXTURE))
         self.assertIn("Page one evidence: ALPHA", legacy)
         self.assertIn("Page two evidence: BETA", legacy)
-        self.assertNotIn("\f", legacy)
+        # The break is kept for tools/ground_check.py (#425); the sidecar is
+        # still the only per-page evidence with physical page numbers.
+        self.assertEqual(legacy.count("\f"), 1)
         self.assertIn("0.207", legacy)
         self.assertIn("0.110", legacy)
 
