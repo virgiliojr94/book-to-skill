@@ -14,9 +14,9 @@ into an agent's context to answer one targeted question:
                       loaded on demand.
 
 Honesty notes:
-  * Token counts use tiktoken (cl100k_base) when installed, else a
-    words/0.75 heuristic (the same constant the extractor uses). The method
-    used is printed in the report.
+  * Token counts use tiktoken (cl100k_base) when installed, else the
+    extractor's estimate_tokens() (words/0.75, CJK characters counted
+    directly). The method used is printed in the report.
   * The discovery-loop figure is a *model* with stated assumptions, not a
     measurement of a specific agent. It uses the REAL token sizes of the
     book's ToC and chapters, so it is a defensible estimate, not a guess.
@@ -53,17 +53,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from book_to_skill.utils import (  # noqa: E402
     _chapter_number as chapter_number,
     _TOC_PATTERN as toc_pattern,
+    # Reuse the extractor's estimate for the no-tiktoken fallback, so both tools
+    # report the same number for the same text. A plain words/0.75 count
+    # collapses space-less Chinese/Japanese paragraphs to one or two tokens; for
+    # text without CJK characters estimate_tokens() is exactly words/0.75.
+    estimate_tokens,
 )
+from book_to_skill.config import CJK_CHARS_PER_TOKEN, WORDS_PER_TOKEN  # noqa: E402
 
 
 def count_tokens(text: str) -> int:
-    """Real BPE count via tiktoken if available; else words/0.75 heuristic."""
+    """Real BPE count via tiktoken if available; else the extractor's estimate."""
     try:
         import tiktoken
         enc = tiktoken.get_encoding("cl100k_base")
         return len(enc.encode(text))
     except Exception:
-        return int(len(text.split()) / 0.75)
+        return estimate_tokens(text)
 
 
 def token_method() -> str:
@@ -71,7 +77,8 @@ def token_method() -> str:
         import tiktoken  # noqa: F401
         return "tiktoken cl100k_base (real BPE)"
     except Exception:
-        return "words/0.75 heuristic (tiktoken not installed)"
+        return (f"extractor estimate: words/{WORDS_PER_TOKEN:g}, "
+                f"CJK chars/{CJK_CHARS_PER_TOKEN:g} (tiktoken not installed)")
 
 
 def split_chapters(text: str) -> list[tuple[int | None, str, str]]:
