@@ -128,6 +128,7 @@ For each chapter returned by `pending_chapters(session)`:
 4. **Security & skill validation scan (Step 9.5):**
    - Run `tools/scan_generated_skill.py "$SKILLS_HOME/<skill_name>"` before reporting success or publishing. If it exits non-zero, stop and ask a human to review findings.
    - Optionally validate the generated `SKILL.md` with `tools/validate_skill.py "$SKILLS_HOME/<skill_name>/SKILL.md"`.
+   - Skip the Step 9.5b grounding check (`tools/ground_check.py`), which needs `full_text.txt`. Add this line under `## Scope & Limits`: "The fidelity check against the source text (Step 9.5b) did not run, because Search & Read does not store the source text."
 5. **Cleanup & report (Step 10):**
    - Create and verify the Claude Code symlink when `SKILLS_HOME` is `~/.agents/skills` (per Step 10).
    - Remove the temporary checkpoint `workdir` once `completeness_status == "complete"`; if `"partial"` or `"degraded"`, retain or inform the user of the `workdir` path so they can resume or discard it.

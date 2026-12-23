@@ -143,3 +143,23 @@ def test_step_references_use_mode_names_consistently():
     assert "(In Mode 4, where Step 4 is skipped, default `DEPTH=study`.)" in text
     assert 'If they say "analyze only", switch to Mode 2.' not in text
     assert "(In Modes 2/3, where Step 4 is skipped" not in text
+
+
+GENERATION_MD = REPO_ROOT / "GENERATION.md"
+GROUNDING_SKIPPED_NOTE = (
+    "The fidelity check against the source text (Step 9.5b) did not run, "
+    "because Search & Read does not store the source text."
+)
+
+
+def test_step_9_5b_states_the_mode_2_exception():
+    """Step 9.5b needs full_text.txt, which Mode 2 never stores (#429)."""
+    text = GENERATION_MD.read_text(encoding="utf-8")
+    start = text.index("## Step 9.5b")
+    step = text[start:text.index("## Step 10", start)]
+    assert "Mode 2 Search & Read" in step
+    assert GROUNDING_SKIPPED_NOTE in step
+
+    reference = SEARCH_REF_MD.read_text(encoding="utf-8")
+    assert "Skip the Step 9.5b grounding check" in reference
+    assert GROUNDING_SKIPPED_NOTE in reference
