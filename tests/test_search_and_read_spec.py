@@ -1,6 +1,7 @@
 """Regression and contract tests for Mode 2 (Search & Read) spec & progressive disclosure."""
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -113,7 +114,9 @@ def test_step0_and_frontmatter_ux_clarity():
     text = _skill_text()
     frontmatter, _ = validate_skill.parse_frontmatter(text)
     assert frontmatter is not None
-    assert "/book-to-skill search <query>" in frontmatter
+    assert "/book-to-skill search" in frontmatter
+    # Claude's skill upload rejects a description containing XML-like tags (#368).
+    assert not re.search(r"<[^>]+>", validate_skill.get_scalar(frontmatter, "description"))
     step0 = _step0_section(text)
     assert 'avoid internal "Mode 1/Mode 2" labels' in step0
     assert "MCP available, query missing" in step0
