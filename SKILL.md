@@ -281,9 +281,9 @@ Read this run's `metadata.json` (the `Meta ->` path from the extraction output) 
 <if images_dropped > 5: warn that N source images were not read>
 📄 Combined Pages/Sections: ~<N> | Words: ~<N> | Total tokens: ~<N>K
 
-💰 Estimated token cost (Full Conversion / Update):
+💰 Estimated token cost (Full Conversion):
    Input  (reading + prompts): ~<N>K tokens
-   Output (skill files generated/updated):  ~<N>K tokens
+   Output (skill files generated):  ~<N>K tokens
    Total:                           ~<N>K tokens
 
    Cost: multiply the token counts above by your model's current
@@ -292,10 +292,10 @@ Read this run's `metadata.json` (the `Meta ->` path from the extraction output) 
 
    ⏱  Estimated time: ~<N> minutes
 
-📁 Files to be generated/updated:
+📁 Files to be generated:
    SKILL.md + chapter files + glossary + patterns + cheatsheet
 
-➡  Proceed with Full Conversion / Update? (or type "analyze only" to preview first)
+➡  Proceed with Full Conversion? (or type "analyze only" to preview first)
 ```
 
 **How to estimate:**
