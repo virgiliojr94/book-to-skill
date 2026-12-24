@@ -31,6 +31,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 
@@ -60,6 +61,314 @@ from book_to_skill.utils import (  # noqa: E402
     estimate_tokens,
 )
 from book_to_skill.config import CJK_CHARS_PER_TOKEN, WORDS_PER_TOKEN  # noqa: E402
+from tools.scan_generated_skill import (  # noqa: E402
+    MAX_FILE_BYTES,
+    MAX_SKILL_FILES,
+    MAX_TOTAL_BYTES,
+    _walk_markdown,
+)
+from tools.validate_skill import get_scalar, parse_frontmatter  # noqa: E402
+
+
+BUDGETS = {
+    "SKILL.md#body": {
+        "source_line": 140,
+        "kind": "limit",
+        "operator": "<",
+        "limit": 4000,
+    },
+    "glossary.md": {
+        "source_line": 111,
+        "kind": "limit",
+        "operator": "≤",
+        "limit": 1500,
+    },
+    "patterns.md": {
+        "source_line": 117,
+        "kind": "limit",
+        "operator": "≤",
+        "limit": 2000,
+    },
+    "cheatsheet.md": {
+        "source_line": 134,
+        "kind": "limit",
+        "operator": "≤",
+        "limit": 1200,
+    },
+    "SKILL.md#core-frameworks": {
+        "source_line": 170,
+        "kind": "target",
+        "operator": "~",
+        "target": 2000,
+    },
+}
+CHAPTER_TARGETS = {
+    ("text", "reference"): (800, 1200),
+    ("text", "study"): (1000, 1800),
+    ("technical", "reference"): (1200, 1800),
+    ("technical", "study"): (2000, 3000),
+}
+TOKENIZER_METHOD = "tokenizer:tiktoken/cl100k_base (proxy for other host tokenizers)"
+
+
+class BudgetReportError(ValueError):
+    """The skill directory cannot produce a complete, bounded report."""
+
+
+def classify_limit(tokens: int, budget: dict) -> str:
+    within = (
+        tokens < budget["limit"]
+        if budget["operator"] == "<"
+        else tokens <= budget["limit"]
+    )
+    return "within" if within else "over"
+
+
+def _tokenizer_encoding():
+    try:
+        import tiktoken
+
+        return tiktoken.get_encoding("cl100k_base")
+    except Exception:
+        return None
+
+
+def _counts(text: str, encoding) -> list[dict]:
+    return [
+        {"method": "estimate:extractor", "tokens": estimate_tokens(text)},
+        {"method": "estimate:chars/4", "tokens": len(text) // 4},
+        {
+            "method": TOKENIZER_METHOD,
+            "tokens": len(encoding.encode(text)) if encoding is not None else None,
+            "status": "available" if encoding is not None else "unavailable",
+        },
+    ]
+
+
+def _diverges(counts: list[dict]) -> bool:
+    extractor, chars = counts[0]["tokens"], counts[1]["tokens"]
+    if not extractor or not chars:
+        return extractor != chars
+    return max(extractor, chars) > min(extractor, chars) * 1.5
+
+
+def _row(
+    path: str,
+    text: str,
+    role: str,
+    encoding,
+    budget: dict | None = None,
+    status: str | None = None,
+) -> dict:
+    counts = _counts(text, encoding)
+    if status is None and budget is not None:
+        if budget["kind"] == "limit":
+            status = classify_limit(counts[0]["tokens"], budget)
+        elif "minimum" in budget:
+            value = counts[0]["tokens"]
+            status = (
+                "in-range"
+                if budget["minimum"] <= value <= budget["maximum"]
+                else "below-target"
+                if value < budget["minimum"]
+                else "above-target"
+            )
+        else:
+            status = "noted"
+    return {
+        "path": path,
+        "role": role,
+        "characters": len(text),
+        "words": len(text.split()),
+        "counts": counts,
+        "budget": budget,
+        "status": status or "unknown",
+        "divergence": _diverges(counts),
+    }
+
+
+def _absent(path: str, budget: dict | None = None) -> dict:
+    return {
+        "path": path,
+        "role": "on-demand",
+        "characters": 0,
+        "words": 0,
+        "counts": [],
+        "budget": budget,
+        "status": "absent",
+        "divergence": False,
+    }
+
+
+def _chapter_budget(book_type: str, depth: str) -> dict:
+    minimum, maximum = CHAPTER_TARGETS[(book_type, depth)]
+    return {
+        "source_line": 24,
+        "kind": "target",
+        "operator": "range",
+        "minimum": minimum,
+        "maximum": maximum,
+    }
+
+
+def _sum_rows(rows: list[dict], encoding) -> dict:
+    texts = [row for row in rows if row["counts"]]
+    counts = [
+        {
+            "method": "estimate:extractor",
+            "tokens": sum(row["counts"][0]["tokens"] for row in texts),
+        },
+        {
+            "method": "estimate:chars/4",
+            "tokens": sum(row["counts"][1]["tokens"] for row in texts),
+        },
+        {
+            "method": TOKENIZER_METHOD,
+            "tokens": sum(row["counts"][2]["tokens"] for row in texts)
+            if encoding is not None
+            else None,
+            "status": "available" if encoding is not None else "unavailable",
+        },
+    ]
+    return {
+        "characters": sum(row["characters"] for row in texts),
+        "words": sum(row["words"] for row in texts),
+        "counts": counts,
+    }
+
+
+def build_budget_report(
+    skill_dir: Path, book_type: str = "text", depth: str = "reference"
+) -> dict:
+    """Return a deterministic, advisory report without modifying the skill."""
+    requested = Path(skill_dir).expanduser()
+    if requested.is_symlink():
+        raise BudgetReportError("the skill directory must not be a symbolic link")
+    try:
+        root = requested.resolve(strict=True)
+    except OSError as exc:
+        raise BudgetReportError("the skill directory does not exist") from exc
+    if not root.is_dir():
+        raise BudgetReportError("the skill path is not a directory")
+    master = root / "SKILL.md"
+    if master.is_symlink() or not master.is_file():
+        raise BudgetReportError("SKILL.md is missing or is a symbolic link")
+
+    paths = sorted(
+        _walk_markdown(root), key=lambda path: path.relative_to(root).as_posix()
+    )
+    if len(paths) > MAX_SKILL_FILES:
+        raise BudgetReportError(
+            f"generated skill exceeds the {MAX_SKILL_FILES:,}-file scan limit"
+        )
+    texts: dict[str, str] = {}
+    skipped: list[str] = []
+    total_bytes = 0
+    for path in paths:
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink() or not path.is_file():
+            skipped.append(relative)
+            continue
+        size = path.stat().st_size
+        if size > MAX_FILE_BYTES:
+            raise BudgetReportError(
+                f"{relative} exceeds the {MAX_FILE_BYTES:,}-byte file scan limit"
+            )
+        total_bytes += size
+        if total_bytes > MAX_TOTAL_BYTES:
+            raise BudgetReportError(
+                f"generated skill exceeds the {MAX_TOTAL_BYTES:,}-byte total scan limit"
+            )
+        try:
+            texts[relative] = path.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise BudgetReportError(f"could not read {relative} as UTF-8") from exc
+
+    encoding = _tokenizer_encoding()
+    files: list[dict] = []
+    resident_rows: list[dict] = []
+    on_demand_rows: list[dict] = []
+    skill_text = texts["SKILL.md"]
+    frontmatter, body = parse_frontmatter(skill_text)
+    if frontmatter is not None:
+        description = get_scalar(frontmatter, "description")
+        if description is not None:
+            item = _row("SKILL.md#description", description, "resident", encoding)
+            files.append(item)
+            resident_rows.append(item)
+    else:
+        body = skill_text
+    item = _row("SKILL.md#body", body, "resident", encoding, BUDGETS["SKILL.md#body"])
+    files.append(item)
+    resident_rows.append(item)
+    core = re.search(r"(?ms)^## Core Frameworks[^\n]*\n(.*?)(?=^## |\Z)", body)
+    if core:
+        files.append(
+            _row(
+                "SKILL.md#core-frameworks",
+                core.group(1),
+                "resident",
+                encoding,
+                BUDGETS["SKILL.md#core-frameworks"],
+            )
+        )
+    files.append(_row("SKILL.md", skill_text, "resident", encoding, status="info"))
+
+    for relative, text in texts.items():
+        if relative == "SKILL.md":
+            continue
+        if relative.startswith("chapters/"):
+            budget = _chapter_budget(book_type, depth)
+        else:
+            budget = BUDGETS.get(relative)
+        item = _row(relative, text, "on-demand", encoding, budget)
+        files.append(item)
+        on_demand_rows.append(item)
+    for optional in ("glossary.md", "patterns.md", "cheatsheet.md"):
+        if optional not in texts:
+            files.append(_absent(optional, BUDGETS[optional]))
+    if not any(row["path"].startswith("chapters/") for row in on_demand_rows):
+        files.append(_absent("chapters/*.md", _chapter_budget(book_type, depth)))
+
+    return {
+        "advisory": True,
+        "book_type": book_type,
+        "depth": depth,
+        "files": files,
+        "skipped": skipped,
+        "totals": {
+            "resident": _sum_rows(resident_rows, encoding),
+            "on-demand": _sum_rows(on_demand_rows, encoding),
+            "whole-pack": _sum_rows(resident_rows + on_demand_rows, encoding),
+        },
+    }
+
+
+def render_budget_text(report: dict) -> str:
+    lines = [
+        "Generated Skill Context Budget — advisory estimates, not billing measurements",
+        "token methods: estimate:extractor; estimate:chars/4; " + TOKENIZER_METHOD,
+    ]
+    for item in report["files"]:
+        counts = (
+            "; ".join(
+                f"{entry['method']}={entry['tokens'] if entry['tokens'] is not None else 'unavailable'}"
+                for entry in item["counts"]
+            )
+            or "no counts (absent)"
+        )
+        lines.append(f"{item['path']} [{item['role']}] {item['status']}: {counts}")
+    for name, total in report["totals"].items():
+        counts = "; ".join(
+            f"{entry['method']}={entry['tokens'] if entry['tokens'] is not None else 'unavailable'}"
+            for entry in total["counts"]
+        )
+        lines.append(f"total {name}: {counts}")
+    if report["skipped"]:
+        lines.append(
+            "skipped symlinks/non-regular files: " + ", ".join(report["skipped"])
+        )
+    return "\n".join(lines) + "\n"
 
 
 def count_tokens(text: str) -> int:
@@ -117,14 +426,61 @@ def extract_toc(front_matter: str) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Measure the Discovery Loop Tax on a real book.")
-    ap.add_argument("--full-text", required=True, help="extractor full_text.txt")
-    ap.add_argument("--skill-dir", help="generated skill folder (for SKILL.md + chapter sizes)")
-    ap.add_argument("--target-chapter", type=int, default=5,
-                    help="1-based chapter index the question is about")
-    ap.add_argument("--core-tokens", type=int, default=4000,
-                    help="resident SKILL.md core size if --skill-dir not given (design cap)")
+    ap = argparse.ArgumentParser(
+        description="Measure the Discovery Loop Tax on a real book."
+    )
+    ap.add_argument("--full-text", help="extractor full_text.txt")
+    ap.add_argument(
+        "--skill-dir", help="generated skill folder (for SKILL.md + chapter sizes)"
+    )
+    ap.add_argument(
+        "--budget-report",
+        action="store_true",
+        help="report generated-skill context budgets",
+    )
+    ap.add_argument(
+        "--json",
+        dest="json_output",
+        action="store_true",
+        help="emit budget report as JSON",
+    )
+    ap.add_argument("--book-type", choices=("text", "technical"), default="text")
+    ap.add_argument("--depth", choices=("reference", "study"), default="reference")
+    ap.add_argument(
+        "--target-chapter",
+        type=int,
+        default=5,
+        help="1-based chapter index the question is about",
+    )
+    ap.add_argument(
+        "--core-tokens",
+        type=int,
+        default=4000,
+        help="resident SKILL.md core size if --skill-dir not given (design cap)",
+    )
     args = ap.parse_args()
+
+    if args.budget_report:
+        if not args.skill_dir:
+            ap.error(
+                "the following arguments are required with --budget-report: --skill-dir"
+            )
+        try:
+            report = build_budget_report(
+                Path(args.skill_dir), args.book_type, args.depth
+            )
+        except BudgetReportError as exc:
+            print(f"budget report: {exc}", file=sys.stderr)
+            return 2
+        print(
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)
+            if args.json_output
+            else render_budget_text(report),
+            end="",
+        )
+        return 0
+    if not args.full_text:
+        ap.error("the following arguments are required: --full-text")
 
     full_text = Path(args.full_text).read_text(encoding="utf-8", errors="ignore")
     total = count_tokens(full_text)
