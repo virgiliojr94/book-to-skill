@@ -454,7 +454,7 @@ For each new or revised chapter:
 - **Merge patterns.md**:
   - Read existing `$SKILLS_HOME/<skill_name>/patterns.md`.
   - Extract any new techniques, algorithms, or patterns from the new content.
-  - Append the new patterns, ensuring consistent formatting, and keeping the total length concise (under 2,500 tokens).
+  - Append the new patterns, ensuring consistent formatting, and keeping the total length concise (max 2,000 tokens).
 - **Merge cheatsheet.md**:
   - Read existing `$SKILLS_HOME/<skill_name>/cheatsheet.md`.
   - Extract new comparison rules, decision tables, or parameter guides.
