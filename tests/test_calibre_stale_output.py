@@ -17,6 +17,8 @@ No Calibre install is required — `shutil.which` and `subprocess.run` are patch
 """
 
 import importlib
+import os
+import subprocess
 import sys
 from pathlib import Path
 from unittest import mock
@@ -194,3 +196,121 @@ def test_unwritable_output_dir_raises(calibre_module):
         tmp_dir.side_effect = OSError(13, "Permission denied")
         with pytest.raises(ExtractionError, match="cannot create a conversion directory"):
             calibre.extract_with_ebook_convert("book.mobi")
+
+
+def test_nonzero_exit_reports_ebook_convert_stderr(calibre_module, capsys):
+    """A failed conversion says why, instead of being swallowed.
+
+    The caller only sees None, so when Calibre is installed and the conversion
+    itself failed (DRM-protected or corrupt file), Calibre's own message has to
+    reach the user here.
+    """
+    calibre, _workdir = calibre_module
+    failed = mock.Mock(
+        returncode=1,
+        stderr="Traceback (most recent call last):\n  ...\n"
+        "calibre.ebooks.DRMError: This file is locked with DRM.\n",
+    )
+
+    with mock.patch.object(calibre.shutil, "which", return_value="/usr/bin/ebook-convert"), \
+         mock.patch.object(calibre.subprocess, "run", return_value=failed):
+        assert calibre.extract_with_ebook_convert("book.mobi") is None
+
+    err = capsys.readouterr().err
+    assert "ebook-convert exited with code 1" in err
+    assert "DRMError: This file is locked with DRM." in err
+
+
+def test_success_without_text_is_reported(calibre_module, capsys):
+    """Exit 0 with an empty output file is also a failure worth naming."""
+    calibre, _workdir = calibre_module
+
+    def run_writes_empty(cmd, **_kwargs):
+        Path(cmd[2]).write_text("  \n", encoding="utf-8")
+        return mock.Mock(returncode=0, stderr="")
+
+    with mock.patch.object(calibre.shutil, "which", return_value="/usr/bin/ebook-convert"), \
+         mock.patch.object(calibre.subprocess, "run", side_effect=run_writes_empty):
+        assert calibre.extract_with_ebook_convert("book.mobi") is None
+
+    assert "ebook-convert produced no text" in capsys.readouterr().err
+
+
+def test_ebook_convert_stderr_control_characters_are_stripped(calibre_module, capsys):
+    """Calibre's stderr can echo text from the file, so it must not drive the terminal.
+
+    An OSC title sequence, a bell and a clear-screen escape are printed as raw
+    bytes otherwise. Newlines and tabs are kept so a traceback stays readable.
+    """
+    calibre, _workdir = calibre_module
+    failed = mock.Mock(
+        returncode=1,
+        stderr="Traceback:\n\tframe\nError: bad title \033]0;pwned\007\033[2J\r\x9b2J END\n",
+    )
+
+    with mock.patch.object(calibre.shutil, "which", return_value="/usr/bin/ebook-convert"), \
+         mock.patch.object(calibre.subprocess, "run", return_value=failed):
+        assert calibre.extract_with_ebook_convert("book.mobi") is None
+
+    err = capsys.readouterr().err
+    for control in ("\033", "\007", "\r", "\x9b"):
+        assert control not in err, f"{control!r} reached the terminal"
+    assert "Traceback:\n\tframe\nError: bad title ]0;pwned[2J2J END" in err
+
+
+_DRM_STUB = """#!/bin/sh
+printf 'calibre.ebooks.DRMError: This file is locked with DRM.\\n' >&2
+exit 1
+"""
+
+
+def _run_cli_on_mobi(tmp_path, path_dir):
+    """Run the CLI on a .mobi with PATH limited to *path_dir*."""
+    book = tmp_path / "book.mobi"
+    book.write_bytes(b"BOOKMOBI not a real book")
+    env = dict(os.environ, PATH=str(path_dir), BOOK_SKILL_WORKDIR=str(tmp_path / "work"))
+    return subprocess.run(
+        [sys.executable, str(ROOT_DIR / "scripts" / "extract.py"), str(book),
+         "--install-missing", "no"],
+        env=env, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=60,
+    )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the ebook-convert stub is a POSIX shell script")
+def test_cli_final_message_when_ebook_convert_runs_and_fails(tmp_path):
+    """Calibre installed but the conversion failed: the summary must not say "Install Calibre".
+
+    The per-call [warn] line already carries Calibre's reason; the final
+    WARNING/ERROR lines are what a user reads last, so they must say the
+    converter ran and failed rather than that it is missing.
+    """
+    stub_dir = tmp_path / "bin"
+    stub_dir.mkdir()
+    stub = stub_dir / "ebook-convert"
+    stub.write_text(_DRM_STUB, encoding="utf-8")
+    stub.chmod(0o755)
+
+    result = _run_cli_on_mobi(tmp_path, stub_dir)
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    err = result.stderr
+    assert "DRMError: This file is locked with DRM." in err
+    final = [line for line in err.splitlines()
+             if line.startswith(("WARNING: Skipping", "  - book.mobi"))]
+    assert len(final) == 2, err
+    for line in final:
+        assert "Install Calibre" not in line, line
+        assert "ebook-convert ran but could not convert book.mobi" in line, line
+
+
+def test_cli_final_message_when_ebook_convert_is_missing(tmp_path):
+    """No ebook-convert on PATH: the summary still tells the user to install Calibre."""
+    empty_dir = tmp_path / "empty-bin"
+    empty_dir.mkdir()
+
+    result = _run_cli_on_mobi(tmp_path, empty_dir)
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Install Calibre and ensure ebook-convert is on PATH" in result.stderr
+    assert "ran but could not convert" not in result.stderr
