@@ -45,6 +45,8 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
+<p align="center"><a href="#-sponsors"><strong>❤️ Partners &amp; sponsors:</strong></a> <em>your company here</em> · <a href="SPONSORS.md">Become a partner</a></p>
+
 <p align="center">
   <strong>Compile books and documentation into structured, on-demand agent skills.</strong>
 </p>
@@ -317,10 +319,22 @@ If `book-to-skill` saves you engineering hours, study time, or model tokens — 
 
 > **💖 [Sponsor on GitHub → github.com/sponsors/virgiliojr94](https://github.com/sponsors/virgiliojr94)**
 
-- **Tiers:** Gold ($100+/mo) · Silver ($50–99/mo) · Bronze ($15–49/mo) · Backers ($5–14/mo or one-time)
+- **Tiers:** Gold ($250/mo) · Silver ($100/mo) · Bronze ($50/mo) · Generous Backer ($15/mo) · Backer ($5/mo) · Tip ($20 one-time), or a custom amount
 - **Recognition:** Sponsors are featured in [BACKERS.md](BACKERS.md) (Gold/Silver/Bronze links & logos, or anonymous on request).
 
 Thank you to our current backers ([Gui Santos](https://github.com/guiofsaints) and supporters) for helping keep open, privacy-first tooling alive. ✨
+
+### 🏢 Company sponsors
+
+<!-- Gold and Silver sponsors go here: logo (light/dark variants in docs/assets/sponsors/) + one factual sentence of up to 40 words. -->
+_No company sponsors yet. Your logo could be the first one here._
+
+`book-to-skill` is used by developers who work with coding agents (Claude Code, Codex, Copilot CLI, Amp, Hermes Agent, OpenCode, OpenClaw) and teams that turn their own documentation into agent skills. Company tiers, placements, audience numbers, and our sponsor policy are in **[SPONSORS.md](SPONSORS.md)**.
+
+- **Gold** ($250/mo): large logo at the top of the README. **Silver** ($100/mo): medium logo and a link from the docs. **Bronze** ($50/mo): name or small logo in this section. Details in [SPONSORS.md](SPONSORS.md#tiers).
+- **Sponsorship buys visibility, never influence:** it does not affect reviews, the roadmap, evaluation results, or default behavior. See the [sponsor policy](SPONSORS.md#sponsor-policy).
+
+> Want to sponsor book-to-skill as a company? [Contact us by email.](mailto:virgilio.junior94@gmail.com)
 
 ## License
 
