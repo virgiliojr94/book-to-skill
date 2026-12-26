@@ -48,7 +48,7 @@ ENTRY_POINTS = {
     "scripts/extract.py": "book-to-skill · turns a document into a structured agent skill",
     "tools/scan_generated_skill.py": "usage: scan_generated_skill.py [-h] path",
     "tools/discovery_tax.py": (
-        "usage: discovery_tax.py [-h] --full-text FULL_TEXT [--skill-dir SKILL_DIR]"
+        "usage: discovery_tax.py [-h] [--full-text FULL_TEXT] [--skill-dir SKILL_DIR]"
     ),
     "book_to_skill/cli.py": "book-to-skill · turns a document into a structured agent skill",
 }
