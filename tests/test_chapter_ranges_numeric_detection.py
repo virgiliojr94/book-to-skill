@@ -64,6 +64,19 @@ def _run(tmp_path, monkeypatch, text, suffix=".md"):
 
 
 class TestNumericChapterTitles:
+    def test_three_digit_chapters_keep_separate_ranges_and_exclude_years(self):
+        titles = [f"Chapter {n}. Example" for n in range(1, 121)]
+        text = "".join(f"{title}\nBody text.\n\n" for title in titles)
+        text += "Chapter 2025. Example\n"
+
+        structure = detect_structure(text)
+        assert structure["chapters_detected"] == 120
+        assert structure["chapter_titles"] == titles
+        ranges = chapter_line_ranges(text, structure["chapter_titles"])
+        assert len(ranges) == 120
+        assert ranges[98]["end_line"] == 297
+        assert ranges[99]["start_line"] == 298
+
     def test_numeric_detection_publishes_body_titles(self):
         """The ToC rows are detected as headings but must not become titles."""
         structure = detect_structure(TOC_AND_BODY)
