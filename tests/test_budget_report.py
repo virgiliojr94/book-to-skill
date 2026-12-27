@@ -190,7 +190,8 @@ def test_generation_contract_matches_constant_table():
         "cheatsheet.md": "Max 1,200 tokens",
     }.items():
         assert phrase in lines[dt.BUDGETS[path]["source_line"] - 1]
-    assert "max 2,000 tokens" in lines[456]
+    fold_in = [line for line in lines if "Append the new patterns" in line]
+    assert len(fold_in) == 1 and "max 2,000 tokens" in fold_in[0]
     assert not any("2,500 tokens" in line for line in lines)
 
 
