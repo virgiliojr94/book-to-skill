@@ -10,6 +10,7 @@ from pathlib import Path
 
 from book_to_skill.config import OUTPUT_DIR
 from book_to_skill.exceptions import ExtractionError
+from book_to_skill.sanitize import sanitize_extracted_text
 
 
 def _strip_control_chars(text: str) -> str:
@@ -69,7 +70,10 @@ def extract_with_ebook_convert(input_path: str) -> str | None:
                 # installed and the conversion itself failed (DRM, a corrupt
                 # file), its own message is the only useful diagnosis.
                 stderr = result.stderr if isinstance(result.stderr, str) else ""
-                detail = _strip_control_chars(stderr).strip()[-500:]
+                # Control characters drive the terminal; invisible format
+                # characters (bidi overrides, zero-width) disguise the text.
+                detail, _ = sanitize_extracted_text(_strip_control_chars(stderr))
+                detail = detail.strip()[-500:]
                 print(
                     f"  [warn] ebook-convert exited with code {result.returncode}"
                     + (f": {detail}" if detail else ""),

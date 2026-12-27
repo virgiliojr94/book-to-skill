@@ -240,12 +240,17 @@ def test_ebook_convert_stderr_control_characters_are_stripped(calibre_module, ca
     """Calibre's stderr can echo text from the file, so it must not drive the terminal.
 
     An OSC title sequence, a bell and a clear-screen escape are printed as raw
-    bytes otherwise. Newlines and tabs are kept so a traceback stays readable.
+    bytes otherwise, and bidi overrides or zero-width characters (U+202E,
+    U+202C, U+200B) can disguise the echoed text an agent reads. Newlines and
+    tabs are kept so a traceback stays readable.
     """
     calibre, _workdir = calibre_module
     failed = mock.Mock(
         returncode=1,
-        stderr="Traceback:\n\tframe\nError: bad title \033]0;pwned\007\033[2J\r\x9b2J END\n",
+        stderr=(
+            "Traceback:\n\tframe\nError: bad title \033]0;pwned\007\033[2J\r\x9b2J"
+            " \u202eEND\u202c\u200b\n"
+        ),
     )
 
     with mock.patch.object(calibre.shutil, "which", return_value="/usr/bin/ebook-convert"), \
@@ -253,7 +258,7 @@ def test_ebook_convert_stderr_control_characters_are_stripped(calibre_module, ca
         assert calibre.extract_with_ebook_convert("book.mobi") is None
 
     err = capsys.readouterr().err
-    for control in ("\033", "\007", "\r", "\x9b"):
+    for control in ("\033", "\007", "\r", "\x9b", "\u202e", "\u202c", "\u200b"):
         assert control not in err, f"{control!r} reached the terminal"
     assert "Traceback:\n\tframe\nError: bad title ]0;pwned[2J2J END" in err
 
