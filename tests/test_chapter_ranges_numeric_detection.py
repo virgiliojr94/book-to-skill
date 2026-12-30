@@ -36,6 +36,8 @@ TOC_AND_BODY = (
     "Chapter 2. Beta\n\n"
     "Opening of the second chapter.\n"
 )
+BARE_TOC = "Contents\n\nChapter 1. Alpha\n9\nChapter 2. Beta\n25\n\n"
+BODY = "Chapter 1. Alpha\n\nbody a\n\nChapter 2. Beta\n\nbody b\n"
 STRUCTURAL = (
     "# Book Title\n\n"
     "## Alpha\n\nFirst section body.\n\n"
@@ -114,22 +116,26 @@ class TestRangesAnchorOnTheBody:
         # before chapter 2 starts, so the body is covered without overlap.
         assert ranges[0]["end_line"] == ranges[1]["start_line"] - 1
 
-    def test_bare_toc_rows_still_anchor_on_the_toc(self):
-        """Known ceiling, pinned so a later fix is a visible change.
+    def test_bare_toc_before_body(self):
+        text = BARE_TOC + BODY
+        ranges = chapter_line_ranges(text, detect_structure(text)["chapter_titles"])
+        assert [r["start_line"] for r in ranges] == [8, 12]
+        assert ranges[0]["end_line"] == 11
 
-        When the page number sits on its own line the ToC row *equals* the body
-        heading, so the forward search matches the ToC copy first and the last
-        range swallows the body. Skipping the ToC region is the documented
-        follow-up; it needs a corpus to tune, so it is not guessed at here.
-        """
-        text = (
-            "Contents\n\nChapter 1. Alpha\n9\nChapter 2. Beta\n25\n\n"
-            "Chapter 1. Alpha\n\nbody a\n\nChapter 2. Beta\n\nbody b\n"
-        )
-        titles = detect_structure(text)["chapter_titles"]
+    def test_bare_toc_after_body(self):
+        text = BODY + BARE_TOC
+        ranges = chapter_line_ranges(text, detect_structure(text)["chapter_titles"])
+        assert [r["start_line"] for r in ranges] == [1, 5]
 
-        ranges = chapter_line_ranges(text, titles)
-        assert ranges[0]["start_line"] == 3  # the ToC row, not line 8
+    def test_bare_toc_at_both_ends(self):
+        text = BARE_TOC + BODY + BARE_TOC
+        ranges = chapter_line_ranges(text, detect_structure(text)["chapter_titles"])
+        assert [r["start_line"] for r in ranges] == [8, 12]
+
+    def test_equal_and_incomplete_repeats_keep_first_body(self):
+        text = BODY + BODY + "Chapter 1. Alpha\n"
+        ranges = chapter_line_ranges(text, detect_structure(text)["chapter_titles"])
+        assert [r["start_line"] for r in ranges] == [1, 5]
 
 
 class TestMetadataGetsRanges:
