@@ -28,11 +28,68 @@ _PART_HEADER = re.compile(r"^part\s+(?:\d+|[ivxlcdm]+)\b", re.IGNORECASE)
 # without it the pattern would match a blank line.
 _ROMAN_1_99 = r"(?=[ivxl])(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 _PDF_PAGE_NUM = re.compile(rf"^\s*(?:\d{{1,4}}|{_ROMAN_1_99})\s*$", re.IGNORECASE)
+_PAGE_NUM_TOKEN = rf"(?:\d{{1,4}}|{_ROMAN_1_99})"
+_EDGE_LEADING_PAGE_NUM = re.compile(
+    rf"^(?P<num>{_PAGE_NUM_TOKEN})(?P<sep>\s{{2,}}|\t|\s*[|·•—–]\s+|\s+)(?P<title>.+?)$",
+    re.IGNORECASE,
+)
+_EDGE_TRAILING_PAGE_NUM = re.compile(
+    rf"^(?P<title>.+?)(?P<sep>\s{{2,}}|\t|\s*[|·•—–]\s+|\s+)(?P<num>{_PAGE_NUM_TOKEN})$",
+    re.IGNORECASE,
+)
+_STRUCTURAL_EDGE_LABELS = frozenset({
+    "act",
+    "appendix",
+    "book",
+    "capitulo",
+    "capítulo",
+    "chapitre",
+    "chapter",
+    "day",
+    "kapitel",
+    "lesson",
+    "module",
+    "part",
+    "parte",
+    "rule",
+    "section",
+    "step",
+    "unit",
+    "volume",
+    "week",
+    "глава",
+})
 _PDF_HYPHEN_WRAP = re.compile(r"(\w)-\n(\w)")
 # A text-layer token with two decimal points can be two table cells whose
 # visual spacing was lost. It can also be legitimate notation: flag it, never
 # insert a guessed separator or alter the source text.
 _POSSIBLE_JOINED_DECIMALS = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
+
+
+def _page_numbered_edge_key(stripped: str) -> tuple[str, str] | None:
+    """Split a page-edge line carrying a page number into ``(norm_title, num)``.
+
+    Returns ``None`` if the line does not look like a page-numbered running
+    header/footer, or if stripping the number would leave a bare structural
+    label such as ``"Chapter 1"`` or ``"Part 2"``.
+    """
+    for pattern, is_trailing in (
+        (_EDGE_LEADING_PAGE_NUM, False),
+        (_EDGE_TRAILING_PAGE_NUM, True),
+    ):
+        match = pattern.match(stripped)
+        if not match:
+            continue
+        title = match.group("title").strip()
+        if not any(ch.isalpha() for ch in title):
+            continue
+        norm = " ".join(title.split()).casefold()
+        if norm in _STRUCTURAL_EDGE_LABELS:
+            continue
+        if is_trailing and match.group("sep") == " " and len(title.split()) == 1:
+            continue
+        return norm, match.group("num").casefold()
+    return None
 
 
 def clean_pdftotext(text: str) -> str:
@@ -43,10 +100,19 @@ def clean_pdftotext(text: str) -> str:
     if len(pages) >= 3:
         # A top/bottom line repeated on > half the pages is boilerplate.
         edge = Counter()
+        # Running headers/footers that include the page number ("2    Book Title"
+        # on even pages, "Book Title    3" on odd pages) have a different string
+        # on every page and often appear on half or fewer of the pages. Track
+        # distinct page numbers per (edge_slot, normalized_title): three or more
+        # distinct page numbers sharing the same edge title is a running header.
+        numbered_edge_nums: dict[tuple[str, str], set[str]] = {}
         for p in pages:
             nb = [ln.strip() for ln in p.splitlines() if ln.strip()]
             if nb:
                 edge[nb[0]] += 1
+                top_key = _page_numbered_edge_key(nb[0])
+                if top_key is not None:
+                    numbered_edge_nums.setdefault(("top", top_key[0]), set()).add(top_key[1])
                 # On a single-line page the first and last line are the same
                 # line. Counting it twice would let one page cast two votes
                 # toward the "more than half the pages" threshold below, so a
@@ -54,7 +120,17 @@ def clean_pdftotext(text: str) -> str:
                 # votes instead of 2 and be stripped as boilerplate.
                 if len(nb) > 1:
                     edge[nb[-1]] += 1
+                    bot_key = _page_numbered_edge_key(nb[-1])
+                    if bot_key is not None:
+                        numbered_edge_nums.setdefault(("bottom", bot_key[0]), set()).add(
+                            bot_key[1]
+                        )
         boiler = {ln for ln, c in edge.items() if c > len(pages) / 2}
+        numbered_edge_boiler = {
+            slot_and_title
+            for slot_and_title, nums in numbered_edge_nums.items()
+            if len(nums) >= 3
+        }
         # #113 keeps a genuine heading identical to the running header by
         # stripping page edges only, which works because that heading sits
         # mid-page. A chapter opening does not: it sits at the TOP of a page,
@@ -93,6 +169,10 @@ def clean_pdftotext(text: str) -> str:
                 # along with the headers.
                 if i in (first, last):
                     s = ln.strip()
+                    slot = "top" if i == first else "bottom"
+                    edge_key = _page_numbered_edge_key(s)
+                    if edge_key is not None and (slot, edge_key[0]) in numbered_edge_boiler:
+                        continue
                     if s in numbered_boiler and s not in seen_numbered:
                         seen_numbered.add(s)
                     elif s in boiler or _PDF_PAGE_NUM.match(s):
