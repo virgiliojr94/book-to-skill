@@ -708,6 +708,10 @@ def _structural_chapter_headings(text: str) -> list[str]:
     not match).
     """
     lines = text.splitlines()
+    return _structural_headings(lines, _closed_fence_line_numbers(lines))
+
+
+def _structural_headings(lines: list[str], fenced: set[int]) -> list[str]:
     # Map normalized titles to their original representation. Dict insertion
     # order makes the returned sample match the source order while preserving
     # the previous case-insensitive de-duplication behavior.
@@ -717,7 +721,6 @@ def _structural_chapter_headings(text: str) -> list[str]:
     # are the same string shape, so the line alone cannot decide.
     numbered: dict[int, list[tuple[str, int, str]]] = {}
     heading_lines: list[int] = []
-    fenced = _closed_fence_line_numbers(lines)
     prev = ""  # previous non-fence line (stripped); a setext title candidate
     for index, line in enumerate(lines):
         if index in fenced:
@@ -1040,6 +1043,11 @@ def _normalized_heading(line: str) -> str:
     return _line_title_text(line).strip().rstrip(".").casefold()
 
 
+# splitlines() cannot produce this value. For lookup only, a closed code
+# line matches no title but must not count as a blank around an appendix.
+_FENCE_GAP = "\n"
+
+
 def _is_disqualified_chapter_line(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
@@ -1077,6 +1085,8 @@ def _line_matches_outline_title(lines: list[str], index: int, outline_title: str
 
     if _CHAPTER_MARKER.match(line):
         for look in range(index + 1, min(index + 4, len(lines))):
+            if lines[look] == _FENCE_GAP:
+                break
             if _is_disqualified_chapter_line(lines[look]):
                 continue
             if _normalized_heading(lines[look]) == bare_cf:
@@ -1130,8 +1140,10 @@ def _find_outline_chapter_start(lines: list[str], title: str, start: int) -> int
 def _is_isolated_heading_line(lines: list[str], index: int) -> bool:
     if not lines[index].strip():
         return False
-    prev_blank = index == 0 or not lines[index - 1].strip()
-    next_blank = index + 1 >= len(lines) or not lines[index + 1].strip()
+    prev_blank = index == 0 or (lines[index - 1] != _FENCE_GAP and not lines[index - 1].strip())
+    next_blank = index + 1 >= len(lines) or (
+        lines[index + 1] != _FENCE_GAP and not lines[index + 1].strip()
+    )
     return prev_blank and next_blank
 
 
@@ -1178,6 +1190,28 @@ def _ground_check_lines(text: str) -> list[str]:
     return [line for page in text.split("\f") for line in page.splitlines()]
 
 
+def _joined_fences(parts: list[str], *, banners: list[str] | None = None) -> set[int] | None:
+    """Map each source's closed fences into a corpus joined with two newlines.
+
+    An unmatched opener in one file must not consume a later file's opener.
+    Detection uses plain splitlines. Range lookup also has the source banners
+    and counts lines separately on each form-feed-delimited page.
+    """
+    if banners is None and len(parts) < 2:
+        return None  # Let the single-document detector scan its own lines.
+    split = _ground_check_lines if banners is not None else str.splitlines
+    fenced = set()
+    offset = 0
+    for index, part in enumerate(parts):
+        if banners is not None:
+            # A filename can contain a Unicode line separator and fence-like text.
+            offset += len(split(banners[index]))
+        lines = split(part + "\n\n")
+        fenced.update(offset + line for line in _closed_fence_line_numbers(lines))
+        offset += len(lines)
+    return fenced
+
+
 def chapter_line_ranges(
     text: str,
     chapter_titles: list[str],
@@ -1185,7 +1219,21 @@ def chapter_line_ranges(
     range_end_titles: list[str] | None = None,
 ) -> list[dict[str, int | str]]:
     """1-based inclusive line ranges for outline chapters in *text*."""
+    return _ranges_for_text(text, chapter_titles, range_end_titles, fenced=None)
+
+
+def _ranges_for_text(
+    text: str,
+    chapter_titles: list[str],
+    range_end_titles: list[str] | None = None,
+    *,
+    fenced: set[int] | None,
+) -> list[dict[str, int | str]]:
     lines = _ground_check_lines(text)
+    if fenced is None:
+        fenced = _closed_fence_line_numbers(lines)
+    for i in fenced:
+        lines[i] = _FENCE_GAP
     end_keys = _range_end_title_keys(range_end_titles or [])
     starts: list[tuple[str, int]] = []
     cursor = 0
@@ -1252,8 +1300,13 @@ def detect_structure(text: str) -> dict:
     ("...as we cover in / Chapter 6. Closures create types...") is not counted
     while a heading on its own line still is. (Issue #237)
     """
+    return _scan_structure(text)
+
+
+def _scan_structure(text: str, *, fenced: set[int] | None = None) -> dict:
     lines = text.splitlines()
-    fenced = _closed_fence_line_numbers(lines)
+    if fenced is None:
+        fenced = _closed_fence_line_numbers(lines)
 
     headings = []
     numbers = set()
@@ -1307,7 +1360,7 @@ def detect_structure(text: str) -> dict:
         # reproduced in the book, or a lone "Part 1") is not enough to suppress
         # the structural (Markdown/AsciiDoc) heading count, so course-style
         # books with "### Unit N" headings still get counted via max().
-        structural_headings = _structural_chapter_headings(text)
+        structural_headings = _structural_headings(lines, fenced)
         structural_headings_for_titles = structural_headings
         structural_count = len(structural_headings)
         # Parts group chapters and must not win the numeric branch ahead of
@@ -2014,6 +2067,7 @@ def main():
     
     extracted_sources = []
     combined_texts = []
+    banners = []
     errors = []
     
     for file_path in input_files:
@@ -2028,6 +2082,7 @@ def main():
         # Format the text with a clear boundary
         separator = f"\n\n{'=' * 80}\nSOURCE: {res['filename']} (Path: {res['source_file']})\n{'=' * 80}\n\n"
         combined_texts.append(separator + res["text"])
+        banners.append(separator.removeprefix("\n\n"))
     
     if not extracted_sources:
         print(f"\nERROR: All {len(errors)} source(s) failed extraction:", file=sys.stderr)
@@ -2066,8 +2121,9 @@ def main():
     # Detect structure from source content only. The generated SOURCE banners in
     # full_text.txt use rows of "=", which can otherwise become phantom setext
     # headings and make the result depend on the source-path length.
-    structure_text = "\n\n".join(src["text"] for src in extracted_sources)
-    consolidated_structure = detect_structure(structure_text)
+    source_texts = [src["text"] for src in extracted_sources]
+    structure_text = "\n\n".join(source_texts)
+    consolidated_structure = _scan_structure(structure_text, fenced=_joined_fences(source_texts))
     if len(extracted_sources) == 1 and extracted_sources[0]["chapters_method"] == "outline":
         # The outline came from the file, not the text; a re-scan would lose it.
         src = extracted_sources[0]
@@ -2082,10 +2138,11 @@ def main():
         chapter_titles = src.get("chapter_titles")
         if chapter_titles:
             end_titles = src.get("chapter_range_end_titles")
-            consolidated_structure["chapter_ranges"] = chapter_line_ranges(
+            consolidated_structure["chapter_ranges"] = _ranges_for_text(
                 consolidated_text,
                 chapter_titles,
                 range_end_titles=end_titles,
+                fenced=set(),  # A PDF outline can sit between decorative rows of tildes.
             )
     elif consolidated_structure.get("chapter_titles"):
         # Numeric/structural detection ran on `structure_text`, whose line
@@ -2093,9 +2150,10 @@ def main():
         # are absent from the former), so the ranges have to be resolved by
         # title search over the text that is actually written to
         # full_text.txt. (Issue #348)
-        consolidated_structure["chapter_ranges"] = chapter_line_ranges(
+        consolidated_structure["chapter_ranges"] = _ranges_for_text(
             consolidated_text,
             consolidated_structure["chapter_titles"],
+            fenced=_joined_fences(source_texts, banners=banners),
         )
     structural_sources = [
         src for src in extracted_sources
@@ -2173,10 +2231,11 @@ def main():
                 ),
                 **(
                     {
-                        "chapter_ranges": chapter_line_ranges(
+                        "chapter_ranges": _ranges_for_text(
                             src["text"],
                             src["chapter_titles"],
                             range_end_titles=src.get("chapter_range_end_titles"),
+                            fenced=set() if src["chapters_method"] == "outline" else None,
                         )
                     }
                     if "chapter_titles" in src

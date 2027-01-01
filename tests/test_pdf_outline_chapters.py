@@ -83,7 +83,8 @@ def test_no_outline_falls_back_to_heuristics(tmp_path):
     assert result["chapters_detected"] == 5
 
 
-def test_outline_chapter_ranges_in_extracted_metadata(tmp_path, monkeypatch):
+@pytest.mark.parametrize("decorated", [False, True])
+def test_outline_chapter_ranges_in_extracted_metadata(tmp_path, monkeypatch, decorated):
     monkeypatch.setattr(
         "book_to_skill.pdf_inspector_integration.inspect_pdf",
         lambda _path: (None, None),
@@ -99,6 +100,9 @@ def test_outline_chapter_ranges_in_extracted_metadata(tmp_path, monkeypatch):
         "Part I Conclusion",
         "part-tail",
     ]
+    if decorated:
+        body.insert(body.index("CHAPTER 2"), "~~~~~~~~")
+        body.insert(body.index("body-two"), "~~~~~~~~")
     _text_pdf(pdf, body)
     writer = pypdf.PdfWriter(clone_from=str(pdf))
     writer.add_outline_item("Chapter 1. Alpha", 0)
@@ -130,6 +134,9 @@ def test_outline_chapter_ranges_in_extracted_metadata(tmp_path, monkeypatch):
     metadata = json.loads((workdir / "metadata.json").read_text(encoding="utf-8"))
     ranges = metadata["chapter_ranges"]
     assert len(ranges) == 2
+    assert [r["title"] for r in metadata["sources"][0]["chapter_ranges"]] == [
+        "Chapter 1. Alpha", "Chapter 2. Beta"
+    ]
     assert ranges[0]["title"] == "Chapter 1. Alpha"
     full_text = (workdir / "full_text.txt").read_text(encoding="utf-8").splitlines()
     assert full_text[ranges[0]["end_line"]].startswith("CHAPTER 2")
