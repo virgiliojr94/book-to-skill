@@ -30,11 +30,12 @@ _ROMAN_1_99 = r"(?=[ivxl])(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 _PDF_PAGE_NUM = re.compile(rf"^\s*(?:\d{{1,4}}|{_ROMAN_1_99})\s*$", re.IGNORECASE)
 _PAGE_NUM_TOKEN = rf"(?:\d{{1,4}}|{_ROMAN_1_99})"
 _EDGE_LEADING_PAGE_NUM = re.compile(
-    rf"^(?P<num>{_PAGE_NUM_TOKEN})(?P<sep>\s{{2,}}|\t|\s*[|·•—–]\s+|\s+)(?P<title>.+?)$",
+    rf"^(?P<num>{_PAGE_NUM_TOKEN})(?:\s*[|·•—–])?\s+(?P<title>.+)$",
     re.IGNORECASE,
 )
+# A single space can introduce an item number ("Problem Set 1") on every page.
 _EDGE_TRAILING_PAGE_NUM = re.compile(
-    rf"^(?P<title>.+?)(?P<sep>\s{{2,}}|\t|\s*[|·•—–]\s+|\s+)(?P<num>{_PAGE_NUM_TOKEN})$",
+    rf"^(?P<title>.+?)(?:\s{{2}}|\s?[|·•—–]\s{{0,2}})(?P<num>{_PAGE_NUM_TOKEN})$",
     re.IGNORECASE,
 )
 _STRUCTURAL_EDGE_LABELS = frozenset({
@@ -73,11 +74,11 @@ def _page_numbered_edge_key(stripped: str) -> tuple[str, int] | None:
     header/footer, or if stripping the number would leave a bare structural
     label such as ``"Chapter 1"`` or ``"Part 2"``.
     """
-    for pattern, is_trailing in (
-        (_EDGE_LEADING_PAGE_NUM, False),
-        (_EDGE_TRAILING_PAGE_NUM, True),
-    ):
-        match = pattern.match(stripped)
+    # Preserve wide gaps without letting a failed match rescan a long run of
+    # whitespace at every possible title boundary. Keep the source line intact.
+    line = re.sub(r"\s{2,}", "  ", stripped)
+    for pattern in (_EDGE_LEADING_PAGE_NUM, _EDGE_TRAILING_PAGE_NUM):
+        match = pattern.match(line)
         if not match:
             continue
         title = match.group("title").strip()
@@ -85,8 +86,6 @@ def _page_numbered_edge_key(stripped: str) -> tuple[str, int] | None:
             continue
         norm = " ".join(title.split()).casefold()
         if norm in _STRUCTURAL_EDGE_LABELS:
-            continue
-        if is_trailing and match.group("sep") == " " and len(title.split()) == 1:
             continue
         num = match.group("num")
         if num.isdecimal():
@@ -126,20 +125,15 @@ def _page_boilerplate(pages: list[str]) -> tuple[set[str], set[tuple[int, str]]]
     # Page numbers advance with physical pages, even across blank pages or
     # alternating recto/verso heads. A series of exercise numbers need not.
     running = set()
-    running_titles = set()
-    for (slot, title, _), positions in by_offset.items():
+    for (slot, _, _), positions in by_offset.items():
         if len(positions) >= 3:
             running.update((page, slot) for page in positions)
-            if slot == "top":
-                running_titles.add(title)
 
-    # Chapter 1 can open on printed page 1. If another running title first
-    # appears as chapter N off the page sequence, keep the first heading for
-    # chapter N-1 too. A book-wide running head alone gives no such evidence.
+    # Chapter 1 can open on printed page 1. A new page-top title numbered N
+    # off the page sequence supports keeping the opening of chapter N-1,
+    # even if chapter N is too short to establish its own running head.
     starts = {}
-    for title, (page, number) in first_headings.items():
-        if title not in running_titles:
-            continue
+    for page, number in first_headings.values():
         if (page, "top") not in running and number - 1 in starts:
             running.discard((starts[number - 1], "top"))
         starts[number] = page

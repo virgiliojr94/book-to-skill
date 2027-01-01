@@ -18,6 +18,7 @@ import importlib.util
 import json
 import shutil
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -25,7 +26,7 @@ import pytest
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from book_to_skill.parsers.pdf import clean_pdftotext
+from book_to_skill.parsers.pdf import _page_numbered_edge_key, clean_pdftotext
 from book_to_skill.utils import detect_structure, main
 
 needs_pdf_extractor = pytest.mark.skipif(
@@ -92,7 +93,14 @@ def _run_extract(tmp_path: Path, monkeypatch, inputs: list[Path], capsys):
     monkeypatch.setattr("book_to_skill.utils.prepare_dependencies", lambda *a: None)
     monkeypatch.setattr(
         "sys.argv",
-        ["extract.py", *[str(p) for p in inputs], "--mode", "text", "--install-missing", "no"],
+        [
+            "extract.py",
+            *[str(p) for p in inputs],
+            "--mode",
+            "text",
+            "--install-missing",
+            "no",
+        ],
     )
     main()
     captured = capsys.readouterr()
@@ -101,6 +109,45 @@ def _run_extract(tmp_path: Path, monkeypatch, inputs: list[Path], capsys):
 
 
 class TestCleanPdftotextPageNumberedRunningHeaders:
+    def test_long_page_number_gap_is_fast(self):
+        gap = " " * 20_000
+        line = f"Field Notes{gap}42"
+
+        start = time.perf_counter()
+        assert _page_numbered_edge_key(line) == ("field notes", 42)
+        # A near miss used to retry the separator at every space in the gap.
+        assert _page_numbered_edge_key(line + ".") is None
+        assert _page_numbered_edge_key(f"42{gap}Field Notes") == ("field notes", 42)
+        assert time.perf_counter() - start < 0.5
+
+    def test_short_second_chapter_preserves_first_opening(self):
+        titles = ["Foundations", "Storage", "Replication", "Consensus"]
+        openings = [f"{n}  {title}" for n, title in enumerate(titles, start=1)]
+        pages = []
+        for title, opening, length in zip(titles, openings, [10, 3, 10, 10]):
+            for position in range(length):
+                page = len(pages) + 1
+                head = opening if position == 0 else f"{title}      {page}"
+                pages.append(f"{head}\nBody prose on page {page}.")
+
+        cleaned = clean_pdftotext("\f".join(pages))
+
+        assert cleaned.startswith(openings[0] + "\n")
+        assert cleaned.count(titles[0]) == 1
+        assert detect_structure(cleaned)["chapter_titles"] == openings
+
+    def test_one_problem_set_per_page_survives(self):
+        headings = [f"Problem Set {n}" for n in range(1, 7)]
+        pages = [
+            f"{heading}\nBody {page}.\nWorkbook | {page}"
+            for page, heading in enumerate(headings, start=1)
+        ]
+
+        cleaned = clean_pdftotext("\f".join(pages))
+
+        assert [page.splitlines()[0] for page in cleaned.split("\f")] == headings
+        assert "Workbook" not in cleaned
+
     @pytest.mark.parametrize("alternate_book_title", [False, True])
     def test_chapter_openings_survive_running_heads_with_the_same_title(
         self, alternate_book_title
@@ -196,7 +243,9 @@ class TestCleanPdftotextPageNumberedRunningHeaders:
                 lines.append(f"{page_num}      Designing Reliable Systems")
             if page_num in chapter_starts:
                 lines.append(chapter_starts[page_num])
-            lines.append(f"Body prose on page {page_num} discussing architecture details.")
+            lines.append(
+                f"Body prose on page {page_num} discussing architecture details."
+            )
             pages.append("\n".join(lines))
 
         cleaned = clean_pdftotext("\f".join(pages))
