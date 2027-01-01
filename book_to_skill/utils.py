@@ -1202,6 +1202,24 @@ def chapter_line_ranges(
     if not starts:
         return []
 
+    # Bare contents rows can match every heading, before or after the body.
+    # Prefer the widest complete sequence, keeping the first on ties. A
+    # partial initial match retains its existing ranges and warnings.
+    if len(starts) == len(chapter_titles) and len(starts) > 1:
+        while cursor < len(lines):
+            candidate = []
+            for title in chapter_titles:
+                line_index = _find_outline_chapter_start(lines, title, cursor)
+                # A split heading can point back to the preceding marker.
+                if line_index is None or line_index < cursor:
+                    break
+                candidate.append((title, line_index))
+                cursor = line_index + 1
+            if len(candidate) < len(starts):
+                break
+            if candidate[-1][1] - candidate[0][1] > starts[-1][1] - starts[0][1]:
+                starts = candidate
+
     ranges: list[dict[str, int | str]] = []
     for index, (title, start_line) in enumerate(starts):
         next_start = starts[index + 1][1] if index + 1 < len(starts) else len(lines)
