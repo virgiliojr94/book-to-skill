@@ -5,10 +5,25 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 from book_to_skill.config import OUTPUT_DIR
 from book_to_skill.exceptions import ExtractionError
+from book_to_skill.sanitize import sanitize_extracted_text
+
+
+def _strip_control_chars(text: str) -> str:
+    """Drop C0/C1 control characters except newline and tab.
+
+    Calibre's stderr can echo strings from the book (a title, a path), so
+    printing it raw lets the file send escape sequences to the terminal:
+    retitle the window, clear the screen, hide text. Removing ESC, BEL, CR and
+    the rest leaves any sequence as inert visible text.
+    """
+    return "".join(
+        ch for ch in text if ch in "\n\t" or unicodedata.category(ch) != "Cc"
+    )
 
 
 def extract_with_ebook_convert(input_path: str) -> str | None:
@@ -49,6 +64,21 @@ def extract_with_ebook_convert(input_path: str) -> str | None:
                 text = output_path.read_text(encoding="utf-8", errors="replace")
                 if text.strip():
                     return text
+                print("  [warn] ebook-convert produced no text", file=sys.stderr)
+            else:
+                # The caller only knows the conversion failed; when Calibre is
+                # installed and the conversion itself failed (DRM, a corrupt
+                # file), its own message is the only useful diagnosis.
+                stderr = result.stderr if isinstance(result.stderr, str) else ""
+                # Control characters drive the terminal; invisible format
+                # characters (bidi overrides, zero-width) disguise the text.
+                detail, _ = sanitize_extracted_text(_strip_control_chars(stderr))
+                detail = detail.strip()[-500:]
+                print(
+                    f"  [warn] ebook-convert exited with code {result.returncode}"
+                    + (f": {detail}" if detail else ""),
+                    file=sys.stderr,
+                )
         except Exception as e:
             print(f"  [warn] extract_with_ebook_convert failed: {type(e).__name__}: {e}", file=sys.stderr)
     return None
