@@ -903,6 +903,9 @@ def _match_chapter_number(
 
     cm = _CN_CHAPTER.match(s) or _MD_CN_HEADING.match(s)
     if cm:
+        # 第三回合 means "third round", not the heading 第三回.
+        if s.startswith("回合", cm.end() - 1):
+            return None
         return _cn_numeral_to_int(cm.group(1))
 
     tm = _TH_CHAPTER.match(s)
@@ -1278,7 +1281,14 @@ def detect_structure(text: str) -> dict:
         num = _chapter_number(line, prev)
         if num is not None:
             title = _MD_HEADING_PREFIX.sub("", s)
-            if _PART_HEADER.match(title):
+            # A later 第二卷 (volume 2) must not overwrite 第二章 (chapter 2)
+            # in numeric_titles and move the range cursor past earlier chapters.
+            volume = False
+            if "卷" in title:
+                cn = _CN_CHAPTER.match(title.translate(_KANGXI_NUMERAL_TRANS))
+                cn = cn or _MD_CN_HEADING.match(s.translate(_KANGXI_NUMERAL_TRANS))
+                volume = bool(cn and cn.group().endswith("卷"))
+            if _PART_HEADER.match(title) or volume:
                 part_numbers.add(num)
                 part_headings.append(s)
                 part_titles[num] = s

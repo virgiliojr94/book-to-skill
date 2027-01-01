@@ -79,6 +79,30 @@ class TestNumericChapterTitles:
         assert ranges[98]["end_line"] == 297
         assert ranges[99]["start_line"] == 298
 
+    def test_chinese_volumes_do_not_replace_earlier_chapters(self):
+        text = "第一卷\n第一章\n甲\n第二章\n乙\n第三章\n丙\n第二卷\n第四章\n丁\n"
+        structure = detect_structure(text)
+
+        assert structure["chapter_titles"] == ["第一章", "第二章", "第三章", "第四章"]
+        ranges = chapter_line_ranges(text, structure["chapter_titles"])
+        assert [r["start_line"] for r in ranges] == [2, 4, 6, 9]
+
+    def test_chinese_volume_only_book_keeps_numeric_fallback(self):
+        structure = detect_structure("第一卷 起点\n甲\n第二卷 终点\n乙\n")
+        assert structure["chapter_titles"] == ["第一卷 起点", "第二卷 终点"]
+        assert structure["chapters_method"] == "numeric"
+
+    def test_marked_chinese_volumes_do_not_inflate_chapter_count(self):
+        text = "# 第一卷\n## 第三章\n甲\n# 二卷\n## 第四章\n乙\n"
+        assert detect_structure(text)["chapter_titles"] == ["## 第三章", "## 第四章"]
+
+    def test_prose_about_a_round_does_not_replace_a_chapter(self):
+        text = "第一章\n第二章\n第三章\n第四章\n第三回合即将开始。"
+        assert detect_structure(text)["chapter_titles"] == ["第一章", "第二章", "第三章", "第四章"]
+        assert detect_structure("第一回 开场\n第二回 合作")["chapter_titles"] == [
+            "第一回 开场", "第二回 合作",
+        ]
+
     def test_numeric_detection_publishes_body_titles(self):
         """The ToC rows are detected as headings but must not become titles."""
         structure = detect_structure(TOC_AND_BODY)
