@@ -271,7 +271,7 @@ The real-directory guard is required: `ln -sfn` into an existing real directory 
 
 **Read the link back before you report anything about it.** The symlink is a claim, not a fact: fill the "Discoverable by" line from `CLAUDE_STATUS` (what is actually on disk), never from "the command was issued". **Do not hard-fail when the link is missing or is a copy** — the skill exists at the hub and every other host still finds it; the honest report is "written to `~/.agents/skills/<skill_name>`; Claude Code will not see it until the link is created", not an abort. (Windows lead, unverified: a directory junction — `mklink /J` in an elevated `cmd`, or `New-Item -ItemType Junction` in PowerShell — needs neither Developer Mode nor a symlink privilege; if you attempt it, it does not change the read-back-then-report rule.)
 
-Skip this when the user chose a host-private or project-local root (Step 5, rules 3-4).
+Skip this when the user chose a host-private or project-local root (Step 5, rules 4-5).
 
 Then clean up the extraction workdir:
 

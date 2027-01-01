@@ -46,7 +46,7 @@ Local paths (Input Mode 1, default — no MCP required) and remote search (Input
 
 ### 1. Full Conversion (Default)
 **Trigger:** User provides one or more document/directory/glob paths without special instructions
-**Action:** Run all steps below (Steps 0–9)
+**Action:** Run all steps below (Steps 0–10)
 **Output:** Complete skill with SKILL.md, chapters/, glossary, patterns, cheatsheet
 
 ### 2. Analyze Only
@@ -56,7 +56,7 @@ Local paths (Input Mode 1, default — no MCP required) and remote search (Input
 
 ### 3. Generate from Prior Analysis
 **Trigger:** User has existing analysis notes or previously ran analyze-only
-**Action:** Skip Steps 0–3, use the provided analysis as input, run Steps 4–9
+**Action:** Skip Steps 0–3, use the provided analysis as input, run Steps 4–10
 **Output:** Skill files from the provided analysis
 
 ### 4. Update / Fold-in (Existing Skill)
