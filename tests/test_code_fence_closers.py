@@ -9,7 +9,12 @@ import pytest
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from book_to_skill.utils import _closed_fence_line_numbers, detect_structure, main
+from book_to_skill.utils import (
+    _closed_fence_line_numbers,
+    chapter_line_ranges,
+    detect_structure,
+    main,
+)
 
 
 @pytest.mark.parametrize("marker", ["`", "~"])
@@ -72,8 +77,60 @@ def test_numeric_scan_ignores_chapter_examples_inside_nested_fence():
     assert structure["chapter_headings_sample"] == ["## Alpha", "## Beta"]
 
 
-def test_cli_records_real_chapters_without_removing_code_sample(tmp_path, monkeypatch):
-    source = tmp_path / "handbook.md"
+def test_wider_sequence_in_a_closed_fence_cannot_replace_real_headings():
+    text = (
+        "## Alpha\nfirst\n## Beta\nsecond\n\n"
+        "~~~md\n## Alpha\nsample 1\nsample 2\n## Beta\n~~~\n"
+    )
+    titles = detect_structure(text)["chapter_titles"]
+    assert titles == ["## Alpha", "## Beta"]
+    assert [r["start_line"] for r in chapter_line_ranges(text, titles)] == [1, 3]
+
+
+def test_range_start_ignores_a_copy_of_the_real_title_inside_a_nested_fence():
+    text = _handbook("## Beta")
+    titles = detect_structure(text)["chapter_titles"]
+
+    assert chapter_line_ranges(text, titles) == [
+        {"title": "## Alpha", "start_line": 3, "end_line": 11},
+        {"title": "## Beta", "start_line": 12, "end_line": 13},
+    ]
+
+
+@pytest.mark.parametrize("example", ["Part I", "Appendix A", "Index"])
+def test_range_end_ignores_framing_headings_inside_fences(example):
+    text = f"## Alpha\n~~~\n\n{example}\n\n~~~\nstill A\n## Beta\nbody"
+
+    ranges = chapter_line_ranges(text, ["## Alpha", "## Beta"], range_end_titles=["Index"])
+    assert ranges[0]["end_line"] == 7
+
+
+def test_closing_fence_is_not_a_blank_line_before_an_appendix():
+    text = "## Alpha\n~~~\ntext\n~~~\nAppendix A\n\nstill A\n## Beta\nbody"
+    assert chapter_line_ranges(text, ["## Alpha", "## Beta"])[0]["end_line"] == 7
+
+
+@pytest.mark.parametrize("case", [("~~~\nBeta\n~~~", 9), ("~~~\n~~~\nBeta", 7)])
+def test_chapter_marker_does_not_look_into_or_across_a_block(case):
+    example, start = case
+    text = f"CHAPTER 1\nAlpha\nbody\nCHAPTER 2\n{example}\nstill A\nCHAPTER 2\nBeta\nbody"
+    ranges = chapter_line_ranges(text, ["Chapter 1. Alpha", "Chapter 2. Beta"])
+    assert ranges[1]["start_line"] == start
+
+
+def test_page_breaks_keep_the_ground_check_line_numbers():
+    text = "## Alpha\n~~~\n## Beta\n\f~~~\nend\n\f## Beta\nbody"
+    assert chapter_line_ranges(text, ["## Alpha", "## Beta"])[1]["start_line"] == 6
+
+
+def test_unclosed_fence_still_allows_later_chapters():
+    text = "## Alpha\n~~~\nsample\n## Beta\nbody"
+    assert chapter_line_ranges(text, ["## Alpha", "## Beta"])[1]["start_line"] == 4
+
+
+@pytest.mark.parametrize("name", ["handbook.md", "guide\u2028````sample.md"])
+def test_cli_records_real_chapters_without_removing_code_sample(tmp_path, monkeypatch, name):
+    source = tmp_path / name
     text = _handbook("## Sample title")
     source.write_text(text, encoding="utf-8")
     output_dir = tmp_path / "output"
@@ -95,3 +152,28 @@ def test_cli_records_real_chapters_without_removing_code_sample(tmp_path, monkey
         assert record["chapters_detected"] == 2
         assert record["chapters_method"] == "structural"
         assert record["chapter_headings_sample"] == ["## Alpha", "## Beta"]
+        assert [r["title"] for r in record["chapter_ranges"]] == record["chapter_headings_sample"]
+
+
+@pytest.mark.parametrize("ending", ["", "\n", "\r\n", "\n\f"])
+def test_cli_does_not_pair_fences_across_files(tmp_path, monkeypatch, ending):
+    first = tmp_path / "first.md"
+    second = tmp_path / "second.md"
+    first.write_bytes(("## Alpha\n~~~\n## Beta\nfirst body" + ending).encode())
+    second.write_bytes(b"~~~\n## Example\n## Beta\n## Gamma\n~~~\n## Gamma\nsecond body")
+    output_dir = tmp_path / "output"
+    metadata_path = output_dir / "metadata.json"
+    monkeypatch.setattr("book_to_skill.utils.prepare_dependencies", lambda *args: None)
+    monkeypatch.setattr("book_to_skill.utils.OUTPUT_DIR", output_dir)
+    monkeypatch.setattr("book_to_skill.utils.OUTPUT_TEXT", output_dir / "full_text.txt")
+    monkeypatch.setattr("book_to_skill.utils.OUTPUT_META", metadata_path)
+    monkeypatch.setattr(
+        sys, "argv", ["extract.py", str(first), str(second), "--install-missing", "no"]
+    )
+
+    main()
+
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    assert metadata["chapter_titles"] == ["## Alpha", "## Beta", "## Gamma"]
+    assert metadata["chapter_ranges"][1]["start_line"] == 7
+    assert metadata["chapter_ranges"][2]["start_line"] == metadata["chapter_ranges"][2]["end_line"] - 1
