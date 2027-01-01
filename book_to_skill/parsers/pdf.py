@@ -5,7 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 from book_to_skill.sanitize import sanitize_extracted_text
 
@@ -28,11 +28,118 @@ _PART_HEADER = re.compile(r"^part\s+(?:\d+|[ivxlcdm]+)\b", re.IGNORECASE)
 # without it the pattern would match a blank line.
 _ROMAN_1_99 = r"(?=[ivxl])(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 _PDF_PAGE_NUM = re.compile(rf"^\s*(?:\d{{1,4}}|{_ROMAN_1_99})\s*$", re.IGNORECASE)
+_PAGE_NUM_TOKEN = rf"(?:\d{{1,4}}|{_ROMAN_1_99})"
+_EDGE_LEADING_PAGE_NUM = re.compile(
+    rf"^(?P<num>{_PAGE_NUM_TOKEN})(?:\s*[|·•—–])?\s+(?P<title>.+)$",
+    re.IGNORECASE,
+)
+# A single space can introduce an item number ("Problem Set 1") on every page.
+_EDGE_TRAILING_PAGE_NUM = re.compile(
+    rf"^(?P<title>.+?)(?:\s{{2}}|\s?[|·•—–]\s{{0,2}})(?P<num>{_PAGE_NUM_TOKEN})$",
+    re.IGNORECASE,
+)
+_STRUCTURAL_EDGE_LABELS = frozenset({
+    "act",
+    "appendix",
+    "book",
+    "capitulo",
+    "capítulo",
+    "chapitre",
+    "chapter",
+    "day",
+    "kapitel",
+    "lesson",
+    "module",
+    "part",
+    "parte",
+    "rule",
+    "section",
+    "step",
+    "unit",
+    "volume",
+    "week",
+    "глава",
+})
 _PDF_HYPHEN_WRAP = re.compile(r"(\w)-\n(\w)")
 # A text-layer token with two decimal points can be two table cells whose
 # visual spacing was lost. It can also be legitimate notation: flag it, never
 # insert a guessed separator or alter the source text.
 _POSSIBLE_JOINED_DECIMALS = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
+
+
+def _page_numbered_edge_key(stripped: str) -> tuple[str, int] | None:
+    """Split a page-edge line carrying a page number into ``(norm_title, num)``.
+
+    Returns ``None`` if the line does not look like a page-numbered running
+    header/footer, or if stripping the number would leave a bare structural
+    label such as ``"Chapter 1"`` or ``"Part 2"``.
+    """
+    # Preserve wide gaps without letting a failed match rescan a long run of
+    # whitespace at every possible title boundary. Keep the source line intact.
+    line = re.sub(r"\s{2,}", "  ", stripped)
+    for pattern in (_EDGE_LEADING_PAGE_NUM, _EDGE_TRAILING_PAGE_NUM):
+        match = pattern.match(line)
+        if not match:
+            continue
+        title = match.group("title").strip()
+        if not any(ch.isalpha() for ch in title):
+            continue
+        norm = " ".join(title.split()).casefold()
+        if norm in _STRUCTURAL_EDGE_LABELS:
+            continue
+        num = match.group("num")
+        if num.isdecimal():
+            return norm, int(num)
+        # Import lazily since utils imports the PDF extractors.
+        from book_to_skill.utils import _roman_to_int
+
+        number = _roman_to_int(num)
+        if number is not None:
+            return norm, number
+    return None
+
+
+def _page_boilerplate(pages: list[str]) -> tuple[set[str], set[tuple[int, str]]]:
+    """Return repeated literal lines and positions of page-numbered running heads."""
+    edge = Counter()
+    by_offset: dict[tuple[str, str, int], list[int]] = defaultdict(list)
+    first_headings: dict[str, tuple[int, int]] = {}
+    for page, text in enumerate(pages, start=1):
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines:
+            continue
+        # A single-line page gets just one vote for literal boilerplate.
+        edges = [("top", lines[0])]
+        if len(lines) > 1:
+            edges.append(("bottom", lines[-1]))
+        for slot, line in edges:
+            edge[line] += 1
+            key = _page_numbered_edge_key(line)
+            if key is None:
+                continue
+            title, number = key
+            by_offset[slot, title, number - page].append(page)
+            if slot == "top" and line[0].isdecimal():
+                first_headings.setdefault(title, (page, number))
+
+    # Page numbers advance with physical pages, even across blank pages or
+    # alternating recto/verso heads. A series of exercise numbers need not.
+    running = set()
+    for (slot, _, _), positions in by_offset.items():
+        if len(positions) >= 3:
+            running.update((page, slot) for page in positions)
+
+    # Chapter 1 can open on printed page 1. A new page-top title numbered N
+    # off the page sequence supports keeping the opening of chapter N-1,
+    # even if chapter N is too short to establish its own running head.
+    starts = {}
+    for page, number in first_headings.values():
+        if (page, "top") not in running and number - 1 in starts:
+            running.discard((starts[number - 1], "top"))
+        starts[number] = page
+
+    boiler = {line for line, count in edge.items() if count > len(pages) / 2}
+    return boiler, running
 
 
 def clean_pdftotext(text: str) -> str:
@@ -41,20 +148,7 @@ def clean_pdftotext(text: str) -> str:
     across a line by a hyphen."""
     pages = text.split("\f")
     if len(pages) >= 3:
-        # A top/bottom line repeated on > half the pages is boilerplate.
-        edge = Counter()
-        for p in pages:
-            nb = [ln.strip() for ln in p.splitlines() if ln.strip()]
-            if nb:
-                edge[nb[0]] += 1
-                # On a single-line page the first and last line are the same
-                # line. Counting it twice would let one page cast two votes
-                # toward the "more than half the pages" threshold below, so a
-                # part-divider page occurring twice in four pages would reach 4
-                # votes instead of 2 and be stripped as boilerplate.
-                if len(nb) > 1:
-                    edge[nb[-1]] += 1
-        boiler = {ln for ln, c in edge.items() if c > len(pages) / 2}
+        boiler, running = _page_boilerplate(pages)
         # #113 keeps a genuine heading identical to the running header by
         # stripping page edges only, which works because that heading sits
         # mid-page. A chapter opening does not: it sits at the TOP of a page,
@@ -78,7 +172,7 @@ def clean_pdftotext(text: str) -> str:
         }
         seen_numbered: set[str] = set()
         kept_pages = []
-        for p in pages:
+        for page, p in enumerate(pages, start=1):
             kept = []
             lines = p.splitlines()
             nb_idx = [i for i, ln in enumerate(lines) if ln.strip()]
@@ -93,6 +187,9 @@ def clean_pdftotext(text: str) -> str:
                 # along with the headers.
                 if i in (first, last):
                     s = ln.strip()
+                    slot = "top" if i == first else "bottom"
+                    if (page, slot) in running:
+                        continue
                     if s in numbered_boiler and s not in seen_numbered:
                         seen_numbered.add(s)
                     elif s in boiler or _PDF_PAGE_NUM.match(s):

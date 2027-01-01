@@ -1236,6 +1236,30 @@ def chapter_line_ranges(
     return ranges
 
 
+_PLAIN_NUMERIC_HEADING_PREFIX = re.compile(r"^[1-9]\d{0,2}\s{2,}(?P<title>.+)$")
+
+
+def _repeated_numeric_heading_titles(numeric_titles: dict[int, str]) -> list[str]:
+    """Return titles shared by three or more distinct bare numbers.
+
+    A surviving page number can look like a bare chapter number. Explicitly
+    labeled headings such as ``Lesson 5: Review`` may legitimately repeat.
+    """
+    by_norm: dict[str, tuple[str, set[int]]] = {}
+    for num, heading in numeric_titles.items():
+        cleaned = _MD_HEADING_PREFIX.sub("", heading.strip()).strip()
+        plain = _PLAIN_NUMERIC_HEADING_PREFIX.match(cleaned)
+        if not plain:
+            continue
+        remainder = plain.group("title").strip()
+        if not any(ch.isalpha() for ch in remainder):
+            continue
+        norm = " ".join(remainder.split()).casefold()
+        display, nums = by_norm.setdefault(norm, (remainder, set()))
+        nums.add(num)
+    return [display for display, nums in by_norm.values() if len(nums) >= 3]
+
+
 def detect_structure(text: str) -> dict:
     """Detect chapter count and table of contents presence.
 
@@ -1343,12 +1367,30 @@ def detect_structure(text: str) -> dict:
         else []
     )
 
+    repeated_titles = (
+        _repeated_numeric_heading_titles(numeric_titles)
+        if chapters_method == "numeric"
+        else []
+    )
+    unreliable_fields: dict[str, object] = {}
+    if repeated_titles:
+        sample_names = ", ".join(repr(t) for t in repeated_titles[:3])
+        unreliable_fields = {
+            "chapter_map_unreliable": True,
+            "chapter_detection_warning": (
+                f"Repeated numbered heading title(s) ({sample_names}) appeared with "
+                "3+ distinct numbers — likely running headers. Chapter ranges were "
+                "suppressed; verify contents and chapter boundaries manually."
+            ),
+        }
+
     return {
         "chapters_detected": chapters_detected,
         "chapters_method": chapters_method,
         "chapter_headings_sample": chapter_headings_sample,
         "has_toc": has_toc,
         **({"chapter_titles": chapter_titles} if chapter_titles else {}),
+        **unreliable_fields,
     }
 
 
@@ -1366,8 +1408,13 @@ def apply_pdf_outline(structure: dict, pdf_path: str) -> dict:
         return structure
     all_titles = pdf_outline_all_titles(pdf_path)
     range_end_titles = [t for t in all_titles if _is_non_chapter_section(t)]
+    cleaned_structure = {
+        k: v
+        for k, v in structure.items()
+        if k not in ("chapter_map_unreliable", "chapter_detection_warning")
+    }
     return {
-        **structure,
+        **cleaned_structure,
         "chapters_detected": len(titles),
         "chapters_method": "outline",
         "chapter_headings_sample": titles[:10],
@@ -2087,7 +2134,9 @@ def main():
                 chapter_titles,
                 range_end_titles=end_titles,
             )
-    elif consolidated_structure.get("chapter_titles"):
+    elif consolidated_structure.get("chapter_titles") and not consolidated_structure.get(
+        "chapter_map_unreliable"
+    ):
         # Numeric/structural detection ran on `structure_text`, whose line
         # numbers do not line up with `consolidated_text` (the SOURCE banners
         # are absent from the former), so the ranges have to be resolved by
@@ -2173,13 +2222,21 @@ def main():
                 ),
                 **(
                     {
+                        "chapter_map_unreliable": True,
+                        "chapter_detection_warning": src["chapter_detection_warning"],
+                    }
+                    if src.get("chapter_map_unreliable")
+                    else {}
+                ),
+                **(
+                    {
                         "chapter_ranges": chapter_line_ranges(
                             src["text"],
                             src["chapter_titles"],
                             range_end_titles=src.get("chapter_range_end_titles"),
                         )
                     }
-                    if "chapter_titles" in src
+                    if "chapter_titles" in src and not src.get("chapter_map_unreliable")
                     else {}
                 ),
                 "has_toc": src["has_toc"]
@@ -2213,6 +2270,19 @@ def main():
         f"   Chapters: {consolidated_structure['chapters_detected']} detected overall "
         f"({consolidated_structure['chapters_method']})"
     )
+    if consolidated_structure.get("chapter_map_unreliable"):
+        print(f"   WARN    : {consolidated_structure['chapter_detection_warning']}")
+    elif any(src.get("chapter_map_unreliable") for src in extracted_sources):
+        flagged = [
+            src["filename"]
+            for src in extracted_sources
+            if src.get("chapter_map_unreliable")
+        ]
+        print(
+            "   WARN    : chapter ranges suppressed for source(s) with repeated "
+            f"numbered running headers: {', '.join(flagged)}; verify contents and "
+            "chapter boundaries manually."
+        )
     if consolidated_structure["chapters_method"] == "structural" and (
         consolidated_structure["chapters_detected"] <= 1 and total_words > 5000
     ):
