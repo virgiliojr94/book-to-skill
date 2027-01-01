@@ -1240,25 +1240,19 @@ _PLAIN_NUMERIC_HEADING_PREFIX = re.compile(r"^[1-9]\d{0,2}\s{2,}(?P<title>.+)$")
 
 
 def _repeated_numeric_heading_titles(numeric_titles: dict[int, str]) -> list[str]:
-    """Return display titles shared by three or more distinct numeric headings.
+    """Return titles shared by three or more distinct bare numbers.
 
-    Used as a second line of defence when page-numbered running headers survive
-    extraction (e.g. non-edge headers or plain-text inputs) and get mistaken
-    for chapters by the numeric detector. Bare numbered headings such as
-    ``"Chapter 1"`` / ``"Chapter 2"`` have no trailing title and are ignored.
+    A surviving page number can look like a bare chapter number. Explicitly
+    labeled headings such as ``Lesson 5: Review`` may legitimately repeat.
     """
     by_norm: dict[str, tuple[str, set[int]]] = {}
     for num, heading in numeric_titles.items():
         cleaned = _MD_HEADING_PREFIX.sub("", heading.strip()).strip()
-        remainder = ""
         plain = _PLAIN_NUMERIC_HEADING_PREFIX.match(cleaned)
-        if plain:
-            remainder = plain.group("title").strip()
-        else:
-            explicit = _EXPLICIT_CHAPTER.match(cleaned)
-            if explicit:
-                remainder = re.sub(r"^[\s.:—–-]+", "", explicit.group("rest")).strip()
-        if not remainder or not any(ch.isalpha() for ch in remainder):
+        if not plain:
+            continue
+        remainder = plain.group("title").strip()
+        if not any(ch.isalpha() for ch in remainder):
             continue
         norm = " ".join(remainder.split()).casefold()
         display, nums = by_norm.setdefault(norm, (remainder, set()))

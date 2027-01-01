@@ -5,7 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 from book_to_skill.sanitize import sanitize_extracted_text
 
@@ -66,7 +66,7 @@ _PDF_HYPHEN_WRAP = re.compile(r"(\w)-\n(\w)")
 _POSSIBLE_JOINED_DECIMALS = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
 
 
-def _page_numbered_edge_key(stripped: str) -> tuple[str, str] | None:
+def _page_numbered_edge_key(stripped: str) -> tuple[str, int] | None:
     """Split a page-edge line carrying a page number into ``(norm_title, num)``.
 
     Returns ``None`` if the line does not look like a page-numbered running
@@ -88,8 +88,64 @@ def _page_numbered_edge_key(stripped: str) -> tuple[str, str] | None:
             continue
         if is_trailing and match.group("sep") == " " and len(title.split()) == 1:
             continue
-        return norm, match.group("num").casefold()
+        num = match.group("num")
+        if num.isdecimal():
+            return norm, int(num)
+        # Import lazily since utils imports the PDF extractors.
+        from book_to_skill.utils import _roman_to_int
+
+        number = _roman_to_int(num)
+        if number is not None:
+            return norm, number
     return None
+
+
+def _page_boilerplate(pages: list[str]) -> tuple[set[str], set[tuple[int, str]]]:
+    """Return repeated literal lines and positions of page-numbered running heads."""
+    edge = Counter()
+    by_offset: dict[tuple[str, str, int], list[int]] = defaultdict(list)
+    first_headings: dict[str, tuple[int, int]] = {}
+    for page, text in enumerate(pages, start=1):
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if not lines:
+            continue
+        # A single-line page gets just one vote for literal boilerplate.
+        edges = [("top", lines[0])]
+        if len(lines) > 1:
+            edges.append(("bottom", lines[-1]))
+        for slot, line in edges:
+            edge[line] += 1
+            key = _page_numbered_edge_key(line)
+            if key is None:
+                continue
+            title, number = key
+            by_offset[slot, title, number - page].append(page)
+            if slot == "top" and line[0].isdecimal():
+                first_headings.setdefault(title, (page, number))
+
+    # Page numbers advance with physical pages, even across blank pages or
+    # alternating recto/verso heads. A series of exercise numbers need not.
+    running = set()
+    running_titles = set()
+    for (slot, title, _), positions in by_offset.items():
+        if len(positions) >= 3:
+            running.update((page, slot) for page in positions)
+            if slot == "top":
+                running_titles.add(title)
+
+    # Chapter 1 can open on printed page 1. If another running title first
+    # appears as chapter N off the page sequence, keep the first heading for
+    # chapter N-1 too. A book-wide running head alone gives no such evidence.
+    starts = {}
+    for title, (page, number) in first_headings.items():
+        if title not in running_titles:
+            continue
+        if (page, "top") not in running and number - 1 in starts:
+            running.discard((starts[number - 1], "top"))
+        starts[number] = page
+
+    boiler = {line for line, count in edge.items() if count > len(pages) / 2}
+    return boiler, running
 
 
 def clean_pdftotext(text: str) -> str:
@@ -98,39 +154,7 @@ def clean_pdftotext(text: str) -> str:
     across a line by a hyphen."""
     pages = text.split("\f")
     if len(pages) >= 3:
-        # A top/bottom line repeated on > half the pages is boilerplate.
-        edge = Counter()
-        # Running headers/footers that include the page number ("2    Book Title"
-        # on even pages, "Book Title    3" on odd pages) have a different string
-        # on every page and often appear on half or fewer of the pages. Track
-        # distinct page numbers per (edge_slot, normalized_title): three or more
-        # distinct page numbers sharing the same edge title is a running header.
-        numbered_edge_nums: dict[tuple[str, str], set[str]] = {}
-        for p in pages:
-            nb = [ln.strip() for ln in p.splitlines() if ln.strip()]
-            if nb:
-                edge[nb[0]] += 1
-                top_key = _page_numbered_edge_key(nb[0])
-                if top_key is not None:
-                    numbered_edge_nums.setdefault(("top", top_key[0]), set()).add(top_key[1])
-                # On a single-line page the first and last line are the same
-                # line. Counting it twice would let one page cast two votes
-                # toward the "more than half the pages" threshold below, so a
-                # part-divider page occurring twice in four pages would reach 4
-                # votes instead of 2 and be stripped as boilerplate.
-                if len(nb) > 1:
-                    edge[nb[-1]] += 1
-                    bot_key = _page_numbered_edge_key(nb[-1])
-                    if bot_key is not None:
-                        numbered_edge_nums.setdefault(("bottom", bot_key[0]), set()).add(
-                            bot_key[1]
-                        )
-        boiler = {ln for ln, c in edge.items() if c > len(pages) / 2}
-        numbered_edge_boiler = {
-            slot_and_title
-            for slot_and_title, nums in numbered_edge_nums.items()
-            if len(nums) >= 3
-        }
+        boiler, running = _page_boilerplate(pages)
         # #113 keeps a genuine heading identical to the running header by
         # stripping page edges only, which works because that heading sits
         # mid-page. A chapter opening does not: it sits at the TOP of a page,
@@ -154,7 +178,7 @@ def clean_pdftotext(text: str) -> str:
         }
         seen_numbered: set[str] = set()
         kept_pages = []
-        for p in pages:
+        for page, p in enumerate(pages, start=1):
             kept = []
             lines = p.splitlines()
             nb_idx = [i for i, ln in enumerate(lines) if ln.strip()]
@@ -170,8 +194,7 @@ def clean_pdftotext(text: str) -> str:
                 if i in (first, last):
                     s = ln.strip()
                     slot = "top" if i == first else "bottom"
-                    edge_key = _page_numbered_edge_key(s)
-                    if edge_key is not None and (slot, edge_key[0]) in numbered_edge_boiler:
+                    if (page, slot) in running:
                         continue
                     if s in numbered_boiler and s not in seen_numbered:
                         seen_numbered.add(s)

@@ -6,7 +6,7 @@ Two layers of protection:
    ``"2      Book Title"`` on even pages or ``"Book Title      3"`` on odd
    pages) are stripped even when they appear on half or fewer of the pages.
 2. Second line of defence in ``detect_structure`` / ``main``: if three or more
-   distinct numeric chapter candidates still share the same normalized title
+   distinct bare numbers still share the same normalized title
    (e.g. from non-edge headers or plain-text inputs), flag the chapter map as
    unreliable, emit a warning, and suppress ``chapter_ranges`` for the affected
    source and consolidated metadata while retaining ranges on clean sources.
@@ -101,6 +101,86 @@ def _run_extract(tmp_path: Path, monkeypatch, inputs: list[Path], capsys):
 
 
 class TestCleanPdftotextPageNumberedRunningHeaders:
+    @pytest.mark.parametrize("alternate_book_title", [False, True])
+    def test_chapter_openings_survive_running_heads_with_the_same_title(
+        self, alternate_book_title
+    ):
+        titles = [
+            "Foundations of Systems",
+            "Storage and Retrieval",
+            "Replication Strategies",
+            "Consensus and Fault Tolerance",
+        ]
+        openings = [f"{n}  {title}" for n, title in enumerate(titles, start=1)]
+        pages = []
+        for page in range(1, 41):
+            chapter, position = divmod(page - 1, 10)
+            lines = []
+            if position == 0:
+                lines.append(openings[chapter])
+            elif page % 2 == 0:
+                lines.append(f"{page}      {titles[chapter]}")
+            elif alternate_book_title:
+                lines.append(f"{page}      Applied Handbook")
+            lines.append(f"Body prose on page {page}.")
+            pages.append("\n".join(lines))
+
+        cleaned = clean_pdftotext("\f".join(pages))
+        structure = detect_structure(cleaned)
+
+        # Chapter 1 on page 1 even has the same number as the running head.
+        assert cleaned.startswith(openings[0] + "\n")
+        assert structure["chapters_detected"] == 4
+        assert structure["chapter_titles"] == openings
+        assert all(cleaned.count(title) == 1 for title in titles)
+        assert "Applied Handbook" not in cleaned
+
+    @pytest.mark.parametrize("label", ["Problem Set", "Case Study", "Study Session"])
+    @needs_pdf_extractor
+    def test_numbered_headings_every_third_page_survive_extraction(
+        self, label, tmp_path, monkeypatch, capsys
+    ):
+        pdf_path = tmp_path / "exercises.pdf"
+        pages = [[f"Body prose on page {page}."] for page in range(1, 13)]
+        headings = [f"{label} {n}" for n in range(1, 5)]
+        for index, heading in enumerate(headings):
+            pages[3 * index].insert(0, heading)
+        _write_pdf(pdf_path, pages)
+
+        _run_extract(tmp_path, monkeypatch, [pdf_path], capsys)
+
+        text = (tmp_path / "out" / "full_text.txt").read_text(encoding="utf-8")
+        found = [line for line in text.splitlines() if line.startswith(label)]
+        assert found == headings
+
+    def test_only_numbers_tracking_the_same_page_offset_are_stripped(self):
+        pages = [
+            "Introductory text.\nField Notes      21",
+            "",
+            "More text.\nField Notes      23",
+            "A separate item.\nField Notes      7",
+            "Final text.\nField Notes      25",
+        ]
+        cleaned = clean_pdftotext("\f".join(pages))
+
+        assert cleaned.count("Field Notes") == 1
+        assert "Field Notes      7" in cleaned
+
+    def test_running_head_starting_on_page_one_is_still_stripped(self):
+        pages = [f"{page}      Applied Handbook\nBody {page}." for page in range(1, 5)]
+
+        assert "Applied Handbook" not in clean_pdftotext("\f".join(pages))
+
+    def test_roman_front_matter_headers_also_have_to_track_the_page(self):
+        pages = [
+            f"{number}      Editors' Notes\nBody {page}."
+            for page, number in enumerate(["iv", "v", "x", "vii"], start=1)
+        ]
+        cleaned = clean_pdftotext("\f".join(pages))
+
+        assert cleaned.count("Editors' Notes") == 1
+        assert "x      Editors' Notes" in cleaned
+
     def test_even_page_running_headers_stripped_and_four_real_chapters_preserved(self):
         """40 pages, 4 real numbered chapters, running head with page number on even pages."""
         chapter_starts = {
@@ -165,6 +245,32 @@ class TestCleanPdftotextPageNumberedRunningHeaders:
 
 
 class TestRepeatedRunningHeaderSecondLineOfDefence:
+    @pytest.mark.parametrize(
+        "titles",
+        [
+            [
+                f"Lesson {n}: Review" if n % 5 == 0 else f"Lesson {n}: Topic {n}"
+                for n in range(1, 16)
+            ],
+            [f"Chapter {n}. Example" for n in range(1, 121)],
+        ],
+        ids=["periodic-review", "repeated-example"],
+    )
+    def test_explicit_headings_with_repeated_titles_keep_ranges(
+        self, titles, tmp_path, monkeypatch, capsys
+    ):
+        source = tmp_path / "book.txt"
+        source.write_text(
+            "".join(f"{title}\nBody text.\n\n" for title in titles), encoding="utf-8"
+        )
+
+        meta, _ = _run_extract(tmp_path, monkeypatch, [source], capsys)
+
+        for record in (meta, meta["sources"][0]):
+            assert not record.get("chapter_map_unreliable")
+            assert "chapter_detection_warning" not in record
+            assert [r["title"] for r in record["chapter_ranges"]] == titles
+
     def test_detect_structure_flags_three_distinct_numbers_with_same_title(self):
         """When numbered running headers survive extraction, flag the chapter map."""
         text = (
