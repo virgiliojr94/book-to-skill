@@ -71,7 +71,7 @@ What each case shows, and no more:
 - **D:** chapter 1 ends at line 2, but the term sits on line 4, on the same page. The claim passes. Matching is page-granular, so a page break is the finest boundary the check enforces.
 - **E:** the term is absent from the page that overlaps chapter 3, so the claim fails. Because it occurs in chapters 1 and 2, the report is `WRONG_CHAPTER` rather than `UNFOUND`.
 
-Reproduce: the fixture files and a `run.sh` that runs the five cases are kept with the article (`full_text.txt`, `cases/*.json`, `output.txt`). Check out `9511132` and pass its path to `run.sh`. These five cases show how the check behaves on this fixture. They do not measure how often it catches fabrications in real generated skills.
+Reproduce: the fixture files and a `run.sh` that runs the five cases are kept with the article (`full_text.txt`, `cases/*.json`, `skill/SKILL.md.fixture`, `output.txt`). Check out `9511132` and pass its path to `run.sh`. The fixture is stored as `SKILL.md.fixture` so a checkout does not expose it as an installed skill; `run.sh` copies it to a temporary directory as `SKILL.md`. These five cases show how the check behaves on this fixture. They do not measure how often it catches fabrications in real generated skills.
 
 ## Why this is useful
 
