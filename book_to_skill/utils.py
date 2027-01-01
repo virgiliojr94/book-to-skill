@@ -2023,10 +2023,26 @@ def main():
             print(f"WARNING: Skipping {file_path.name}: {exc}", file=sys.stderr)
             errors.append((file_path, str(exc)))
             continue
+        prev_res = extracted_sources[-1] if extracted_sources else None
         extracted_sources.append(res)
         
-        # Format the text with a clear boundary
-        separator = f"\n\n{'=' * 80}\nSOURCE: {res['filename']} (Path: {res['source_file']})\n{'=' * 80}\n\n"
+        # Format the text with a clear boundary. Between PDF inputs whose
+        # previous extractor did not emit a trailing form feed (e.g. pypdf),
+        # keep the page break on the boundary without adding an extra line so
+        # _ground_check_lines() line numbers and chapter ranges stay unchanged,
+        # while leaving pdftotext/pdfminer (which already terminate with \f)
+        # byte-for-byte untouched. (Issue #458)
+        leading_break = "\n\n"
+        if (
+            prev_res is not None
+            and prev_res["format"] == "pdf"
+            and res["format"] == "pdf"
+            and prev_res.get("extraction_method") != "docling"
+            and res.get("extraction_method") != "docling"
+            and not prev_res["text"].rstrip(" \t\r\n").endswith("\f")
+        ):
+            leading_break = "\n\f\n"
+        separator = f"{leading_break}{'=' * 80}\nSOURCE: {res['filename']} (Path: {res['source_file']})\n{'=' * 80}\n\n"
         combined_texts.append(separator + res["text"])
     
     if not extracted_sources:
